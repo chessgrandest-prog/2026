@@ -7399,10 +7399,10 @@ $('edBtn').onclick = () => { modeSel.value = 'edit'; modeSel.dispatchEvent(new E
 
 // ===== Train tab: vision, aim, memory and endgame practice =====
 const TR_KEY = 'chessfile.train';
-const TR_DEF = {game:'find', time:30, coords:'hide', side:'w', piece:'any', memN:8, memLook:5, memSrc:'game', endId:'random'};
-const trSave = Object.assign({best:{}, mem:{}, end:{}}, lsGet(TR_KEY, {}));
+const TR_DEF = {opnMode:'learn', opnGroup:'all', opnLine:'random', game:'find', time:30, coords:'hide', side:'w', piece:'any', memN:8, memLook:5, memSrc:'game', endId:'random'};
+const trSave = Object.assign({best:{}, mem:{}, end:{}, opn:{}}, lsGet(TR_KEY, {}));
 trSave.cfg = Object.assign({}, TR_DEF, trSave.cfg || {});
-for (const k of ['best', 'mem', 'end']) if (!trSave[k] || typeof trSave[k] !== 'object') trSave[k] = {};
+for (const k of ['best', 'mem', 'end', 'opn']) if (!trSave[k] || typeof trSave[k] !== 'object') trSave[k] = {};
 const trStore = () => lsSet(TR_KEY, trSave);
 
 const TR_GAMES = [
@@ -7412,7 +7412,8 @@ const TR_GAMES = [
   {id:'tap',   cat:'Aim',      name:'Click the square',     desc:'A square lights up. Click it as fast as you can. Your average reaction time is tracked.'},
   {id:'move',  cat:'Aim',      name:'Make the move',        desc:'A piece appears with an arrow to one of its moves. Play that exact move as fast as you can, by clicking or dragging.'},
   {id:'mem',   cat:'Memory',   name:'Recreate the position', desc:'Study a position for a few seconds, then rebuild it from memory on an empty board.'},
-  {id:'end',   cat:'Endgames', name:'Endgames',             desc:'Win or hold classic endgames against the computer. Every position was checked, so the result is the real theory.'}
+  {id:'end',   cat:'Endgames', name:'Endgames',             desc:'Win or hold classic endgames against the computer. Every position was checked, so the result is the real theory.'},
+  {id:'opn',  cat:'Openings', name:'Opening trainer',      desc:'Play the book moves of popular openings. Learn shows the next move and explains the idea; Drill makes you recall it from memory. Lines you miss come back more often.'}
 ];
 const trTimed = id => id === 'find' || id === 'name' || id === 'color' || id === 'tap' || id === 'move';
 
@@ -7491,7 +7492,13 @@ function trainDecorate(){
   if (TR.target >= 0) add(TR.target, 'trTarget');
   if (TR.marks) for (const [i, cls] of TR.marks) add(i, cls);
   TR.flash.forEach((cls, i) => add(i, cls));
-  drawArrowsTo(arrowsEl, TR.arrow ? [TR.arrow] : []);
+  const shp = TR.game === 'opn' && TR.O && (TR.O.learn || TR.O.done);
+  drawArrowsTo(arrowsEl, (TR.arrow ? [TR.arrow] : []).concat(shp && TR.arrows ? TR.arrows : []));
+  if (shp && TR.rings) for (const [sq, col] of TR.rings){
+    const [x, y] = sqCenter(sq), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 5.4); c.setAttribute('fill', 'none');
+    c.setAttribute('stroke', col); c.setAttribute('stroke-width', '1'); c.setAttribute('opacity', '.85'); arrowsEl.appendChild(c);
+  }
 }
 function trBodyClasses(){
   const b = document.body, on = mode === 'train', g = TR.game, run = on && TR.view === 'run';
@@ -7502,7 +7509,7 @@ function trBodyClasses(){
 // ----- leaving, entering, menu -----
 function trainStop(){
   TR.seq++; clearInterval(TR.timer); clearTimeout(TR.to); TR.timer = 0; TR.to = 0;
-  TR.run = null; TR.mem = null; TR.E = null; TR.arrow = null; TR.target = -1; TR.marks = null; TR.flash.clear(); TR.ans = {f:null, r:null};
+  TR.run = null; TR.mem = null; TR.E = null; TR.O = null; TR.arrow = null; TR.target = -1; TR.marks = null; TR.flash.clear(); TR.ans = {f:null, r:null};
   try { Eng.stop(); } catch (e) {}
   document.body.classList.remove('tr-hidecoords', 'tr-blank');
   if (arrowsEl.firstChild) drawArrows([]);
@@ -7530,6 +7537,7 @@ function trStart(){
   const g = TR.game;
   if (g === 'mem') trMemNew();
   else if (g === 'end') trEndStart(trSave.cfg.endId);
+  else if (g === 'opn') trOpnStart();
   else trTimedStart();
 }
 
@@ -7866,15 +7874,179 @@ function trEndNext(){
   trEndStart(trSave.cfg.endId);
 }
 
+
+// ----- opening trainer engine: reads Lichess study PGNs from openings/ -----
+let OPN_DATA = null, OPN_FAIL = false;
+const trOpnClean = t => t.replace(/[!?]+$/, '');
+function trOpnParse(txt, group, file){   // PGN with variations and comments -> list of chapters
+  const out = [];
+  txt.split(/\r?\n\s*\r?\n(?=\[Event )/).forEach((g, gi) => {
+    const h = {}; g.replace(/\[(\w+) "([^"]*)"\]/g, (m, k, v) => (h[k] = v, m));
+    const root = {n:[], c:''}; let cur = root; const st = [];
+    for (const t of g.replace(/\[(\w+) "[^"]*"\]\s*/g, '').match(/\{[^}]*\}|\(|\)|;[^\n]*|[^\s(){}]+/g) || []){
+      if (t[0] === '{'){
+        const raw = t.slice(1, -1), add = (v, ring) => { cur.sh = cur.sh || {a:[], c:[]}; (ring ? cur.sh.c : cur.sh.a).push(v); };
+        raw.replace(/\[%cal ([^\]]*)\]/g, (m, l) => { l.split(',').forEach(x => { x = x.trim(); if (/^[GRYB][a-h][1-8][a-h][1-8]$/.test(x)){ if (x.slice(1, 3) === x.slice(3)) add([x[0], x.slice(1, 3)], 1); else add([x[0], x.slice(1)], 0); } }); return m; });
+        raw.replace(/\[%csl ([^\]]*)\]/g, (m, l) => { l.split(',').forEach(x => { x = x.trim(); if (/^[GRYB][a-h][1-8]$/.test(x)) add([x[0], x.slice(1)], 1); }); return m; });
+        const c = raw.replace(/\[%[^\]]*\]/g, '').replace(/\s+/g, ' ').trim(); if (c) cur.c = cur.c ? cur.c + ' ' + c : c;
+      }
+      else if (t === '('){ st.push(cur); cur = cur.p || cur; }
+      else if (t === ')'){ cur = st.pop() || cur; }
+      else if (t[0] === ';' || t[0] === '$' || /^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)) continue;
+      else { const sn = t.replace(/^\d+\.+/, ''); if (!sn) continue; const n = {s:sn, n:[], c:'', p:cur}; cur.n.push(n); cur = n; }
+    }
+    const parts = (h.Event || '').split(': ');
+    if (!root.n.length || parts.length < 2 || (h.Variant && !/^(Standard|From Position)$/.test(h.Variant))) return;   // empty, an imported game, or another variant
+    out.push({key:file + '#' + gi, r:{name:group}, title:parts.slice(1).join(': ').replace(/[*]+/g, '').trim(), fen:h.FEN || '',
+      side:h.Orientation === 'black' ? 'b' : 'w', root, src:{u:h.Site || h.Source || '', a:(h.Annotator || '').split('/').pop()}});
+  });
+  return out;
+}
+async function trOpnLoad(){
+  try {
+    const idx = await (await fetch('openings/index.json', {cache:'no-cache'})).json(), all = [];
+    for (const e of idx){
+      try { all.push(...trOpnParse(await (await fetch('openings/' + e.file)).text(), e.group || e.file, e.file)); }
+      catch (x) { console.warn('Opening file failed:', e.file, x); }
+    }
+    if (all.length) OPN_DATA = all; else OPN_FAIL = true;
+  } catch (x) { OPN_FAIL = true; }
+  if (mode === 'train' && TR.view === 'menu'){ TR.rev++; update(); }   // refresh the menu if it was opened before the studies arrived
+}
+const trOpnOk = it => {
+  if (it.ok === undefined){
+    try { const st = it.fen ? fromFen(it.fen) : initial(), lg = genLegal(st); it.ok = it.root.n.some(k => sanMove(st, trOpnClean(k.s), lg)); } catch (x) { it.ok = false; }
+  }
+  return it.ok;
+};
+const trOpnAll = () => (OPN_DATA || []).filter(trOpnOk);
+const trOpnGroupNames = () => [...new Set(trOpnAll().map(x => x.r.name))];
+const trOpnGroup = () => trOpnGroupNames().includes(trSave.cfg.opnGroup) ? trSave.cfg.opnGroup : 'all';
+const trOpnPool = () => trOpnGroup() === 'all' ? trOpnAll() : trOpnAll().filter(x => x.r.name === trOpnGroup());
+const trOpnLen = it => { let n = it.root, c = 0; while (n.n[0]){ n = n.n[0]; c++; } return Math.ceil(c / 2); };
+function trOpnKids(node){   // playable children of a study node (moves that are legal here)
+  return node.n.filter(k => { if (k.u === undefined){ const m = sanMove(cur, trOpnClean(k.s), genLegal(cur)); k.u = m ? uci(m) : null; } return k.u; });
+}
+function trOpnPathText(path, it){
+  const f = it.fen ? it.fen.split(' ') : [], blk = f[1] === 'b'; let n = +f[5] || 1;
+  return path.map((t, i) => { const wh = (i % 2 === 0) !== blk, o = wh ? n + '. ' + t : (i === 0 ? n + '... ' : '') + t; if (!wh) n++; return o; }).join(' ');
+}
+function trOpnPick(skip){
+  const all = trOpnPool().filter(x => x.key !== skip || trOpnPool().length < 2), want = trSave.cfg.opnLine, f = all.find(x => x.key === want);
+  if (want !== 'random' && f) return f;
+  if (!all.length) return null;
+  const w = all.map(x => { const s = trSave.opn[x.key]; return 1 + (s ? 3 * s.m / Math.max(1, s.t) : 2); });
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < all.length; i++){ r -= w[i]; if (r <= 0) return all[i]; }
+  return all[0];
+}
+function trOpnNextLine(){   // after finishing: the next chapter when one was picked, else another random line
+  const pool = trOpnPool(), k = TR.O ? TR.O.it.key : '', i = pool.findIndex(x => x.key === k);
+  if (trSave.cfg.opnLine !== 'random' && pool.length > 1){ const nx = pool[(i + 1) % pool.length]; trSave.cfg.opnLine = nx.key; trStore(); return trOpnStart(false, nx); }
+  trOpnStart(false, trOpnPick(k));
+}
+function trOpnStart(again, forced){
+  const it = forced || (again && TR.O ? TR.O.it : trOpnPick());
+  if (!it){ trSetStatus(OPN_DATA || OPN_FAIL ? 'Couldn\u2019t load the opening studies. Check openings/index.json.' : 'Opening studies are still loading. Try again in a moment.', 'warn'); return; }
+  trainStop(); over = false; busy = false;
+  cur = it.fen ? fromFen(it.fen) : initial(); log = []; keys = [posKey(cur)]; lastMove = null; sel = null; premoves = []; animMove = null; clearMarks();
+  legalMoves = genLegal(cur);
+  const O = TR.O = {it, node:it.root, path:[], idx:0, side:it.side, miss:0, rowMiss:0, done:false, busy:false, learn:trSave.cfg.opnMode === 'learn', note:it.root.c};
+  TR.game = 'opn'; TR.view = 'opn'; TR.rev++; TR.arrows = TR.rings = null;
+  flipped = O.side === 'b';
+  trSetStatus((O.side === 'w' ? 'You are White.' : 'You are Black.') + ' Play the book moves.');
+  update(); trOpnNext();
+}
+function trOpnNext(){
+  const O = TR.O; if (!O || O.done) return;
+  if (!trOpnKids(O.node).length){ trOpnFinish(); return; }
+  if (cur.turn === O.side){ if (O.learn) trOpnShow(); } else trOpnReply();
+}
+function trOpnShow(){
+  const O = TR.O; if (!O || O.done || cur.turn !== O.side) return;
+  const k = trOpnKids(O.node)[0]; if (!k) return;
+  const m = genLegal(cur).find(x => uci(x) === k.u);
+  if (m){ TR.arrow = {from:m.from, to:m.to, color:'#4caf6a'}; render(); }
+}
+const TR_SHAPE = {G:'#4caf6a', R:'#d9534f', Y:'#e3a83b', B:'#3b82d6'};
+function trOpnShapes(k){
+  const sh = k.sh;
+  TR.arrows = sh ? sh.a.map(([c, u]) => ({from:uciSq(u, 0), to:uciSq(u, 2), color:TR_SHAPE[c]})) : null;
+  TR.rings = sh ? sh.c.map(([c, q]) => [uciSq(q, 0), TR_SHAPE[c]]) : null;
+}
+function trOpnContinue(){   // Next button: let the waiting reply play
+  const O = TR.O; if (!O || !O.wait) return;
+  const f = O.pend; O.wait = false; O.pend = null; TR.arrow = null; TR.rev++; update(); if (f) f();
+}
+function trOpnStep(k, byOpp){
+  const O = TR.O; O.node = k; O.idx++; O.path.push(k.s); if (k.c) O.note = k.c;
+  if (k.sh || !byOpp) trOpnShapes(k);   // an opponent move without drawings keeps the ones from your move
+  trSetStatus('Good.'); TR.rev++; update(); trOpnNext();
+}
+function trOpnUser(m){
+  const O = TR.O; if (!O || O.done || O.busy) return;
+  const k = trOpnKids(O.node).find(x => x.u === uci(m));
+  if (!k){
+    O.miss++; O.rowMiss++; Snd.lose(); trFlash(m.to, 'trBad', 450);
+    TR.arrow = null; sel = null; TR.rev++;
+    trSetStatus('Not a book move. Try again.', 'warn'); update();
+    if (O.learn || O.rowMiss >= 2) trOpnShow();
+    return;
+  }
+  O.rowMiss = 0; trEndApply(m); trOpnStep(k);
+}
+function trOpnReply(){
+  const O = TR.O; if (!O || O.done) return;
+  const kids = trOpnKids(O.node);
+  if (!kids.length){ trOpnFinish(); return; }
+  const k = kids[Math.floor(Math.random() * kids.length)], has = n => !!(n.c || n.sh);
+  const play = () => { trEndApply(genLegal(cur).find(x => uci(x) === k.u)); trOpnStep(k, true); };
+  if (O.learn && has(O.node) && has(k)){   // this reply has its own note and would replace the one you haven't read yet
+    O.wait = true; O.pend = play; TR.arrow = null; trSetStatus('Read the note, then press Next.'); TR.rev++; update(); return;
+  }
+  O.busy = true; const my = TR.seq;
+  setTimeout(() => { if (my !== TR.seq || !TR.O || TR.O.done) return; O.busy = false; play(); }, 450);
+}
+function trOpnFinish(){
+  const O = TR.O; if (!O) return;
+  O.done = true; O.busy = false; TR.arrow = null; TR.rev++;
+  const clean = !O.miss, k = O.it.key, p = trSave.opn[k] || {t:0, c:0, m:0};
+  trSave.opn[k] = {t:p.t + 1, c:p.c + (clean ? 1 : 0), m:p.m + O.miss}; trStore();
+  if (clean){ Snd.win(); Confetti.fire(1); } else Snd.draw();
+  trSetStatus(clean ? 'Line complete with no mistakes!' : 'Line complete with ' + O.miss + (O.miss === 1 ? ' mistake.' : ' mistakes.'));
+  update();
+}
+function trPanelOpn(w){
+  const O = TR.O; if (!O) return;
+  const it = O.it, head = E('p', 'trStat');
+  head.append(E('b', null, it.r.name + ': ' + it.title), ' \u00B7 you play ' + (O.side === 'w' ? 'White' : 'Black'));
+  w.appendChild(head);
+  w.appendChild(E('p', 'trDesc', trOpnPathText(O.path, it) || 'Start position'));
+  if ((O.learn || O.done) && O.note) w.appendChild(E('p', 'trDesc', O.note));
+  if (it.src && it.src.u){
+    const p = E('p', 'trDesc'), a = E('a', null, 'Lichess study' + (it.src.a ? ' by ' + it.src.a : ''));
+    a.href = it.src.u; a.target = '_blank'; a.rel = 'noopener'; p.append('Source: ', a); w.appendChild(p);
+  }
+  if (O.done){
+    w.appendChild(E('p', 'trBig', O.miss ? O.miss + (O.miss === 1 ? ' miss' : ' misses') : 'Clean'));
+    w.appendChild(E('div', 'trBtns')).append(trBtn('Again', () => trOpnStart(true), !!O.miss), trBtn('Next line', trOpnNextLine, !O.miss), trBtn('Menu', trToMenu));
+  } else {
+    w.appendChild(E('div', 'trBtns')).append(...(O.wait ? [trBtn('Next', trOpnContinue, true)] : [trBtn('Show move', trOpnShow)]), trBtn('Restart', () => trOpnStart(true)), trBtn('Menu', trToMenu));
+  }
+}
+trOpnLoad();
+
 // ----- hooks used by the main board code -----
 function trHuman(){
   if (TR.game === 'move') return !!(TR.run && TR.run.state === 'live' && TR.run.mv);
   if (TR.game === 'end') return !!(TR.E && !TR.E.done && !TR.E.busy && cur.turn === TR.E.side);
+  if (TR.game === 'opn') return !!(TR.O && !TR.O.done && !TR.O.busy && !TR.O.wait && cur.turn === TR.O.side);
   return false;
 }
 function trainMove(m){
   if (TR.game === 'move') trMoveTry(m);
   else if (TR.game === 'end') trEndUser(m);
+  else if (TR.game === 'opn') trOpnUser(m);
 }
 function trainPointer(e){   // returns true when the click was used here
   const sqEl = e.target.closest && e.target.closest('.sq');
@@ -7885,7 +8057,7 @@ function trainPointer(e){   // returns true when the click was used here
     if (TR.mem && TR.mem.state === 'build' && (e.button === 0 || e.button === 2)){ e.preventDefault(); trMemPlace(i, e.button === 2); }
     return true;
   }
-  if (g === 'end') return false;
+  if (g === 'end' || g === 'opn') return false;
   if (e.button === 2) return false;
   if (g === 'move') return !(TR.run && TR.run.state === 'live');
   const r = TR.run;
@@ -7913,6 +8085,9 @@ function trHudUpdate(left){
     else if (M.state === 'build'){ main = 'Rebuild it'; note = cur.b.filter(Boolean).length + ' placed'; s = String(M.n); }
     else { main = M.res.perfect ? 'Perfect!' : M.res.acc + '%'; note = M.res.ok + ' of ' + M.n + ' right'; }
     if (M.state !== 'look') frac = 0;
+  } else if (TR.view === 'opn' && TR.O){
+    const O = TR.O; main = O.it.r.name; t = 'Move ' + (Math.floor(O.idx / 2) + 1); frac = 0;
+    if (O.miss) note = O.miss + ' miss' + (O.miss === 1 ? '' : 'es');
   } else if (TR.view === 'end' && TR.E){
     const en = TR.E; main = trGoalText(en.pos); t = 'Move ' + (en.moves + (en.done ? 0 : 1)); frac = 0;
   }
@@ -7950,6 +8125,7 @@ function trBestText(){
     const m = trSave.mem[String(c.memN)];
     return m ? 'Best ' + m.best + '% \u00B7 perfect ' + m.perfect + ' of ' + m.plays + (m.streak > 1 ? ' \u00B7 streak ' + m.streak : '') : 'No positions yet at this size.';
   }
+  if (g === 'opn'){ const all = trOpnAll(); return all.filter(x => (trSave.opn[x.key] || {}).c).length + ' of ' + all.length + ' lines played with no mistakes.'; }
   const solved = TR_END.filter(p => (trSave.end[p.id] || {}).solved).length;
   return solved + ' of ' + TR_END.length + ' endgames solved.';
 }
@@ -7982,6 +8158,11 @@ function trPanelMenu(w){
     const groups = [];
     for (const p of TR_END){ let gr = groups.find(x => x.group === p.grp); if (!gr){ gr = {group:p.grp, items:[]}; groups.push(gr); } gr.items.push([p.id, p.name + ' (' + p.lvl + ')']); }
     o.appendChild(trSel('Position', 'endId', [['random', 'Random position']].concat(groups), () => { trMenuBoard(); update(); }, true));
+  }
+  if (g === 'opn'){
+    o.appendChild(trSel('Mode', 'opnMode', [['learn', 'Learn (guided)'], ['drill', 'Drill (from memory)']]));
+    o.appendChild(trSel('Opening', 'opnGroup', [['all', 'All openings']].concat(trOpnGroupNames().map(n => [n, n])), () => { trSave.cfg.opnLine = 'random'; trStore(); TR.rev++; update(); }));
+    o.appendChild(trSel('Line', 'opnLine', [['random', 'Random line']].concat(trOpnGroup() === 'all' ? [] : trOpnPool().map(x => [x.key, x.title + ' \u00B7 ' + trOpnLen(x) + ' moves'])), null, true));
   }
   TR.bestEl = E('p', 'trStat'); TR.bestEl.textContent = trBestText(); w.appendChild(TR.bestEl);
   w.appendChild(E('div', 'trBtns')).appendChild(trBtn('Start', trStart, true));
@@ -8048,6 +8229,7 @@ function trainPanel(force){
   else if (TR.view === 'result') trPanelResult(w);
   else if (TR.view === 'mem') trPanelMem(w);
   else if (TR.view === 'end') trPanelEnd(w);
+  else if (TR.view === 'opn') trPanelOpn(w);
   trPadBuild();
 }
 function trPadMark(){

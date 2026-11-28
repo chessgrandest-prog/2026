@@ -1,0 +1,423 @@
+[Event "Opening Traps: Fishing Pole Trap"]
+[Date "????.??.??"]
+[Result "*"]
+[FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"]
+[Variant "Standard"]
+[ECO "C65"]
+[Opening "Ruy Lopez: Berlin Defense, Fishing Pole Variation"]
+[StudyName "Opening Traps"]
+[ChapterName "Fishing Pole Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/NHPhHyxK"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Ng4 5. h3 h5 6. hxg4?? hxg4 7. Ne1?? (7. Nh2 Qh4! (7... Qg5) 8. f3 (8. f4 g3 9. Rf3 Qxh2+ 10. Kf1 Nd4 $19) 8... g3 9. Re1 Qxh2+ 10. Kf1 Nd4 { [%csl Rh1][%cal Rh2h1] }) 7... Qh4 8. f3 g3 { [%csl Gf2][%cal Gg3f2] } 9. Bxc6 Qh1# (9... Qh2#) *
+
+
+[Event "Opening Traps: Lasker Trap"]
+[Date "2016.07.21"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "D08"]
+[Opening "Queen's Gambit Declined: Albin Countergambit, Lasker Trap"]
+[StudyName "Opening Traps"]
+[ChapterName "Lasker Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/Y81P7dQ6"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2016.07.21"]
+[UTCTime "14:15:58"]
+[Orientation "black"]
+
+1. d4 d5 2. c4 e5 3. dxe5 d4 4. e3 Bb4+ 5. Bd2 dxe3 6. Bxb4 exf2+ 7. Ke2 (7. Kxf2 Qxd1) 7... fxg1=N+ (7... fxg1=Q 8. Qxd8+ Kxd8 9. Rxg1) 8. Rxg1 Bg4+ { [%csl Rd1,Re2][%cal Bg4d1] } *
+
+
+[Event "Opening Traps: Budapest Trap"]
+[Date "2016.07.21"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A45"]
+[Opening "Indian Defense: Lazard Gambit"]
+[StudyName "Opening Traps"]
+[ChapterName "Budapest Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/ZOXQaBZ3"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2016.07.21"]
+[UTCTime "14:19:24"]
+[Orientation "black"]
+
+1. d4 Nf6 2. Nd2 e5 3. dxe5 Ng4 4. h3 (4. Ngf3 { I played this game against my friend in Friendly Game in Coffeehouse ca. 10 years ago! } 4... Be7! 5. h3? Ne3! 6. fxe3 (6. Ne4 Nxd1) 6... Bh4+ 7. g3 (7. Nxh4 Qxh4+ 8. g3 Qxg3#) 7... Bxg3#) 4... Ne3 5. fxe3 Qh4+ 6. g3 Qxg3# *
+
+
+[Event "Opening Traps: Monticelli Trap"]
+[Date "2016.07.21"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "E11"]
+[Opening "Bogo-Indian Defense: Monticelli Trap"]
+[StudyName "Opening Traps"]
+[ChapterName "Monticelli Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/NjAY948c"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2016.07.21"]
+[UTCTime "14:28:02"]
+[Orientation "white"]
+
+{ In chess, the Monticelli Trap is a combination in the Bogo–Indian Defence, named for Italian champion Mario Monticelli from the game Monticelli versus Prokeš, Budapest 1926. Although it is called a trap because White wins the exchange, Black does obtain some compensation. } 1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ { Black plays the Bogo–Indian Defence. } 4. Bd2 Bxd2+ 5. Qxd2 b6 6. g3 Bb7 7. Bg2 O-O 8. Nc3 Ne4 9. Qc2 Nxc3 10. Ng5 { White threatens mate with 11.Qxh7# as well as 11.Bxb7 winning a bishop and a rook. After either ... } { [%csl Rh7,Rb7][%cal Rc2h7,Rg2b7] } 10... Qxg5 (10... Ne4 11. Bxe4 { Former world champion José Raúl Capablanca allowed 10.Ng5 twice in consecutive games as Black against Max Euwe in Amsterdam, 1931, drawing both times. The examined next chapter. } 11... Bxe4) 11. Bxb7 { Black loses the exchange, but obtains compensation in the form of one or more pawns and possibly a weakened white king. It is unclear if the position is a forced win for White. } *
+
+
+[Event "Amsterdam"]
+[Site "Amsterdam"]
+[Date "1931.??.??"]
+[Round "10"]
+[White "Euwe, Max"]
+[Black "Capablanca, Jose"]
+[Result "1/2-1/2"]
+[Annotator "JvR"]
+[Variant "Standard"]
+[ECO "E11"]
+[Opening "Bogo-Indian Defense: Monticelli Trap"]
+[StudyName "Opening Traps"]
+[ChapterName "Euwe, Max vs Capablanca, Jose"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/CgFe1IKG"]
+[Orientation "white"]
+
+{ Annotations were written by Jan van Reek. } 1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3 Bb7 5. Bg2 Bb4+ 6. Bd2 Bxd2+ 7. Qxd2 O-O 8. Nc3 Ne4 9. Qc2 Nxc3 10. Ng5 { We are reached Monticelli. } 10... Ne4 11. Bxe4 Bxe4 12. Qxe4 Qxg5 13. Qxa8 Nc6 14. Qb7 Nxd4 15. Rd1 c5 { Capablanca has prepared a new move. } 16. e3 (16. Rd2 d5 17. Qxa7 Qf5 18. O-O Qe4 { Black has started an attack. } 19. cxd5 Qxd5 20. Qxb6 Nf3+ 21. exf3 Qxd2 22. a4 { White has a great advantage. }) 16... Nc2+ 17. Kd2 Qf5 18. Qg2 Nb4 19. e4 Qf6 20. Kc1 Nxa2+ 21. Kb1 Nb4 22. Rxd7 Nc6 23. f4 e5 24. Rhd1 Nd4 25. Rxa7 exf4 26. gxf4 Qxf4 27. Re1 Nf3 28. Re2 Nd4 29. Re1 { Capablanca won the match with 6-4 (+2, =8). He did not lose a game, despite
+the strong opposition. Capablanca hoped for a new match against Alekhine.
+However, the world champion asked an entry of $11,000, based on the gold
+standard of 1922. That demand was too high in a period of economic crisis and
+inflation. Alekhine also avoided his great opponent in tournaments. His fee
+doubled in contracts, if Capablanca would participate. } 1/2-1/2
+
+
+[Event "Opening Traps: Kieninger Trap"]
+[Date "2016.07.21"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A52"]
+[Opening "Indian Defense: Budapest Defense, Rubinstein Variation"]
+[StudyName "Opening Traps"]
+[ChapterName "Kieninger Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/cMO3pRXp"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2016.07.21"]
+[UTCTime "14:32:56"]
+[Orientation "black"]
+
+1. d4 Nf6 2. c4 e5 3. dxe5 Ng4 4. Bf4 Nc6 5. Nf3 Bb4+ 6. Nbd2 Qe7 7. a3 Ngxe5 8. axb4 Nd3# *
+
+
+[Event "Opening Traps: Blackburne-Shilling Trap"]
+[Date "????.??.??"]
+[Result "0-1"]
+[FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Blackburne-Kostić Gambit"]
+[StudyName "Opening Traps"]
+[ChapterName "Blackburne-Shilling Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/BWnZLSwx"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 (7. Qe2 Nxe2 $19) 7... Nf3# 0-1
+
+
+[Event "Paris"]
+[Site "Paris FRA"]
+[Date "1750.??.??"]
+[White "Kermur Sire De Legal"]
+[Black "Saint Brie"]
+[Result "1-0"]
+[Variant "Standard"]
+[ECO "C41"]
+[Opening "Philidor Defense"]
+[StudyName "Opening Traps"]
+[ChapterName "Legal Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/vnHNkhEv"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 (5... dxe5 6. Qxg4 $16) 6. Bxf7+ Ke7 7. Nd5# 1-0
+
+
+[Event "Opening Traps: Elephant Trap"]
+[Date "2016.07.21"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "D51"]
+[Opening "Queen's Gambit Declined: Modern Variation, Knight Defense"]
+[StudyName "Opening Traps"]
+[ChapterName "Elephant Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/zqgt4FNN"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2016.07.21"]
+[UTCTime "14:45:13"]
+[Orientation "black"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 (4. cxd5 exd5 5. Bg5 Nbd7 6. Nxd5 Nxd5 7. Bxd8 Bb4+ 8. Qd2 Kxd8 $19) 4... Nbd7 5. cxd5 exd5 6. Nxd5 Nxd5 7. Bxd8 Bb4+ 8. Qd2 Kxd8 $19 { Black wins the Bishop for a pawn. } *
+
+
+[Event "Opening Traps: Rubinstein Trap"]
+[Date "2016.07.21"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "D63"]
+[Opening "Queen's Gambit Declined: Orthodox Defense, Main Line"]
+[StudyName "Opening Traps"]
+[ChapterName "Rubinstein Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/AiewGFXg"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2016.07.21"]
+[UTCTime "14:49:06"]
+[Orientation "white"]
+
+1. d4 d5 2. Nf3 Nf6 3. c4 e6 4. Bg5 Nbd7 5. e3 Be7 6. Nc3 O-O 7. Rc1 Re8 8. Qc2 a6 9. cxd5 exd5 10. Bd3 c6 11. O-O Ne4 12. Bf4 f5 13. Nxd5 cxd5 14. Bc7 $18 { Trapping the Black's queen. } { [%csl Rd8] } *
+
+
+[Event "Opening Traps: Mortimer Trap"]
+[Date "2016.07.21"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C65"]
+[Opening "Ruy Lopez: Berlin Defense, Anti-Berlin Variation, Mortimer Trap"]
+[StudyName "Opening Traps"]
+[ChapterName "Mortimer Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/XzS8Cd1W"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2016.07.21"]
+[UTCTime "14:53:17"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 Ne7!? 5. Nxe5 c6 6. Nc4 { [%cal Rc4d6] } (6. Ba4 Qa5+ { [%csl Re5,Ra4][%cal Ba5e1,Ra5a4,Ra5e5] }) 6... Ng6 (6... cxb5 7. Nd6#) (6... d6 { also good. } 7. Ba4 b5 { [%csl Ya4,Yc4][%cal Rb5a4,Rb5c4] }) 7. Ba4 b5 $19 { [%csl Ya4,Yc4][%cal Rb5a4,Rb5c4] } *
+
+
+[Event "Opening Traps: Noah-Ark Trap"]
+[Date "2016.07.21"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C71"]
+[Opening "Ruy Lopez: Noah's Ark Trap"]
+[StudyName "Opening Traps"]
+[ChapterName "Noah-Ark Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/dGL80aVK"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2016.07.21"]
+[UTCTime "14:59:39"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. d4 b5 6. Bb3 exd4 (6... Nxd4 7. Nxd4) 7. Nxd4 Nxd4 8. Qxd4 c5 9. Qd5 { [%csl Rf7,Gd5][%cal Gb3d5,Rd5f7] } 9... Be6 { [%csl Gf7] } 10. Qc6+ Bd7 11. Qd5 c4 *
+
+
+[Event "Opening Traps: Tarrasch Trap"]
+[Date "2016.07.21"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C83"]
+[Opening "Ruy Lopez: Open, Classical Defense, Main Line"]
+[StudyName "Opening Traps"]
+[ChapterName "Tarrasch Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/1as3Pwuo"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2016.07.21"]
+[UTCTime "15:04:46"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 b5 7. Bb3 d5 8. dxe5 Be6 9. c3 Be7 10. Re1 O-O 11. Nd4 Qd7 12. Nxe6 Qxe6 (12... fxe6 13. Rxe4 { [%csl Yd5,Rd7][%cal Rd1d7] }) 13. Rxe4 { [%csl Yd5][%cal Rb3e6] } *
+
+
+[Event "Opening Traps: Siberian Trap"]
+[Date "2016.07.21"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B21"]
+[Opening "Sicilian Defense: Smith-Morra Gambit Accepted, Siberian Variation, Siberian Trap"]
+[StudyName "Opening Traps"]
+[ChapterName "Siberian Trap"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/DmDatQIv"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2016.07.21"]
+[UTCTime "15:19:33"]
+[Orientation "black"]
+
+1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 e6 6. Bc4 Qc7 7. O-O Nf6 8. Qe2 Ng4 9. h3 Nd4 { The Black threat of 10...Nxf3+ followed by 11...Qh2# wins material. If 10.Nxd4 then 10...Qh2# } { [%csl Re2,Yf3][%cal Rc7h2,Rd4e2] } 10. hxg4 (10. Nxd4 Qh2#) (10. Qd3 Nxf3+ 11. gxf3 Qh2#) 10... Nxe2+ 11. Nxe2 (11. Bxe2) *
+
+
+[Event "Opening Traps: Fishing Pole Spanish Ver."]
+[Date "2016.07.21"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C69"]
+[Opening "Ruy Lopez: Exchange Variation, Alapin Gambit"]
+[StudyName "Opening Traps"]
+[ChapterName "Fishing Pole Spanish Ver."]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/LWWAeWeD"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2016.07.21"]
+[UTCTime "14:09:27"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O Bg4 6. h3 h5 7. hxg4 hxg4 8. Nxe5 Qh4 9. f3 g3 10. Ng4 Qh1# *
+
+
+[Event "Internationaler Fernschachbund cr"]
+[Site "Dublin IRE - Amsterdam NL"]
+[Date "1932.??.??"]
+[White "M Warren"]
+[Black "Jan Selman"]
+[Result "0-1"]
+[Variant "Standard"]
+[ECO "A51"]
+[Opening "Indian Defense: Budapest Defense, Fajarowicz Variation"]
+[StudyName "Opening Traps"]
+[ChapterName "M Warren vs Jan Selman"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/oOF8t5iQ"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[Orientation "white"]
+
+1. d4 Nf6 2. c4 e5 3. dxe5 Ne4 4. a3 d6 5. exd6 Bxd6 6. g3 Nxf2 7. Kxf2 Bxg3+ { [%csl Rd1][%cal Rd8d1] } 0-1
+
+
+[Event "Moscow"]
+[Site "Moscow"]
+[Date "1940.??.??"]
+[White "Kutjanin"]
+[Black "Jakobjuk"]
+[Result "1-0"]
+[Variant "Standard"]
+[ECO "C27"]
+[Opening "Vienna Game: Frankenstein-Dracula Variation"]
+[StudyName "Opening Traps"]
+[ChapterName "Trap in The Vienna"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/JAcbP4hY"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[Orientation "white"]
+
+1. e4 e5 2. Nc3 Nf6 3. Bc4 Nxe4 4. Bxf7+ Kxf7 5. Nxe4 Nc6 6. Qf3+ Kg8 7. Ng5 { [%csl Rd5,Rf7][%cal Rf3f7,Rf3d5] } 7... Qf6 8. Qd5+ Qe6 (8... Qf7?? 9. Qxf7#) 9. Nxe6 $18 1-0
+
+
+[Event "2nd World Correspondence Chess Championship"]
+[Site "Correspondence"]
+[Date "1956.01.01"]
+[White "Valt Borsony"]
+[Black "Albert Laustsen"]
+[Result "1-0"]
+[Variant "Standard"]
+[ECO "B72"]
+[Opening "Sicilian Defense: Dragon Variation"]
+[StudyName "Opening Traps"]
+[ChapterName "Valt Borsony vs Albert Laustsen"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/oFyGUMTv"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[Orientation "white"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Ng4 7. Bb5+ Bd7 (7... Nc6 8. Nxc6 bxc6 9. Bxc6+ { [%csl Ra8,Re8] } 9... Bd7 10. Bxa8) 8. Qxg4 { [%csl Yd7][%cal Bb5e8] } 1-0
+
+
+[Event "New Jersey"]
+[Site "New Jersey"]
+[Date "1986.??.??"]
+[White "David L Zardus"]
+[Black "Anthony Steventon"]
+[Result "1-0"]
+[Variant "Standard"]
+[ECO "B21"]
+[Opening "Sicilian Defense: Smith-Morra Gambit Accepted"]
+[StudyName "Opening Traps"]
+[ChapterName "David L Zardus vs Anthony Steventon"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/uyyjVRxo"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[Orientation "white"]
+
+1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 d6 5. Bc4 Nf6 6. e5 dxe5 7. Bxf7+ $18 { [%csl Rd8][%cal Rd1d8] } 1-0
+
+
+[Event "Opening Traps: Legal - Scotch Gambit"]
+[Date "1847.??.??"]
+[White "Ernst Falkbeer"]
+[Black "NN"]
+[Result "1-0"]
+[Variant "Standard"]
+[ECO "C44"]
+[Opening "Scotch Game: Sea-Cadet Mate"]
+[StudyName "Opening Traps"]
+[ChapterName "Legal - Scotch Gambit"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/1PzJsB2y"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 d6 5. c3 dxc3 6. Nxc3 Bg4 7. O-O Ne5 8. Nxe5 Bxd1 (8... dxe5 9. Qxg4 $18) 9. Bxf7+ Ke7 10. Nd5# 1-0
+
+
+[Event "Opening Traps: From Gambit"]
+[Date "2016.07.23"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A02"]
+[Opening "Bird Opening: From's Gambit, Lasker Variation"]
+[StudyName "Opening Traps"]
+[ChapterName "From Gambit"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/xjCw4jS5"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2016.07.23"]
+[UTCTime "12:57:48"]
+[Orientation "black"]
+
+1. f4 e5 2. fxe5 d6 3. exd6 Bxd6 4. Nf3 g5 5. e4 (5. h3 Bg3#) 5... g4 6. e5 gxf3 7. exd6 Qh4+ 8. g3 Qe4+ 9. Kf2 Qd4+ 10. Kxf3 (10. Ke1 f2+ 11. Ke2 Bg4#) 10... Bg4+ { [%csl Rd1][%cal Bg4d1] } *
+
+
+[Event "Rated game"]
+[Site "https://lichess.org/V7iRMiJh"]
+[Date "2015.07.25"]
+[White "KovaliovaVAleria"]
+[Black "Toxenory"]
+[Result "0-1"]
+[Termination "Normal"]
+[WhiteElo "1999"]
+[BlackElo "1918"]
+[TimeControl "600+0"]
+[Variant "Standard"]
+[ECO "A02"]
+[Opening "Bird Opening: From's Gambit, Lasker Variation"]
+[StudyName "Opening Traps"]
+[ChapterName "KovaliovaVAleria vs Toxenory"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/MHN3wB5o"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[Orientation "black"]
+
+1. f4 e5 2. fxe5 d6 3. exd6 Bxd6 4. Nf3 g5 { [%cal Rg5g4] } 5. h3 { [%csl Gg4][%cal Gh3g4] } 5... Bg3# 0-1
+
+
+[Event "Opening Traps: TrickyMate Trap (Fajarowitz)"]
+[Date "2018.07.15"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A51"]
+[Opening "Indian Defense: Budapest Defense, Fajarowicz Variation"]
+[StudyName "Opening Traps"]
+[ChapterName "TrickyMate Trap (Fajarowitz)"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/jGBAzvya"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2018.07.15"]
+[UTCTime "13:44:03"]
+[Orientation "black"]
+
+1. d4 Nf6 2. c4 e5 3. dxe5 Ne4 4. Nf3 b6 5. Qd5 Bb7! 6. Qxb7 Nc6 7. Qa6 (7. Nd4 { Only move! }) 7... Bb4+ 8. Bd2 Nc5 9. Qb5 Bxd2+ 10. Nbxd2 a6 $19 *
+
+
+[Event "Opening Traps: Scandinavian - Kiel Variation"]
+[Date "2024.07.23"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B01"]
+[Opening "Scandinavian Defense: Kiel Variation"]
+[StudyName "Opening Traps"]
+[ChapterName "Scandinavian - Kiel Variation"]
+[ChapterURL "https://lichess.org/study/Of3mcPk8/xUJklDQw"]
+[Annotator "https://lichess.org/@/Toxenory"]
+[UTCDate "2024.07.23"]
+[UTCTime "11:02:20"]
+[Orientation "black"]
+
+1. e4 d5 2. exd5 Nf6 3. d4 Nxd5 4. c4 Nb4 5. Qa4+ N8c6! 6. d5? b5! 7. cxb5 (7. Qxb5 Nc2+ 8. Kd2 (8. Kd1 Bd7 9. Kxc2 (9. dxc6 Bg4+ 10. Kxc2 Qd1+ 11. Kc3 Qxc1+ 12. Kb4 Qxb2+ 13. Ka5 Qxa1 $19) 9... Nd4+ $19) 8... Nd4 9. Qa4 e5 $19 { [%csl Rh4][%cal Rd8h4] } 10. dxc6 Nc2+ 11. Kxc2 Bf5+ 12. Kc3 Qd4+ 13. Kb3 Qd1+ 14. Kc3 Qxc1+ 15. Kb3 Qc2#) 7... Bf5 { [%csl Rc2][%cal Rb4c2,Rf5c2] } 8. Na3 { [%csl Gc2][%cal Ga3c2] } (8. dxc6 Bc2 { [%csl Rd1][%cal Rd8d1] } 9. Nc3 Bxa4 10. Nxa4 Nc2+ $19) (8. bxc6 Nc2+ 9. Ke2 Qxd5 10. Nc3 (10. Qb3 Qe5+ 11. Kf3 Nd4#) 10... Qd3#) 8... Qxd5 9. bxc6 Qe4+ 10. Kd2 Rd8+ 11. Kc3 e5 $19 { [%csl Rd3][%cal Rd8d3] } *
+
+

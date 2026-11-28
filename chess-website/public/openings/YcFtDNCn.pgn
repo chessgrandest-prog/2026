@@ -1,0 +1,86 @@
+[Event "The Sicilian Najdorf Variation - popular GM Opening: Introduction"]
+[Date "2017.08.20"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B90"]
+[Opening "Sicilian Defense: Najdorf Variation"]
+[StudyName "The Sicilian Najdorf Variation - popular GM Opening"]
+[ChapterName "Introduction"]
+[ChapterURL "https://lichess.org/study/YcFtDNCn/ThPAtzr7"]
+[Annotator "https://lichess.org/@/francesco_super"]
+[UTCDate "2017.08.20"]
+[UTCTime "11:46:50"]
+[Orientation "black"]
+
+{ The Najdorf Variation of the Sicilian Defense is one of the most respected and popular openings and it is played by most grandmasters at top level play, including the legendary Garry Kasparov.
+He also played it in the St Louis Rapid & Blitz. He drew against Nepomniatchi and David Navara and won against Lenier Dominguez. } 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 { In this position blacks have two choices: either g6 going for the Dragon or a6, which is the Najdorf Variation (the most common) } { [%csl Gg6,Ga6][%cal Gg7g6,Ga7a6] } 5... a6 { a6 is a crucial move: it prevents the knights and the light-squared bishop to make the disturbing move b5 later on in the game and also allows b5 } { [%csl Rb5][%cal Rd4b5,Rc3b5,Rf1b5,Ba6b5] } *
+
+
+[Event "The Sicilian Najdorf Variation - popular GM Opening: Old Main Line"]
+[Date "2017.08.20"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B98"]
+[Opening "Sicilian Defense: Najdorf Variation"]
+[StudyName "The Sicilian Najdorf Variation - popular GM Opening"]
+[ChapterName "Old Main Line"]
+[ChapterURL "https://lichess.org/study/YcFtDNCn/9E5BSQHI"]
+[Annotator "https://lichess.org/@/francesco_super"]
+[UTCDate "2017.08.20"]
+[UTCTime "12:25:09"]
+[Orientation "black"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 { A very aggressive move from whites } { [%csl Gf6] } 6... e6 { e6 is the most common response. The knight can either be defended by the Queen or by the bishop } { [%csl Gf6][%cal Gd8f6,Ge6d5] } (6... e5 7. Nf5 Nc6 { The d5 square is quite unprotected } { [%csl Gd5] }) 7. f4 { Whites are aiming to attack the kingside very aggressively. } { [%csl Gf4][%cal Gf2f4] } 7... Be7 { Preparing to castle kingside } { [%cal Ge8g8] } (7... Qb6 { Aggressive move by blacks which are attacking the b2 pawn and the knight. } { [%cal Gb6d4,Gb6b2] } 8. Qd2 { Whites are allowing blacks to take the b2 pawn and attempt for a better centre control. This is called the Poisoned Pawn variation. } 8... Qxb2 9. Rb1 Qa3) 8. Qf3 { Preparing to castle queenside } 8... Qb6 { Double attack to whites, which are forced to castle Queenside or to retreat the knight in b3 } { [%csl Gb2,Gd4][%cal Gb6d4,Gb6b2,Gd1d4] } (8... h6 9. Bh4 { Whites don't want to get rid of their bishop pair } 9... g5 10. fxg5 Nfd7 { The pawn is now pinned. } { [%csl Gg5][%cal Be7h4] } 11. Nxe6 fxe6 { Now whites have weakened a lot the Blacks' Kingside } 12. Qh5+ { [%cal Gh5e8] } 12... Kf8 13. Bb5 { Nice move by whites. Blacks can't take the pawn because... } 13... axb5 14. Rf1+ { [%csl Gf8][%cal Gf1f8,Gh5e8] } 14... Bf6 (14... Kg7 { Checkmate is now unavoilable } { [%csl Gf7][%cal Gh5f7] } 15. Qf7#) 15. gxf6 { Blacks lost the bishop }) 9. O-O-O { [%cal Gd1d4] } (9. Nb3 { [%cal Gd4b3] }) *
+
+
+[Event "The Sicilian Najdorf Variation - popular GM Opening: English Attack"]
+[Date "2017.08.20"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B90"]
+[Opening "Sicilian Defense: Najdorf Variation, English Attack"]
+[StudyName "The Sicilian Najdorf Variation - popular GM Opening"]
+[ChapterName "English Attack"]
+[ChapterURL "https://lichess.org/study/YcFtDNCn/t4T8V15E"]
+[Annotator "https://lichess.org/@/francesco_super"]
+[UTCDate "2017.08.20"]
+[UTCTime "13:23:54"]
+[Orientation "black"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 { This is a less agressive variation } 6... e5 { [%csl Ge5][%cal Ge5d4,Ge7e5] } (6... e6) 7. Nb3 Be6 { Blacks can easily develop their pieces in the game and leads to a more positional and tactical game. } { [%cal Gb8c6,Ba8c8,Bc8c1,Gf8e7,Be8g8] } (7... Be7 { [%cal Ge8g8] }) 8. f3 { f3 prevents Ng4 } { [%csl Rg4][%cal Rf6g4,Rg4e3,Gf2f3,Gg2g4,Gh2h5] } 8... Nbd7 { This move allows Rc8 controlling the semi-open c file } { [%csl Gc8][%cal Ga8c8,Gc8c1] } 9. Qd2 { Preparing to castle queenside } 9... b5 { Blacks are aiming to attack the Queenside } { [%cal Ga6a5,Gb5b4,Ge1c1] } 10. a3 { Preventing b4 } { [%cal Ga3b4] } 10... Be7 11. O-O-O O-O 12. g4 { [%cal Gg2g4,Gg4g5,Gh2h4] } (12. h4 h5) 12... Rc8 13. g5 Ne8 14. h4 Nb6 15. Kb1 Nc4 16. Bxc4 bxc4 17. Nc1 Rb8 { [%cal Gb8b2] } 18. h5 { [%csl Gd1,Gd2,Ge3,Gc2,Gb2,Ya3][%cal Gg5g6,Ge7a3] } *
+
+
+[Event "The Sicilian Najdorf Variation - popular GM Opening: Fischer-Sozin Variation"]
+[Date "2017.08.20"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B90"]
+[Opening "Sicilian Defense: Najdorf Variation, Lipnitsky Attack"]
+[StudyName "The Sicilian Najdorf Variation - popular GM Opening"]
+[ChapterName "Fischer-Sozin Variation"]
+[ChapterURL "https://lichess.org/study/YcFtDNCn/tqcAlftk"]
+[Annotator "https://lichess.org/@/francesco_super"]
+[UTCDate "2017.08.20"]
+[UTCTime "13:40:44"]
+[Orientation "black"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bc4 { [%csl Gf7,Gd5][%cal Gc4f7,Gf1c4,Gd6d5] } 6... e6 { Common move to remove the pressure to the f7 pawn } { [%csl Gf7][%cal Ge7e6,Gf8e7,Ge8g8] } 7. Bb3 Be7 8. O-O O-O *
+
+
+[Event "The Sicilian Najdorf Variation - popular GM Opening: Adams Attack"]
+[Date "2017.08.20"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B90"]
+[Opening "Sicilian Defense: Najdorf Variation, Adams Attack"]
+[StudyName "The Sicilian Najdorf Variation - popular GM Opening"]
+[ChapterName "Adams Attack"]
+[ChapterURL "https://lichess.org/study/YcFtDNCn/wA3GgmrT"]
+[Annotator "https://lichess.org/@/francesco_super"]
+[UTCDate "2017.08.20"]
+[UTCTime "13:44:47"]
+[Orientation "black"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. h3 { Whites idea behind this move is to play g4 and g5, attacking the kingside } { [%csl Gg4][%cal Gg2g4,Gg4g5] } 6... b5 { [%cal Gb7b5] } 7. Nd5 { [%cal Gc3d5,Gd5f6] } 7... e6 8. Nxf6+ Qxf6 9. g4 { [%csl Gg4,Gg5,Gh3][%cal Gg2g4,Gg4g5,Gg5f6,Gh3h4] } 9... Bb7 { Attacking e4 } { [%csl Ge4,Gh1][%cal Gb7e4,Gc8b7] } 10. Bg2 { Whites are aiming for the move e5 to attack the Queen and at the same time attacking the bishop } { [%csl Ge5,Gb7,Gd5,Gf5][%cal Ge4e5,Gg2b7] } 10... Qd8 { [%cal Gf6d8] } (10... e5 { Another good move to block the e4 pawn and attacking the knight } { [%csl Gg6][%cal Gg7g6] } 11. Nf5 { [%csl Gf5] }) (10... Be7 { [%cal Gf6g6] } 11. O-O O-O 12. e5 { [%csl Gb7][%cal Gf6g6,Gg2b7] } 12... Qg6 (12... dxe5 13. Bxb7 Ra7 { [%cal Ga7b7,Ge5d4] } 14. Nxe6 Qxe6 15. Qf3 { [%csl Gc1,Gb7] }) 13. Bxb7) 11. Be3 Be7 12. Qd2 O-O 13. O-O-O { [%csl Gd1,Gc1,Gg8,Gf8] } *
+
+

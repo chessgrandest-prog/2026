@@ -1,0 +1,216 @@
+[Event "🏆King's Indian Defense 🏹: Introduction"]
+[Date "2021.01.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "E90"]
+[Opening "King's Indian Defense: Normal Variation, Rare Defenses"]
+[StudyName "🏆King's Indian Defense 🏹"]
+[ChapterName "Introduction"]
+[ChapterURL "https://lichess.org/study/rlgqOaZK/XHsdFw1U"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.29"]
+[UTCTime "21:11:39"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+{ Hi all! Welcome to a new studio. In this study I am going to tell you about King's Indian Defense.
+
+King's Indian Defense is one of the most popular and AGGRESSIVE ways to deal with the opening move 1.d4. It is a semi-closed opening. Black gives up the center and hopes to keep it stable while attacking the opposing king. This defense was used by great players, among them, former world champion Garry Kasparov.
+
+Before we begin, I would like to comment on something.
+In the comments of my previous studies I have seen that many have corrected me in some words, and that is really my first language IS NOT ENGLISH. So sorry if I don't say a sentence correctly.
+
+Support my study: https://lichess.org/study/4JQtS6iu
+
+With nothing more to say, let this wonderful study begin!
+Press the space button to start :) } 1. d4 { Play 1.Nf6 } { [%csl Gf6][%cal Gg8f6] } 1... Nf6 { You can start differently, but the correct one is Nf6. } 2. c4 { Now play 2.g6 } { [%csl Gg6][%cal Gg7g6] } 2... g6 { This move is that of the King's Indian Defense.
+The idea of this move is to take the bishop to g7, where it will be very well placed. } { [%cal Gf8g7] } 3. Nc3 { So where should this bishop go? } { [%csl Gf8] } 3... Bg7 { That's! } 4. e4 { Normally when the white player makes e4 we respond with d6 (You can do it now) } { [%csl Gd6][%cal Gd7d6] } 4... d6 5. Nf3 { What should you do now? } 5... O-O { Very well! This is the King's Indian Defense.
+You develop the pieces of the kingside, so that it castles as soon as possible. In that course, the center is a bit weakened, but then we will fight for it with c5 or e5. } *
+
+
+[Event "🏆King's Indian Defense 🏹: Normal Variation"]
+[Date "2021.01.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "E94"]
+[Opening "King's Indian Defense: Orthodox Variation"]
+[StudyName "🏆King's Indian Defense 🏹"]
+[ChapterName "Normal Variation"]
+[ChapterURL "https://lichess.org/study/rlgqOaZK/FaffVhMQ"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.29"]
+[UTCTime "21:26:47"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. d4 { Can you perform the moves you played in the previous chapter? } 1... Nf6 { That's, this is your first move! } 2. c4 { Now? } 2... g6 { Very well! } 3. Nc3 Bg7 4. e4 { What should you do now? } 4... d6 { That's! } 5. Nf3 { And now? } 5... O-O { Nice job! You have come very far! } 6. Be2 { The white player takes into account the kingside castling.
+You have 2 ways to follow, with e5 or with c5.
+What would you play? } { [%csl Rg1,Bc5,Be5][%cal Re1g1,Bc7c5,Be7e5] } 6... e5 { When the white player wants the kingside castling playing e5 is the best!
+Now the player white has 3 options.
+You can castle, advance the pawn, or change. We are going to see these 3 options in this study. } (6... c5 { This move is reasonable but when White wants to castle short, you must play e5. }) 7. O-O { I'll show you how to play this move first, O-O.
+Capture the pawn } 7... exd4 8. Nxd4 { How to activate this tower? } { [%csl Bf8] } 8... Re8 { Excellent! } 9. f3 { Where would you take this knight? } { [%csl Gb8] } 9... Nc6 { Very well! } 10. Be3 { The f7 pawn wants to advance, but the knight prevents it. What should you do then? } { [%csl Yf5][%cal Yf7f5] } 10... Nh5 { That's! Now you must move your pieces to the kingside and advance your g and f pawns to attack the enemy king! } { [%cal Yf7f5,Yg6g5,Yg5g4] } *
+
+
+[Event "🏆King's Indian Defense 🏹: Normal Variation... What if d5?"]
+[Date "2021.01.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "E92"]
+[Opening "King's Indian Defense: Petrosian Variation, Stein Defense"]
+[StudyName "🏆King's Indian Defense 🏹"]
+[ChapterName "Normal Variation... What if d5?"]
+[ChapterURL "https://lichess.org/study/rlgqOaZK/rGEDOwYE"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.29"]
+[UTCTime "21:44:45"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. d4 { Make the first moves :) } 1... Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 { e5 or c5? } { [%csl Rc5,Re5][%cal Rc7c5,Re7e5] } 6... e5 { That's! } 7. d5 { Now player white advances the pawn and closes the center.
+Play a5 } { [%csl Ga5][%cal Bd4d5,Ga7a5] } 7... a5 8. O-O { Taking a5 frees a square for your knight on b1.
+Can you find this box for your knight? } { [%csl Gb8] } 8... Na6 { Very well! Your idea will be to take this knight to c5 } { [%csl Gc5][%cal Ga6c5] } *
+
+
+[Event "🏆King's Indian Defense 🏹: Normal Variation... What if dxe5?"]
+[Date "2021.01.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "E92"]
+[Opening "King's Indian Defense: Exchange Variation"]
+[StudyName "🏆King's Indian Defense 🏹"]
+[ChapterName "Normal Variation... What if dxe5?"]
+[ChapterURL "https://lichess.org/study/rlgqOaZK/yo2POkEI"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.29"]
+[UTCTime "21:49:44"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+{ Make the first moves :) } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. dxe5 { This is the Exchange Variation... Capture the pawn } 7... dxe5 8. Qxd8 Rxd8 9. Bg5 { The bishop has a good diagonal against your rook.
+Where should the rook go to get rid of the bishop threat? } { [%cal Rg5d8] } 9... Re8 { Very well! We have a good game. You must develop your other pieces to finish the opening :D } *
+
+
+[Event "🏆King's Indian Defense 🏹: Larsen Variation"]
+[Date "2021.01.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "E90"]
+[Opening "King's Indian Defense: Larsen Variation"]
+[StudyName "🏆King's Indian Defense 🏹"]
+[ChapterName "Larsen Variation"]
+[ChapterURL "https://lichess.org/study/rlgqOaZK/qE0AO9DM"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.29"]
+[UTCTime "21:54:33"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. d4 { Make the first moves pls } 1... Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be3 { The white player performs the Larsen Variation.
+Play e5 } { [%csl Ge5][%cal Ge7e5] } 6... e5 7. dxe5 { Capture the pawn } 7... dxe5 8. Qxd8 Rxd8 9. Nd5 { The white player activates his horse on an excellent square! If you notice, he is attacking your c7 pawn... } { [%csl Gd5][%cal Gc4d5,Ge4d5] } 9... Rd7 { Very well! You managed to match the white player :D } *
+
+
+[Event "🏆King's Indian Defense 🏹: Larsen Variation... What if d5?"]
+[Date "2021.01.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "🏆King's Indian Defense 🏹"]
+[ChapterName "Larsen Variation... What if d5?"]
+[ChapterURL "https://lichess.org/study/rlgqOaZK/zCB8DPKx"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[FEN "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N1BN2/PP3PPP/R2QKB1R w KQq - 0 1"]
+[SetUp "1"]
+[UTCDate "2021.01.29"]
+[UTCTime "22:06:10"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. d5 { With d5 the white player closes the center.
+How can you attack the bishop on e3? } { [%cal Bd4d5] } 1... Ng4 { [%cal Rg4e3] } 2. Bg5 { How can you cover yourself from the threat? } { [%cal Rg5d8] } 2... f6 { That's! } 3. Bc1 { The pawn on f6 is not happy... Can you find a better square for this pawn? } { [%csl Rf6] } 3... f5 { You have not only managed to equalize the white player, but now you have the advantage! } *
+
+
+[Event "🏆King's Indian Defense 🏹: Sämisch Variation"]
+[Date "2021.01.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "E81"]
+[Opening "King's Indian Defense: Sämisch Variation, Sämisch Gambit"]
+[StudyName "🏆King's Indian Defense 🏹"]
+[ChapterName "Sämisch Variation"]
+[ChapterURL "https://lichess.org/study/rlgqOaZK/vuYxgTqZ"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.29"]
+[UTCTime "22:37:22"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. d4 { Make the first moves :D } 1... Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 { This is the Sämisch Variation.
+Instead of playing Nf3, the white player plays f3.
+What would you play now? } 5... O-O { Very well! } 6. Be3 { Your opponent wants to queenside castling
+Knowing this, should you play e5 or c5? } { [%csl Rc5,Re5][%cal Rc7c5,Re7e5] } 6... c5 { That's! Remember, c5 should always be done when the white player plans the queenside castling. } (6... e5 { When the white player wants to queenside castling, it is best to play c5. }) 7. Nge2 { Play Nc6 } { [%csl Gc6][%cal Gb8c6] } 7... Nc6 8. d5 { Where should this knight go? } 8... Ne5 9. Ng3 { Your opponent has a good pawn center.
+How do we fight this? } 9... e6 *
+
+
+[Event "🏆King's Indian Defense 🏹: Sämisch Variation... Exchange variation"]
+[Date "2021.01.30"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "E81"]
+[Opening "King's Indian Defense: Sämisch Variation, Sämisch Gambit Accepted"]
+[StudyName "🏆King's Indian Defense 🏹"]
+[ChapterName "Sämisch Variation... Exchange variation"]
+[ChapterURL "https://lichess.org/study/rlgqOaZK/Kq31ZWgu"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.30"]
+[UTCTime "00:45:34"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 { e5 or c5? } { [%csl Rc5,Re5][%cal Rc7c5,Re7e5] } 6... c5 { Nice } 7. dxc5 { White player decides to open the center
+Capture the pawn } 7... dxc5 8. Qxd8 Rxd8 9. Bxc5 { Where should this knight go? } { [%csl Gb8] } 9... Nc6 { Excellent! The rook has an open d-file and does not allow queenside castling to the white player. } { [%cal Gd8d1] } *
+
+
+[Event "🏆King's Indian Defense 🏹: London System"]
+[Date "2021.01.30"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "D01"]
+[Opening "Rapport-Jobava System"]
+[StudyName "🏆King's Indian Defense 🏹"]
+[ChapterName "London System"]
+[ChapterURL "https://lichess.org/study/rlgqOaZK/HhjkzufH"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.30"]
+[UTCTime "00:50:02"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+{ Make the first moves :D } 1. d4 Nf6 2. Bf4 { This is the London System.
+Play 2.g6 } 2... g6 { As you already know, g6 is the most played move in King's Indian Defense. } { [%cal Be8g8,Bh8f8,Gf8g7,Bg7g6] } 3. Nc3 { White plans to play e4 and control the center.
+How can you prevent this? } { [%csl Re4][%cal Re2e4] } 3... d5 { All right, the white player can't play e4. } { [%csl Ge4][%cal Gd5e4] } 4. e3 { He have to settle for doing e3
+What would you play now? } { [%cal Be2e3] } 4... Bg7 { Very well! } 5. h4 { Your opponent wants to open files with h2-h3-h5... How can you stop the advance of this pawn to h5? } { [%csl Bh5][%cal Bh2h4,Bh4h5] } 5... h5 6. Be2 O-O { Now the white player is tight, all the plans you have prevented them, and you have called him quickly. } (6... Nc6 { Your king is in the center }) *
+
+
+[Event "🏆King's Indian Defense 🏹: Conclusion"]
+[Date "2021.01.30"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "🏆King's Indian Defense 🏹"]
+[ChapterName "Conclusion"]
+[ChapterURL "https://lichess.org/study/rlgqOaZK/dW4L5Gsw"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[FEN "rnbq1rk1/ppp1ppbp/3p1np1/8/8/8/PPPPPPPP/RNBQKBNR w KQq - 0 1"]
+[SetUp "1"]
+[UTCDate "2021.01.30"]
+[UTCTime "01:02:01"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+{ The King's Indian Defense is an aggressive defense to play against 1.d4. One of the most popular defenses in chess! Now that you know how to play the different variations, put what you have learned into practice! But first, like this study to support me and know that you liked me.
+
+Thank you very much for watching, I'm LeninPerez and we'll see you in a next study! } *
+
+
