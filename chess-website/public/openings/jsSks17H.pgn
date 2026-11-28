@@ -1,0 +1,297 @@
+[Event "♟ Sicilian Defense ♟: Introduction"]
+[Date "2021.01.22"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B20"]
+[Opening "Sicilian Defense"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Introduction"]
+[ChapterURL "https://lichess.org/study/jsSks17H/maM1rZ5F"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.22"]
+[UTCTime "18:43:26"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+{ Hello and welcome to my new study. Today we will talk about the Sicilian defense, which is one of the most popular defenses in chess.
+The Sicilian Defense is the favorite defense of the chess community, which makes it the most popular defense against 1.e4.
+
+Click on the heart below box a8 to support me.
+Check out my last study on lichess: https://lichess.org/study/7tSiPz89
+
+Edit: Thanks to +12000❤️! This study is among the top 5 of the most popular studies of all lichess. I am really grateful to everyone, thanks again :)
+
+Press the space button to start this wonderful study } 1. e4 { As I already mentioned, the Sicilian Defense is a defense that arises after 1.e4.
+It's your turn, play 1.c5 } { [%csl Gc5][%cal Gc7c5] } 1... c5 { This is the Sicilian defense. The idea of 1.c5 is to block d4, which is a move White would love to make.
+There are many variants and many lines in the Sicilian defense, which makes it a very theoretical defense.
+In this study, I'm going to spare you all that theory by making it fun and effective teaching. } *
+
+
+[Event "♟ Sicilian Defense ♟: Principal Line"]
+[Date "2021.01.22"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B54"]
+[Opening "Sicilian Defense: Modern Variations, Main Line"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Principal Line"]
+[ChapterURL "https://lichess.org/study/jsSks17H/gNGpo4xr"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.22"]
+[UTCTime "18:47:44"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+{ Let's start for part. Let's first look at the main line of the Sicilian defense, or at least the most common line of all. } 1. e4 { What should you play now? } 1... c5 { Very well! } 2. Nf3 { I will help you in this chapter, but pay close attention to the movements, since in the next ones I will not.
+To show you the main line, you must play 2.d6. } { [%csl Gd6][%cal Gd7d6] } 2... d6 3. d4 { Now capture that pawn! } 3... cxd4 4. Nxd4 { How do we pressure the e4 pawn? } { [%csl Re4] } 4... Nf6 (4... Bf5 { This is not a logical move! }) (4... f5 { This is not a logical move! }) 5. Nc3 { That's right!
+This is the most common line of Sicilian defense.
+Now we can choose which variant to play among the 4 that I am going to mention to you:
+1- Najdorf Variation
+2- Dragon Variation
+3- Scheveningen Variation
+4- Classical Variation
+I will explain all these variants in the following chapters of the study. } { [%csl Gc6,Ga6,Ge6,Gg6][%cal Gb8c6,Ga7a6,Ge7e6,Gg7g6] } *
+
+
+[Event "♟ Sicilian Defense ♟: Najdorf Variation"]
+[Date "2021.01.22"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B90"]
+[Opening "Sicilian Defense: Najdorf Variation, English Attack"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Najdorf Variation"]
+[ChapterURL "https://lichess.org/study/jsSks17H/rbeBl46c"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.22"]
+[UTCTime "18:48:38"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. e4 { I think you can do this alone now.
+Can you perform the movements I taught you earlier? } 1... c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 { Very well! You've come quite far!
+Now, I'm going to tell you about the Najdorf variation of the Sicilian defense.
+The Najdorf Variation is the most popular way to play Sicilian defense. Its name comes from the Argentine GM Miguel Najdorf.
+She has many supporters, including some of the best chess players in history, such as Fischer (who once said that the Sicilian was "his first love") or Kasparov, among many others.
+Play 5.a6 } { [%csl Ga6][%cal Ga7a6] } 5... a6 { The move 5.a6 is very flexible. It delays the definition of the central pawns, avoids the knight's jump to b5 avoid bishop check with Bb5+, and starts the attack on the queenside.
+If you want to learn MUCH MORE about this popular defense, visit my study of the Sicilian Najdorf here: https://lichess.org/study/ANrk7cS9 } { [%csl Rb5][%cal Rd4b5,Rc3b5,Rf1b5,Bb7b5] } 6. Be3 { White can respond in many ways, but I will show you the ''English attack'', which will help me to give you an idea of how to continue playing the Najdorf variation.
+As long as your opponent doesn't play 6.Bg5 your move 6 will be e5. (You can do it now) } { [%cal Ge7e5] } 6... e5 { [%cal Re5d4] } 7. Nb3 { Regardless of what the white plays, our game idea should be similar to the one I show you with the arrows.
+That is, complete our development and attack on the queenside.
+If you want to learn MUCH MORE about this popular defense, visit my study of the Sicilian Najdorf here: https://lichess.org/study/ANrk7cS9 } { [%cal Be8g8,Bh8f8,Bf8e7,Bc8e6,Bb8c6,Bb7b5] } *
+
+
+[Event "♟ Sicilian Defense ♟: Dragon Variation"]
+[Date "2021.01.22"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B72"]
+[Opening "Sicilian Defense: Dragon Variation"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Dragon Variation"]
+[ChapterURL "https://lichess.org/study/jsSks17H/6sX8eMk0"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.22"]
+[UTCTime "19:33:35"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. e4 { Perform the moves you already know to show yourself the Dragon Variation. } 1... c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 { Right! The dragon variation is one of the most popular in the Sicilian defense, and one of the most dangerous for White to face.
+To play this variant, play 5.g6 } { [%csl Gg6][%cal Gg7g6] } 5... g6 { The name of this variant is due to Black's pawn structure.
+(With a little imagination, we could observe the tail of a dragon while we see the black pawns that I point out in yellow)
+If you want to learn MUCH MORE about this variation, I recommend you visit my study: https://lichess.org/study/AvqP0tL1 } { [%csl Yh7,Yg6,Yf7,Ye7,Yd6] } 6. Be3 { White is going to play as I show you with the blue arrows.
+He is going to do the queenside castling and he is going to create a pawn storm over our king.
+Play 6.Bg7 } { [%csl Bc1,Gg7][%cal Bd1d2,Be1c1,Bf2f3,Bg2g4,Bh2h4,Bg4g5,Bh4h5,Gf8g7] } 6... Bg7 { Now you must complete your development and attack on the queenside.
+There are other ways to play the Sicilian defense dragon variation, such as the ''accelerated dragon'' or the ''hyperacelerated'' dragon, we will briefly review these variants in the following chapters. } { [%cal Ge8g8,Gh8f8,Gb8c6,Gh7h5,Ga7a6,Gb7b5,Gc8d7] } *
+
+
+[Event "♟ Sicilian Defense ♟: Dragon Accelerated"]
+[Date "2021.01.22"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B32"]
+[Opening "Sicilian Defense: Accelerated Dragon"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Dragon Accelerated"]
+[ChapterURL "https://lichess.org/study/jsSks17H/EcWH7r6n"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.22"]
+[UTCTime "21:50:50"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. e4 { The first move? } 1... c5 2. Nf3 { To play this variation, as soon as we see Nf3 we must play Nc6. } { [%csl Gc6][%cal Gb8c6] } 2... Nc6 3. d4 { Capture the pawn } 3... cxd4 4. Nxd4 { We could now play d6 and play the ''normal'' dragon, but to play the accelerated dragon, we must now play g7. } { [%csl Gg6,Rd6][%cal Gg7g6,Rd7d6] } 4... g6 { This variant is called "accelerated dragon", because it is similar to the variant of the dragon, but g6 is made faster.
+If you want to learn MUCH MORE about this variation, I recommend you visit my study: https://lichess.org/study/AvqP0tL1
+However, there is a variant of the dragon even MORE ACCELERATED, we are going to review it. } *
+
+
+[Event "♟ Sicilian Defense ♟: Dragon Hyperaccelerated"]
+[Date "2021.01.22"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B27"]
+[Opening "Sicilian Defense: Hyperaccelerated Dragon"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Dragon Hyperaccelerated"]
+[ChapterURL "https://lichess.org/study/jsSks17H/c3u86hty"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.22"]
+[UTCTime "21:58:16"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. e4 c5 2. Nf3 { Play g6 } { [%csl Gg6][%cal Gg7g6] } 2... g6 { This is the most "accelerated" way to play the dragon variation.
+Remember, it does not mean another defense or variant, they are simply other ways to play the dragon variation
+If you want to learn MUCH MORE about this variation, I recommend you visit my study: https://lichess.org/study/AvqP0tL1 } *
+
+
+[Event "♟ Sicilian Defense ♟: Scheveningen Variation"]
+[Date "2021.01.22"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B90"]
+[Opening "Sicilian Defense: Scheveningen Variation, English Attack, with f3"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Scheveningen Variation"]
+[ChapterURL "https://lichess.org/study/jsSks17H/7UbnXHfl"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[FEN "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2021.01.22"]
+[UTCTime "21:30:04"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+{ I will anticipate all the rest of the previous plays, since you know it very well. Let's get to the point.
+
+Play 5.e6 } { [%csl Ge6][%cal Ge7e6] } 1... e6 { The Scheveningen variant is perhaps, the main line of the Sicilian defense.
+Black secures the central squares to hasten to deploy his pieces and prepare the advance ... d5 which is not possible at the moment due to its development delay.
+On the other hand, White tends to play aggressively complicating the middlegame, because if not in the endgame Black is better because of its better pawn structure and especially, because of the power of the c-file and the pressure exerted by the minority attack. with ... b5-b4. } { [%csl Gf5,Ge5,Gd5,Gc5][%cal Gd6e5,Ge6d5,Gd6c5,Ge6f5] } 2. Be3 { Play a6 } { [%csl Ga6][%cal Ga7a6] } 2... a6 { This move is not only carried out in Najdorf, but also in other Sicilians such as Scheveningen to control the b5 square. } 3. f3 { Now play b5 } { [%csl Gb5][%cal Gb7b5] } 3... b5 { Now you must complete your development and play e5. } { [%csl Be5][%cal Be6e5] } *
+
+
+[Event "♟ Sicilian Defense ♟: Classical Variation"]
+[Date "2021.01.22"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B62"]
+[Opening "Sicilian Defense: Richter-Rauzer Variation"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Classical Variation"]
+[ChapterURL "https://lichess.org/study/jsSks17H/MexcUZpF"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[FEN "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2021.01.22"]
+[UTCTime "22:42:43"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+{ The Classical Variation is the fourth variant that constitutes the group of "open variations" of the Sicilian defense.
+To play this variant, instead of playing 5.e6, 5.a6, or 5.g6, you must play Nc6. } { [%csl Gc6][%cal Gb8c6,Ra7a6,Re7e6,Rg7g6] } 1... Nc6 { This is the most typical way of posing the Sicilian defense.
+In most cases, it is usually transposed to one of the 3 open variations mentioned above (Najdorf, Dragon and Scheveningen). } 2. Bg5 { With this move, White intends to damage our pawn structure.
+What should you play then? } 2... e6 *
+
+
+[Event "♟ Sicilian Defense ♟: Pelikan Variation"]
+[Date "2021.01.23"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B33"]
+[Opening "Sicilian Defense: Lasker-Pelikan Variation"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Pelikan Variation"]
+[ChapterURL "https://lichess.org/study/jsSks17H/CPNV5tNb"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.23"]
+[UTCTime "16:37:45"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. e4 { What is our first move? } 1... c5 2. Nf3 { Now play Nc6 } { [%csl Gc6][%cal Gb8c6] } 2... Nc6 { This is called ''Old Sicilian'' } 3. d4 { Capture the pawn } 3... cxd4 4. Nxd4 { Play Nf6 } { [%csl Gf6][%cal Gg8f6] } 4... Nf6 5. Nc3 { And now, e5! } { [%csl Ge5][%cal Ge7e5] } 5... e5 { This is the Pelikan Variation of the Sicilian Defense.
+This variant is due to Czechoslovak GM based in Argentina Jiri Pelikán.
+Among today's chess players, Kramnik and Leko have perhaps been the ones who have made the most use of this variant. } 6. Ndb5 { Now we must play d6 } { [%csl Gd6][%cal Gd7d6] } 6... d6 7. Bg5 { How do we attack the knight on b5? } { [%csl Rb5] } 7... a6 *
+
+
+[Event "♟ Sicilian Defense ♟: Paulsen Variation"]
+[Date "2021.01.23"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B41"]
+[Opening "Sicilian Defense: Kan Variation"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Paulsen Variation"]
+[ChapterURL "https://lichess.org/study/jsSks17H/n6DyiDQa"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.23"]
+[UTCTime "17:00:00"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. e4 c5 2. Nf3 { We noticed that you could now play 2.d6 and transpose to open variations, or play Nc6 and transpose Old Sicilian.
+In this other case, we are going to see the move 2.e6 (Do it) } { [%csl Ge6][%cal Ge7e6] } 2... e6 { Many call this movement "French Variation", and it is very similar, and many times it tends to reach French defense positions. } 3. d4 { Capture the pawn } 3... cxd4 4. Nxd4 { Now play a6 } { [%csl Ga6][%cal Ga7a6] } 4... a6 { This is the Paulsen variation.
+With their pawn movements they control the horse jumps.
+The black pieces observe how White develops his pieces in order to then be able to position his pieces in the most appropriate way. } *
+
+
+[Event "♟ Sicilian Defense ♟: Alapin Variation"]
+[Date "2021.01.23"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B22"]
+[Opening "Sicilian Defense: Alapin Variation, Smith-Morra Declined"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Alapin Variation"]
+[ChapterURL "https://lichess.org/study/jsSks17H/wSt0mTSc"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.23"]
+[UTCTime "17:13:36"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. e4 c5 2. c3 { This movement is from the Alapin Variation.
+A way to avoid theory for white.
+Play Nf6 } { [%csl Gf6][%cal Gg8f6] } 2... Nf6 3. e5 { [%csl Gd5][%cal Gf6d5] } 3... Nd5 4. d4 { Capture the pawn } 4... cxd4 5. cxd4 { White got a lot of space, how do we end up with white space? } 5... d6 { This is how we should play against the Alapin Variation.
+Now we fight for the center, and we have a strong knight on d5 which cannot be sent off. } *
+
+
+[Event "♟ Sicilian Defense ♟: Closed Sicilian"]
+[Date "2021.01.23"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B23"]
+[Opening "Sicilian Defense: Closed"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Closed Sicilian"]
+[ChapterURL "https://lichess.org/study/jsSks17H/NB4GSkFc"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.23"]
+[UTCTime "17:46:46"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+1. e4 { The first move? } 1... c5 2. Nc3 { This is the Closed Sicilian.
+The 2.Nc3 of the Closed Sicilian introduces a slower way of building up. Rather than breaking Black's grip on d4 with a quick d2-d4, White plays 2.Nc3 followed by fianchettoing the king bishop, sometimes with a slow attack on the kingside in mind. } { [%csl Gd6][%cal Gd7d6] } 2... d6 { As its name implies, this variant of the Sicilian defense transposes to a closed position.
+It leads to a slower and more strategic type of game than all the other variants of the Sicilian defense. } { [%cal Gg2g3,Gf1g2] } *
+
+
+[Event "♟ Sicilian Defense ♟: Conclusion"]
+[Date "2021.01.23"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "♟ Sicilian Defense ♟"]
+[ChapterName "Conclusion"]
+[ChapterURL "https://lichess.org/study/jsSks17H/Np1LCoZf"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.01.23"]
+[UTCTime "18:05:47"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+{ You made it to the final part of the study, thank you very much!
+
+I hope you enjoyed studying as much as you enjoyed doing it, if so, please click on the heart below box a8 to support me and motivate me to do more studies!
+
+I gave you many options, now it is your decision on how to play the Sicilian defense. Thank you very much for watching, I'm LeninPerez and we'll see you in a next study! } *
+
+

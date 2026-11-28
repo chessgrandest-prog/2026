@@ -1,0 +1,235 @@
+[Event "OnlyRapidTraining's Study: The Italian Game"]
+[Date "2024.03.01"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game"]
+[StudyName "OnlyRapidTraining's Study"]
+[ChapterName "The Italian Game"]
+[ChapterURL "https://lichess.org/study/iueIVod8/QhQ5KyWu"]
+[Annotator "https://lichess.org/@/OnlyRapidTraining"]
+[UTCDate "2024.03.01"]
+[UTCTime "13:55:06"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 { [%cal Rf1c4] } *
+
+
+[Event "OnlyRapidTraining's Study: The Dubov Italian"]
+[Date "2024.03.01"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C54"]
+[Opening "Italian Game: Classical Variation, Greco Gambit, Dubov Italian"]
+[StudyName "OnlyRapidTraining's Study"]
+[ChapterName "The Dubov Italian"]
+[ChapterURL "https://lichess.org/study/iueIVod8/Obto5Ahx"]
+[Annotator "https://lichess.org/@/OnlyRapidTraining"]
+[UTCDate "2024.03.01"]
+[UTCTime "13:57:46"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 *
+
+
+[Event "OnlyRapidTraining's Study: Three Knights Tabiya"]
+[Date "2024.03.01"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C58"]
+[Opening "Italian Game: Two Knights Defense, Polerio Defense, Bogoljubow Variation"]
+[StudyName "OnlyRapidTraining's Study"]
+[ChapterName "Three Knights Tabiya"]
+[ChapterURL "https://lichess.org/study/iueIVod8/DmQDHMqp"]
+[Annotator "https://lichess.org/@/OnlyRapidTraining"]
+[UTCDate "2024.03.01"]
+[UTCTime "13:58:17"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Qf3 *
+
+
+[Event "OnlyRapidTraining's Study: Petroff Tabiya"]
+[Date "2024.03.01"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C43"]
+[Opening "Petrov's Defense: Modern Attack, Center Variation"]
+[StudyName "OnlyRapidTraining's Study"]
+[ChapterName "Petroff Tabiya"]
+[ChapterURL "https://lichess.org/study/iueIVod8/tPVfWQ3H"]
+[Annotator "https://lichess.org/@/OnlyRapidTraining"]
+[UTCDate "2024.03.01"]
+[UTCTime "13:58:56"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 Nf6 3. d4 Nxe4 4. Bd3 d5 5. Nxe5 Nd7 6. Nxd7 Bxd7 7. Nd2 *
+
+
+[Event "OnlyRapidTraining's Study: Open Philidor"]
+[Date "2024.03.01"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C41"]
+[Opening "Philidor Defense: Exchange Variation"]
+[StudyName "OnlyRapidTraining's Study"]
+[ChapterName "Open Philidor"]
+[ChapterURL "https://lichess.org/study/iueIVod8/kzm9VWLz"]
+[Annotator "https://lichess.org/@/OnlyRapidTraining"]
+[UTCDate "2024.03.01"]
+[UTCTime "13:59:23"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. g3 d5 7. e5 Ng4 8. Bg2 *
+
+
+[Event "OnlyRapidTraining's Study: Philidor Hanham"]
+[Date "2024.03.01"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C41"]
+[Opening "Philidor Defense: Lion Variation"]
+[StudyName "OnlyRapidTraining's Study"]
+[ChapterName "Philidor Hanham"]
+[ChapterURL "https://lichess.org/study/iueIVod8/aX9fUs23"]
+[Annotator "https://lichess.org/@/OnlyRapidTraining"]
+[UTCDate "2024.03.01"]
+[UTCTime "14:00:12"]
+[Orientation "white"]
+
+1. e4 d6 2. d4 Nf6 3. Nc3 e5 4. Nf3 Nbd7 5. a4 a5 6. g4 *
+
+
+[Event "OnlyRapidTraining's Study: Scandinavian"]
+[Date "2024.03.01"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B01"]
+[Opening "Scandinavian Defense: Mieses-Kotroc Variation"]
+[StudyName "OnlyRapidTraining's Study"]
+[ChapterName "Scandinavian"]
+[ChapterURL "https://lichess.org/study/iueIVod8/qqa05Hjj"]
+[Annotator "https://lichess.org/@/OnlyRapidTraining"]
+[UTCDate "2024.03.01"]
+[UTCTime "14:00:55"]
+[Orientation "white"]
+
+1. e4 d5 2. exd5 Qxd5 3. Nc3 *
+
+
+[Event "OnlyRapidTraining's Study: Alekhine"]
+[Date "2024.03.01"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B03"]
+[Opening "Alekhine Defense: Four Pawns Attack"]
+[StudyName "OnlyRapidTraining's Study"]
+[ChapterName "Alekhine"]
+[ChapterURL "https://lichess.org/study/iueIVod8/kBXjpMgu"]
+[Annotator "https://lichess.org/@/OnlyRapidTraining"]
+[UTCDate "2024.03.01"]
+[UTCTime "14:01:15"]
+[Orientation "white"]
+
+1. e4 Nf6 2. e5 Nd5 3. c4 Nb6 4. d4 d6 5. f4 *
+
+
+[Event "OnlyRapidTraining's Study: Pirc/Modern"]
+[Date "2024.03.01"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B08"]
+[Opening "Pirc Defense: Classical Variation, Quiet System, Czech Defense"]
+[StudyName "OnlyRapidTraining's Study"]
+[ChapterName "Pirc/Modern"]
+[ChapterURL "https://lichess.org/study/iueIVod8/bW6EY4qb"]
+[Annotator "https://lichess.org/@/OnlyRapidTraining"]
+[UTCDate "2024.03.01"]
+[UTCTime "14:05:56"]
+[Orientation "white"]
+
+1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O c6 7. Re1 Nbd7 8. e5 Ng4 9. e6 *
+
+
+[Event "OnlyRapidTraining's Study: Dubov Sample Line"]
+[Date "2024.03.01"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C54"]
+[Opening "Italian Game: Classical Variation, Greco Gambit, Dubov Italian"]
+[StudyName "OnlyRapidTraining's Study"]
+[ChapterName "Dubov Sample Line"]
+[ChapterURL "https://lichess.org/study/iueIVod8/ybbNhBje"]
+[Annotator "https://lichess.org/@/OnlyRapidTraining"]
+[UTCDate "2024.03.01"]
+[UTCTime "14:08:32"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 { Developing the knight to f3, attacking the e5-pawn and influencing the central squares is the most common way of handling the king's pawn opening and will be the recommendation within this repertoire.
+2...Nc6 } 2... Nc6 { Developing the knight to c6 and defending the e5-pawn is the most logical and natural move in the position. The alternative2...Nf6, leading to the Petroff Defence, will be considered separately in the later part of the course. } 3. Bc4 { This natural developing bishop move, leading to the so-called Italian Game, will be our main recommendation in this repertoire. I am sure many of us were introduced to this opening when we first started playing chess, given that it follows basic principles (occupy the center, develop the pieces, castle your king), while also eyeing the weakest point in Black's camp - the f7-pawn.
+For a long time, however, the Italian game has not been considered the most ambitious/critical variation in the 1.e4 e5 complex. Historically speaking, developing the bishop to b5, pressuring the knight on c6 and entering the so-called Spanish - or Ruy Lopez - opening, was considered to be more ambitious and critical way of handling the 1.e4 e5 complex. It is not a coincidence that most World Chess Champions employed it with both colours and that it was featured in a number of World Chess Championship Matches.
+True, it has always had its proponents and was employed occassionally by top players such as Kramnik, Morozevich, Kamsky, Shirov, Yudasin, Short and even Kasparov, to name a few. But until the 21st century, one can safely say it was secondary in popularity compared to the Ruy Lopez.
+It all changed somewhere in the late 2000s and early 2010s. Around that time, the notorious Berlin Defence of the Ruy Lopez was at the height of the popularity and top players, frustrated by the constant 'bashing of the head against the wall' started searching for ways of avoiding it.
+Going back to the Italian was a logical step. And very soon, it was discovered that this 'harmless' opening is much more venomous and deep than initially thought. Its flexibility and abundance of possible move orders, ideas and ways of handling it turned it into a dangerous and common practical weapon. ---Thus, at some point in the 2010s, the Italian become extremely fashionable (so much that the term 'The Italian Renaissance' entered the chess jargon) and became a regular guest at the top level. And consequently, at all levels below.
+Furthermore, it doesn't seem like it will go away anytime soon. Nowadays, the Italian is at least as popular as Ruy Lopez. For example, in the most recent edition of the Tata Steel Masters tournament, it was seen in more games than the Ruy Lopez.
+I think this is partly due to the rise of the modern chess engines, which have become more powerful than ever before. Not only did deeper analysis with these engines convince the players that the Italian is a fully viable opening. But it has also made it even more difficult to play the Ruy Lopez, since - apart from the Berlin Defence - a number of sharp and forcing variations re-appeared, which made the move 3.Bb5 even more demanding to play. } 3... Bc5 { Developing the bishop to c5 is one of the two big main options in the Italian - together with3...Nf6 In majority of the games, the moves do transpose to each other - most notably when White decides to go for the so-called 'Slow Italian'. --
+However, the moves do have some independence. The reason why people might prefer the text move over 3...Nf6 is the avoidance of the very sharp variation with4.Ng5 - which will be, incidentally, our recommendation in this repertoire, as well.
+On the other hand, the move 3...Bc5 also allows some independent and sharp options for White. Including the variation we will be providing as the main option within this repertoire. } 4. c3 { This move, intending to play d4 on the very next move, is one of the possibilities available to White against the 3...Bc5 move order, exploiting the fact that our e4-pawn is not under the attack. It will be our main recommendation in this course, although we will be deviating from the main variations very soon. } 4... Nf6 { Developing the knight and attacking the pawn on e4 is by far the most common move in this position. Possible alternatives are considered in the main course, but for the purposes of the Short & Sweet, let's stick to the main line. } 5. d4 { Of course, the whole point of our previous move was to execute this central pawn advance. } 5... exd4 { Again the most common and logical move, taking on d4 and exploiting the fact that the pawn on e4 is still under the attack. Now White has a wide variety of options at their disposal. } 6. b4 { This surprising text move, refraining from the recapture on d4 or advance of the e-pawn and advancing the 'flank' pawn with a gain of tempo, will be our choice in this repertoire. It leads to the so-called Dubov Italian, named after the creative and well-known Russian Grandmaster Daniil Dubov.
+Even though he is not the inventor of this variation, he was the top player that introduced it into modern practice when he employed it with great effect in a celebrated game against Sergei Karjakin in the Russian Superfinal 2020. If you take a number of games featuring it before 2020 and after 2020, you will notice a big discrepancy, so the name of the variation is fully justified.
+According to his own notes to this game from the New In Chess Magazine (issue 2021 #1), Dubov mentioned this move could be a cool idea for a blitz game to his coach/second Alexandar Riazantsev. After laughing for 10 minutes, Riazantsev came up with some very deep analysis which convinced Dubov to try it out in a classical game. According to him: 'All in all, the line looks decent for White. I don't see a way for Black to get an advantage, which is quite something for such a sharp position!'
+What is the point of the early advance of the b-pawn? Well, apart from attacking the bishop and trying to force it away from the ideal square, White has a very specific idea in mind - pushing b5 and hitting the knight on c6 at the appropriate moment.
+The downside of this idea is that the inclusion of the moves b5 and Na5 will attack the bishop on c4 and will force it to move again. Furthermore, once the bishop moves, all White's pawns on b4, c3 and e4 will be 'under attack', so in many variations White will be forced to sacrifice a pawn. At least.
+Therefore, going for this advance definitely involves some degree of risk. Fortunately, Jan's analysis confirmed Dubov's verdict - even with best play from both sides, there is no way for Black to achieve an objective advantage. Furthermore, the text move is still much less common compared to some other options - especially below the master/ grandmaster level.
+By going for it, we are hoping our opponents will not be nearly as knowledgable/well-prepared as us. And that we will be able to obtain the objective advantage in practice. } 6... Bb6 { This is by far the most popular move in the position and is what most people have played against me on the Internet after I started trying out this move in blitz games as we were working on this course. } 7. e5 { Once again, allow us to emphasize that here we can go for this move because with the bishop on b6, Black has less control over the g5-square, which is surprisingly relevant in some variations.
+Besides, after7.b5 Black can play7...Ne7 and thus avoid having the knight stuck at the edge of the board. Even though it is not at all clear whether it is superior to the standard7...Na5 } 7... d5 { Finally, this advance of the d-pawn is the most common move and constitutes the absolute mainline of the Dubov Italian. The central counter is thematic in a number of 1.e4 e5 openings. Even players who don't necessarily know the theory here might embark on it, especially if they are familiar with the more popular line of the Italian that continues 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6 5.d4 exd4 6.e5 d5!? } 8. exf6 dxc4 9. Qe2+ { An important move to remember. The point is not so much to get the bishop to e6. But rather to prepare the maneuver Qe4 and potentially Qxh7 in the future. Note that we include this check precisely at the moment where Black is unable to play ...Qe7. } 9... Be6 { The most popular and logical move, played in an overwhelming majority of games that reach this position (95%, or 12000+). } 10. b5 { An important point and one of the reasons why we advanced the b-pawn earlier in the game. We take a moment to kick the knight from the central c6 post before continuing with anything else. Next on our list is taking on g7 and then playing either Qe4, Bg5 or O-O, depending on what Black does.
+Now Black has a wide choice. } 10... d3 { The text move is the most popular move in the position, played in a whopping 70% of the games that reach this position. Quite understandably - it is hard to resist the temptation to advance the pawn with the gain of the tempo on the queen. However, it might turn out to be not the best approach, because it forces the queen to go to a desirable central outpost on e4 with the gain of time. } 11. Qe4 { We reposition the queen on a nice central square from where it eyes the h7 square. It turns out that the inclusion of the d3-Qe4 moves is in White's favour as Qxh7 will be very important resource later down the road. Now again Black has some options. } 11... Na5 { Finally - this natural knight move is by far the most common move in the position. However, just like11...Nb8, it seems to be more-or-less losing on the spot. It seems that the unexpected11...Nb4 is the only way not to get a bad position with the inclusion of 10...d3. } 12. fxg7 { Hopefully, by this point, this has become automatic. } 12... Rg8 { The immediate 13.Qxh7 is not as powerful as in the line with the knight on b8 due to13...f6 14.O-O Qd7 15.Re1 Black manages to castle with 15...O-O-O White is still better, but the text move leads to a great advantage. } 13. Bg5 Qd5 { The most sensible move, inviting the exchange of the queens.13...Qd6 is also possible, but then either 14.Qxh7 or even the stronger14.Bf6!? are both good for White. } 14. Qxh7 Kd7 { A sensible move, trying to defend the rook on g8. But just like in the lines seen previously, this doesn't really help Black due to the weaknesses on the dark-squares and the imminent Nbd2-Ne4-Nf6. } 15. O-O { Naturally, we are happy to castle and prepare moves such as Re1 and Nbd2. } 15... Rae8 { The most sensible move, trying to get the rook into the game and put the king on c8. Note that the inclusion off the move15...Bf5 doesn't really change much since we simply play16.Qh6 and after16...Rae817.Nbd2 we want Re1 next. } 16. Nbd2 Kc8 17. Rae1 { White is objectively winning here. Re5 and Ne4 are both next on cards, the a5 knight and the bishop on b6 are out of the game and our monster pawn on g7 is very strong. Not to mention we even have an extra pawn to boot. The computer already gives more than +4 for White - and this is precisely the type of outcome we are hoping for when going for the Dubov Italian. } *
+
+
+[Event "OnlyRapidTraining's Study: Three Knights Sample Line"]
+[Date "2024.03.01"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C58"]
+[Opening "Italian Game: Two Knights Defense, Polerio Defense, Bogoljubow Variation"]
+[StudyName "OnlyRapidTraining's Study"]
+[ChapterName "Three Knights Sample Line"]
+[ChapterURL "https://lichess.org/study/iueIVod8/ptiaEsnj"]
+[Annotator "https://lichess.org/@/OnlyRapidTraining"]
+[UTCDate "2024.03.01"]
+[UTCTime "14:15:05"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 { Developing the knight to f3, attacking the e5-pawn and influencing the central squares is the most common way of handling the king's pawn opening and will be the recommendation within this repertoire. } 2... Nc6 { Developing the knight to c6 and defending the e5-pawn is the most logical and natural move in the position. The alternative2...Nf6, leading to the Petroff Defence, will be considered separately in the later part of the course. } 3. Bc4 Nf6 { As mentioned previously, apart from the developing bishop move 3...Bc5, this development of the knight, leading to the so-called Two Knights Defence, is the main way Black can handle the Italian with 3.Bc4. By keeping the bishop on f8 and attacking e4, Black tries to avoid some possibilities such as the Evans Gambit or 4.c3 which is the main recommendation of this course.
+But the move 3...Nf6 also allows some independent options - most notably the aggressive knight move that will be the main recommendation in this course. } 4. Ng5 { This aggressive knight jump, will be our recommendation against the 3... Nf6 variation. It is the most aggressive options at White's disposal that leads to some fascinating, sharp and mind-boggling variations where both sides need to know very well what exactly they are doing.
+The nomenclature of this variation seems to be a bit confusing. Apparently, this knight jump doesn't have a specific name, although recently it transpired that many people think it leads to the so-called Fried Liver Attack - which is 'only' a subvariation in this particular line.
+For the purposes of this course, I have - for reasons I don't fully understand myself - decided to refer to this move as the 'Three Knights Variation'.
+So, what is the point of this early move, violating the principle of not moving the same piece twice in the opening? Well, the reason is very concrete - attack against the f7 pawn. It turns out Black doesn't have a particularly convenient way of dealing with this and has to undergo somewhat radical measures, which immediately gives the game tactical character.
+And while this does look like amateur play, it turns out this variation is venomous and playable even at the very top level. It is less popular than the4.d3 move, leading to the Quiet Italian - but it is seen every now and then. Games such as Firouzja - Caruana, Sinquefield Cup 2023 or Praggnanandhaa - Ju, Tata Steel Masters, 2024 are just some of the most recent examples. } 4... d5 { If Black wants to address the threat to the f7 pawn, they don't have a particularly wide array of options to do so. The push of the pawn to d5 and blocking the bishop's diagonal is the 'obvious' way to do it and is by far the main move in this position. } 5. exd5 { Of course, we start by capturing the pawn on d5. Now you might think Black can simply recapture the pawn on d5 and be good to go, but it is not necessarily the case.
+It turns out that moving the knight away from the pawn to is by far the best reply in this position. While the unexpected advance of the b-pawn is also possible and objectively better then the automatic recapture on d5. } 5... Na5 { this move can be considered the main line of the entire Three Knight Variation - even if5...Nxd5 is more popular according to the lichess database. Black moves the knight away from the attack and dislodges the bishop from the a2-g8 diagonal, dealing with any issues on f7 once and for all. } 6. Bb5+ { A very logical reaction, getting the bishop out of the attack and gaining a tempo by giving a check on b5. We are either forcing Black to move the c-pawn and give up a pawn, or to play Bd7 and reduce the pressure on the d5 pawn - at least temporarily. } 6... c6 { By far the most common move in this position, gaining a tempo by attacking the bishop on b5. True, Black is sacrificing a pawn, but they are claiming that they will get a lot of compensation due to our lack of development and the fact that our pieces are temporarily lacking harmony. } 7. dxc6 { Of course, we are happy to take the pawn. Especially since otherwise, we have to retreat the bishop anyway. Allowing Black to capture on d5 with the pawn and obtain a strong central pawn duo is unthinkable. } 7... bxc6 { This pawn recapture is by far the main move in the position, played in 90+% of the games. Black needs to play sharp and energetic chess and gain a tempo on the bishop on b5.7...Nxc6 is much less common and also meek. After8.O-O it is much harder for Black to prove the compensation for the pawn. Black shouldn't be too considered with minor triffles such as 'pawn structure quality' in such a sharp position. } 8. Qf3 { This queen move will be our recommendation in this repertoire. White gets the queen out, pins the c6 pawn and adds some more control over the light-squares in the center. Just like other moves ( bishop retreats ), this move doesn't necessarily lead to an objective advantage.
+But it is a good practical move. We are not only inviting Black to sacrifice an exchange. But we also want to play in accordance to the 'scheme': Bd3-Nc3-Nge4-Ng3-Bf5. In many cases, it will be relevant that the queen infleunces the f5 square.
+Furthermore, it is important to mention that this move doesn't really involve any big risk. True, the lines are sharp and concrete, but even if Black does play all the right moves, we will not end up significantly worse. } 8... Be7 { The text move is very natural and the 2nd most popular move in the position. It was also recommended by S.P. Sethuraman in his Lifetime Repertoires: 1.e4 e5 here on Chessable.
+Black calmly develops and prepares to play Bg4 on the next move.
+It is important to note that8...Bg4 doesn't work at once due to9.Bxc6+ when Black doesn't have the possibility of tucking the king to f8 and is, therefore in bad shape.
+It is also important to note that8...Bd6 is worse since now9.Bxc6+Nxc610.Qxc6+ happens and Black doesn't have a good way of protecting the rook on a8 and the bishop on d6. } 9. Bd3 { An important moment and move to remember! We admit that Bg4 is a legitimate threat and take a moment to remove the bishop from the exposed b5 square. Black is trying to make an argument that including 8...Be7 was more useful than, say, going for 8...Bd7, 8...Be7 or 8...Qc7.
+It is important to note that 9.O-O is bad due to 9...Bg41 0.Bxc6+ Kf8! when we don't have a good way of preserving the piece due to 11.Qc3 Rc8 } 9... O-O { The most popular and logical move, castling the king and awaiting further course of events. } 10. Nc3 { Another important moment in this chapter. In this specific variation, White should start by developing the knight to c3 instead of castling. It is hard to explain it in general terms - in a very specific and ambitious variation where we play b4, it will be important to exercise some additional control over the e4 square.
+Most notably, after 10.O-O Bb7 11.b4 c512.Qh3 e4 is annoying, as we don't have sufficient control over the e4 square. } 10... h6 { By far the most popular and 'obvious' move, which was also Sethu's recommendation. Black kicks the knight away and avoids any potential problems on h7. } 11. Nge4 { As usual, our knight is happy to land on e4. Black now has two options - taking the piece or moving the knight to d5. } 11... Nd5 { This 'standard' move, avoiding the knight exchange and preparing f5, is the most popular move in the position - and the move provided by Sethu in the aforementioned repertoire. } 12. Ng3 { Hopefully, by now this idea has become standard. White sidesteps the f5 idea and adds some more control to the f5 square. This is an important position to consider. } 12... Nf4 { More popular, but inferior to the more precise Nb4. Yet, I feel most people who will play sensible moves on general grounds might go for this. } 13. Bf5 { The difference between placing the knight on f4 and b4. Now this thematic move is possible since we don't have any issues with our c2 pawn. Note that White scores 67% from this position. } 13... Ba6 { Less popular, but more tricky move, preventing us from castling for the moment.13...Bb7 is more common, but we shouldn't be afraid of Black playing c5, e.g.14.d3c515.Be4 and we are starting to consolidate our extra pawn. } 14. d3 g6 { This looks a bit uncomfortable - until you realize that we have managed to activate all our pieces and that the bishop doesn't need to retreat. } 15. O-O gxf5 16. Nxf5 { And this position is bad for Black. We have two pawns for the piece, are threatening to take on h6. We can play Re1 to target the e5 pawn, the knight on f4 is also somewhat loose, the other knight on a5 is out of the game and the opponent's king is exposed.
+The engine gives a solid advantage for White. We think it is very hard for Black to handle this position in practice and we would take White every time. } *
+
+
+[Event "OnlyRapidTraining's Study: Pihlidor Hanham Sample Line"]
+[Date "2024.03.01"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C41"]
+[Opening "Philidor Defense: Lion Variation"]
+[StudyName "OnlyRapidTraining's Study"]
+[ChapterName "Pihlidor Hanham Sample Line"]
+[ChapterURL "https://lichess.org/study/iueIVod8/d6TUEwMX"]
+[Annotator "https://lichess.org/@/OnlyRapidTraining"]
+[UTCDate "2024.03.01"]
+[UTCTime "14:19:24"]
+[Orientation "white"]
+
+1. e4 d6 2. d4 Nf6 3. Nc3 e5 4. Nf3 Nbd7 5. a4 Be7 6. a5 O-O 7. Be2 c6 8. O-O Re8 9. d5 cxd5 10. exd5 Nf8 11. Nd2 Ng6 12. Nc4 Bd7 13. Ra3 h6 14. Rb3 Qc7 15. Be3 *
+
+
