@@ -319,6 +319,13 @@ button.danger:hover{background:#d0605d}
 .histRow .res{font-weight:700;align-self:center}
 .histRow .res.w{color:var(--good)}.histRow .res.l{color:var(--warn)}.histRow .res.d{color:var(--muted)}
 .histRow .ra{grid-column:1/-1;display:flex;gap:6px;margin-top:4px}
+.goRate{margin:4px 0 12px;font:600 .95rem/1.35 system-ui,sans-serif;color:var(--muted);text-align:center}
+.goRate.up{color:#3fa34d}.goRate.down{color:#d6453d}
+.rrRate{font-weight:700}
+.olBar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0;font:.85rem/1.35 system-ui,sans-serif}
+.olBar .meta{color:var(--muted)}
+.histRow .res small{display:block;font-weight:600;font-size:.75rem;text-align:right}
+.histRow .res.p{color:var(--muted);font-weight:600}
 .histRow .ra button{padding:3px 9px;font-size:.76rem}
 .histEmpty{padding:14px;color:var(--muted);font:.88rem system-ui,sans-serif;text-align:center}
 .selRow label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;font-size:.9rem}
@@ -1084,7 +1091,7 @@ body.mode-cpu .varHelp:not(:empty),body.mode-two .varHelp:not(:empty),body.mode-
     <label class="fPref"><input type="checkbox" id="frAllow"> Let other players send me friend requests</label>
     <label class="fPref"><input type="checkbox" id="frShow"> Show my friends when I am online</label>
     <label class="fPref"><input type="checkbox" id="frWatch"> Let my friends watch my games live</label>
-    <p class="fNote">Friends can see your puzzle rating and best Rush score. Only people who know your exact username can find you.</p>
+    <p class="fNote">Friends can see your puzzle rating, your online game and Puzzle Battle ratings, and your best Rush score. Only people who know your exact username can find you.</p>
   </div>
 </div>
 <div id="acctDlg" class="modal" hidden>
@@ -1284,7 +1291,7 @@ body.mode-cpu .varHelp:not(:empty),body.mode-two .varHelp:not(:empty),body.mode-
 
 <div id="goDlg" class="modal" hidden>
   <div class="box goBox" role="dialog" aria-labelledby="goTitle">
-    <h2 id="goTitle"></h2><p id="goText"></p>
+    <h2 id="goTitle"></h2><p id="goText"></p><p id="goRate" class="goRate" hidden></p>
     <div class="dlgBtns goBtns"><button id="goRematch" class="primary">Rematch</button><button id="goAnalyze">Analyze</button><button id="goNew">New game</button></div>
     <button id="goClose" class="linkBtn">View the board</button>
   </div>
@@ -1294,6 +1301,14 @@ body.mode-cpu .varHelp:not(:empty),body.mode-two .varHelp:not(:empty),body.mode-
   <div class="box set" role="dialog" aria-label="Stats and history">
     <div class="setHead"><h2>Stats and history</h2><button id="histClose" class="primary">Close</button></div>
     <div id="statsGrid" class="statsGrid"></div>
+    <h3>Online games and ratings</h3>
+    <div id="olNote" class="histEmpty"></div>
+    <div id="olBox" hidden>
+      <div id="olRatings" class="statsGrid"></div>
+      <div class="olBar"><label>Opponent <select id="olWith" aria-label="Show games against"><option value="">Everyone</option></select></label><span id="olH2h" class="meta"></span></div>
+      <div id="olList" class="histList"></div>
+      <div class="dlgBtns"><button id="olMore" hidden>Show more</button></div>
+    </div>
     <h3>Saved games</h3>
     <div id="histList" class="histList"></div>
     <div class="dlgBtns"><button id="histExport">Copy all PGN</button><button id="histClear">Clear history</button></div>
@@ -3070,7 +3085,7 @@ function doMove(m, remote, forced, remoteMs){
   update();
   if (!quiet) fxAfterMove(m);
   maybeComputer();
-  if (mode === 'cpu' || mode === 'two') saveGame();
+  if (mode === 'cpu' || mode === 'two') saveGame(); else if (mode === 'net') saveNetGame();
   setTimeout(tryPremove, 30);
 }
 
@@ -3289,7 +3304,12 @@ function nameOf(c){
     return t;
   }
   if (mode === 'cpu') return (c === human ? 'You' : 'Computer') + ` (${colorName(c)})`;
-  if (mode === 'net') return (c === human ? 'You' : 'Opponent') + ` (${colorName(c)})`;
+  if (mode === 'net'){
+    const mine = c === human;
+    const nm = mine ? (acctName() || 'You') : (cleanName(net && net.oppName) || 'Opponent');
+    const rt = net && net.rt && net.rt[mine ? 'me' : 'opp'], r = rt ? (rt[classOfTC(tc)] ? rt[classOfTC(tc)].r : 1200) : null;
+    return nm + (r != null ? ' \u00B7 ' + r : '') + ` (${colorName(c)})`;
+  }
   return colorName(c);
 }
 function renderClocks(){
@@ -5202,7 +5222,10 @@ const levelName = () => ['Casual', 'Club', 'Strong', 'Master', 'Maximum', 'Custo
 const tcLabel = t => !t.min ? 'Unlimited' : `${t.min} min${t.inc ? ' + ' + t.inc + ' s' : ''}`;
 function playerNames(){
   if (mode === 'cpu') return human === 'w' ? ['You', 'Computer'] : ['Computer', 'You'];
-  if (mode === 'net') return human === 'w' ? ['You', 'Opponent'] : ['Opponent', 'You'];
+  if (mode === 'net'){
+    const me = acctName() || 'You', op = (net && cleanName(net.oppName)) || 'Opponent';
+    return human === 'w' ? [me, op] : [op, me];
+  }
   return ['White', 'Black'];
 }
 function pgnString(meta, tokens, res){
@@ -5229,6 +5252,82 @@ function logPGN(names, res){
   const op = openingNow();
   return pgnString({white:names[0], black:names[1], fen:customStart || '', eco:op ? op.eco : '', opening:op ? op.name : ''}, toks, res);
 }
+// ----- online games: each player reports the finished game; the server counts it once both agree -----
+const REPORTS_KEY = 'chessfile.reports';   // not synced: finished games waiting to be sent from this browser
+const acctName = () => { try { return (window.__acct && window.__acct.name()) || ''; } catch (e) { return ''; } };
+const cleanName = v => /^[A-Za-z0-9_]{3,20}$/.test(String(v || '')) ? String(v) : '';
+const oppN = battleGame => cleanName(battleGame ? battle.oppName : net && net.oppName) || 'Your opponent';
+function classOfTC(t){   // same classes as the server uses
+  if (!t || !t.min) return 'untimed';
+  const x = t.min * 60 + t.inc * 40;
+  return x < 180 ? 'bullet' : x < 480 ? 'blitz' : x < 1500 ? 'rapid' : 'classical';
+}
+// the ratings of both players, shown next to their names (the opponent's only if you are friends)
+async function loadNetRatings(){
+  if (!net || !window.__acct || !acctName()) return;
+  const gid = net.gid, opp = cleanName(net.oppName);
+  try {
+    const rt = {me:(await window.__acct.api('/api/games?limit=1')).ratings || {}, opp:null};
+    if (opp){ try { rt.opp = (await window.__acct.api('/api/profile/' + encodeURIComponent(opp))).ratings || {}; } catch (e) {} }
+    if (!net || net.gid !== gid) return;
+    net.rt = rt;
+    if (mode === 'net') renderClocks();
+  } catch (e) {}
+}
+// after a game: wait for both reports, then show the rating change through set(text, change)
+async function trackRating(gid, current, set){
+  set('Updating your rating\u2026', 0);
+  for (let i = 0; i < 10; i++){
+    await new Promise(r => setTimeout(r, i ? 2500 : 900));
+    if (!current()) return;
+    try {
+      const g = ((await window.__acct.api('/api/games?limit=5')).games || []).find(x => x.gid === gid);
+      if (g && g.status === 'disputed'){ set('The two results did not match, so this game was not rated.', 0); return; }
+      if (g && g.status === 'final'){
+        if (g.rated && g.before != null && g.after != null){
+          const d = g.after - g.before;
+          set((OL_NAMES[g.cls] || 'Rating') + ' rating: ' + g.before + ' \u2192 ' + g.after + ' (' + (d > 0 ? '+' : '') + d + ')', d);
+          if (current() && g.kind === 'chess') loadNetRatings();
+        } else set(g.cls === 'untimed' ? 'Untimed games are not rated.' : g.kind === 'chess' && g.plies < 4 ? 'Too short to be rated.' : 'This game was not rated.', 0);
+        return;
+      }
+    } catch (e) {}
+  }
+  if (current()) set('Your rating updates once your opponent\u2019s result arrives. It will show in Stats and history.', 0);
+}
+function setGoRate(gid, text, change){
+  if (!net || net.gid !== gid) return;
+  const el = $('goRate'); el.textContent = text; el.hidden = !text;
+  el.className = 'goRate' + (change > 0 ? ' up' : change < 0 ? ' down' : '');
+}
+function queueReport(r){
+  const q = lsGet(REPORTS_KEY, []).filter(x => Date.now() - x.t < 3 * 864e5 && x.gid !== r.gid);
+  q.push({t:Date.now(), gid:r.gid, body:r.body});
+  lsSet(REPORTS_KEY, q.slice(-30));
+}
+let flushingReports = false;
+async function flushReports(){
+  if (flushingReports || !acctName() || !window.__acct) return;
+  flushingReports = true;
+  try {
+    for (const r of lsGet(REPORTS_KEY, [])){
+      let done = true;
+      try { await window.__acct.api('/api/games/report', 'POST', r.body); }
+      catch (e) { done = !!e.status && e.status !== 401 && e.status < 500; if (!done) break; }   // keep it for later when offline or signed out
+      lsSet(REPORTS_KEY, lsGet(REPORTS_KEY, []).filter(x => x.gid !== r.gid));
+    }
+  } finally { flushingReports = false; }
+}
+function reportOnline(res, plies, pgn){
+  if (mode !== 'net' || !net || !net.gid || alt.on || VAR !== 'std' || res === '*') return;
+  const opp = cleanName(net.oppName), me = acctName();
+  if (!opp || !me || opp.toLowerCase() === me.toLowerCase()) return;   // both players need to be signed in
+  queueReport({gid:net.gid, body:{gid:net.gid, kind:'chess', color:human, result:res, opp, tc:{min:tc.min, inc:tc.inc}, plies, pgn}});
+  flushReports();
+  const gid = net.gid;
+  trackRating(gid, () => !!net && net.gid === gid, (t, c) => setGoRate(gid, t, c));
+}
+setTimeout(flushReports, 4000);
 function recordGame(){
   if (log.length < 2 || VAR !== 'std') return;
   const names = playerNames(), res = resultTag();
@@ -5236,15 +5335,17 @@ function recordGame(){
     id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t:Date.now(), mode,
     you:(mode === 'cpu' || mode === 'net') ? human : null, white:names[0], black:names[1], result:res, plies:log.length,
     tc:{min:tc.min, inc:tc.inc},
-    opp: mode === 'cpu' ? 'Computer (' + levelName() + ')' : mode === 'net' ? 'Online friend' : 'Two players',
+    opp: mode === 'cpu' ? 'Computer (' + levelName() + ')' : mode === 'net' ? ((net && cleanName(net.oppName)) || 'Online friend') : 'Two players',
     pgn:logPGN(names, res)
   };
   const g = lsGet(GAMES_KEY, []);
   g.unshift(rec);
   lsSet(GAMES_KEY, g.slice(0, 100));
+  reportOnline(res, log.length, rec.pgn);
 }
 function onGameEnd(){
   goDone = true;
+  lsDel(NETSAVE);
   const seq = gameSeq;
   recordGame();
   lsDel(SAVE_GAME);
@@ -5261,6 +5362,7 @@ function showGameOver(){
   $('goTitle').textContent = title;
   $('goText').textContent = statusEl.textContent;
   $('goNew').hidden = mode === 'net';
+  if (mode !== 'net') $('goRate').hidden = true;
   goDlg.hidden = false;
   $('goRematch').focus();
 }
@@ -5329,7 +5431,99 @@ function renderHist(){
     row.append(left, res, ra); list.appendChild(row);
   }
 }
-function openHist(){ renderHist(); histDlg.hidden = false; }
+// ----- online games and ratings (kept on the account, confirmed by both players) -----
+const OL_NAMES = {bullet:'Bullet', blitz:'Blitz', rapid:'Rapid', classical:'Classical', battle:'Puzzle Battle'};
+const olS = {name:'', games:[], opps:new Set(), more:false, busy:false};
+async function olLoad(more){
+  const note = $('olNote'), box = $('olBox');
+  if (!acctName() || !window.__acct){
+    box.hidden = true; note.hidden = false;
+    note.textContent = 'Sign in to get a rating and a history of your online games. Both players need to be signed in, and a game counts once you both report the same result.';
+    return;
+  }
+  if (olS.busy) return; olS.busy = true;
+  try {
+    const q = '/api/games?limit=30' + (olS.name ? '&with=' + encodeURIComponent(olS.name) : '') + (more && olS.games.length ? '&before=' + olS.games[olS.games.length - 1].t : '');
+    const r = await window.__acct.api(q);
+    olS.games = more ? olS.games.concat(r.games) : r.games;
+    olS.more = r.games.length === 30;
+    if (!olS.name) for (const g of olS.games) olS.opps.add(g.opp);
+    note.hidden = true; box.hidden = false; olDraw(r);
+  } catch (e) {
+    box.hidden = true; note.hidden = false;
+    note.textContent = e.status ? e.message : 'Could not reach the server, so your online games are not shown right now.';
+  }
+  olS.busy = false;
+}
+function olDraw(r){
+  const rg = $('olRatings'); rg.innerHTML = '';
+  const have = Object.keys(OL_NAMES).filter(k => r.ratings && r.ratings[k]);
+  for (const k of have){
+    const c = document.createElement('div'); c.className = 'stat';
+    const b = document.createElement('b'); b.textContent = String(r.ratings[k].r);
+    const sp = document.createElement('span'); sp.textContent = OL_NAMES[k] + ' (' + r.ratings[k].n + ')';
+    c.append(b, sp); rg.appendChild(c);
+  }
+  rg.hidden = !have.length;
+  const sel = $('olWith'), keep = olS.name;
+  sel.innerHTML = ''; sel.add(new Option('Everyone', ''));
+  for (const n of [...olS.opps].sort((a, b) => a.localeCompare(b))) sel.add(new Option(n, n));
+  sel.value = keep;
+  const h = r.h2h, fmt = k => k.w + ' won \u00B7 ' + k.d + ' drawn \u00B7 ' + k.l + ' lost';
+  $('olH2h').textContent = h ? 'You against ' + olS.name + ': ' + (h.chess.w + h.chess.d + h.chess.l ? 'chess ' + fmt(h.chess) : '') +
+    (h.battle.w + h.battle.d + h.battle.l ? (h.chess.w + h.chess.d + h.chess.l ? '; ' : '') + 'battles ' + fmt(h.battle) : '') : '';
+  if (h && !(h.chess.w + h.chess.d + h.chess.l + h.battle.w + h.battle.d + h.battle.l)) $('olH2h').textContent = 'No confirmed games against ' + olS.name + ' yet.';
+  const list = $('olList'); list.innerHTML = '';
+  if (!olS.games.length){
+    const e = document.createElement('div'); e.className = 'histEmpty';
+    e.textContent = 'Online games show up here once both players have reported the result.'; list.appendChild(e);
+  }
+  for (const g of olS.games){
+    const row = document.createElement('div'); row.className = 'histRow';
+    const left = document.createElement('div');
+    const t1 = document.createElement('div'); t1.textContent = 'vs ' + g.opp + ' \u00B7 ' + (OL_NAMES[g.cls] || 'Untimed');
+    const t2 = document.createElement('div'); t2.className = 'meta';
+    const bits = [new Date(g.t).toLocaleDateString()];
+    if (g.kind === 'chess') bits.push(tcLabel(g.tc), Math.ceil(g.plies / 2) + ' moves');
+    if (g.status === 'pending') bits.push('waiting for your opponent to report');
+    else if (g.status === 'disputed') bits.push('results did not match, not counted');
+    else if (!g.rated) bits.push('not rated');
+    t2.textContent = bits.join(' \u00B7 ');
+    left.append(t1, t2);
+    const res = document.createElement('div'); res.className = 'res';
+    if (g.outcome){
+      res.textContent = g.outcome === 'win' ? 'Won' : g.outcome === 'loss' ? 'Lost' : 'Draw';
+      res.classList.add(g.outcome === 'win' ? 'w' : g.outcome === 'loss' ? 'l' : 'd');
+      if (g.rated && g.before != null && g.after != null){
+        const d = g.after - g.before, sm = document.createElement('small'); sm.textContent = (d > 0 ? '+' : '') + d + ' \u2192 ' + g.after; res.appendChild(sm);
+      }
+    } else { res.textContent = g.status === 'pending' ? 'Pending' : 'Disputed'; res.classList.add('p'); }
+    row.append(left, res);
+    if (g.kind === 'chess'){
+      const ra = document.createElement('div'); ra.className = 'ra';
+      for (const [lab, act] of [['Analyze', 'an'], ['Copy PGN', 'cp']]){
+        const b = document.createElement('button'); b.textContent = lab; b.dataset.act = act; b.dataset.gid = g.gid; ra.appendChild(b);
+      }
+      row.appendChild(ra);
+    }
+    list.appendChild(row);
+  }
+  $('olMore').hidden = !olS.more;
+}
+$('olWith').onchange = () => { olS.name = $('olWith').value; olS.games = []; olLoad(false); };
+$('olMore').onclick = () => olLoad(true);
+$('olList').addEventListener('click', async e => {
+  const b = e.target.closest ? e.target.closest('button') : null;
+  if (!b || !b.dataset.gid) return;
+  const g = olS.games.find(x => x.gid === b.dataset.gid); if (!g) return;
+  try {
+    const r = await window.__acct.api('/api/games/' + encodeURIComponent(g.gid));
+    if (!r.pgn){ toast('That game has no moves saved.'); return; }
+    if (b.dataset.act === 'cp') copyText(r.pgn, 'PGN copied.');
+    else analyzeRecord({pgn:r.pgn, you:g.color});
+  } catch (x) { toast(x.status ? x.message : 'Could not reach the server.'); }
+});
+function openHist(){ renderHist(); histDlg.hidden = false; olS.name = ''; olS.games = []; olLoad(false); flushReports(); }
 $('statsBtn').onclick = openHist;
 $('histClose').onclick = () => { histDlg.hidden = true; };
 histDlg.addEventListener('click', e => { if (e.target === histDlg) histDlg.hidden = true; });
@@ -5425,17 +5619,17 @@ function netExtras(d){
   if (d.t === 'draw'){
     if (!netGate()) return;
     incomingClose(false);
-    incoming = {type:'draw', toast: toast('Your opponent offers a draw.', {actions:[
+    incoming = {type:'draw', toast: toast(oppN() + ' offers a draw.', {actions:[
       {label:'Accept', primary:true, fn:() => { incoming = null; if (!netGate()) return; result = 'Draw by agreement.'; net.conn.send({t:'drawAcc'}); update(); }},
       {label:'Decline', fn:() => { incoming = null; if (net && net.conn && net.conn.open) net.conn.send({t:'drawNo'}); }}]})};
   } else if (d.t === 'drawAcc'){
     if (offerOut === 'draw' && netGate()){ offerOut = null; result = 'Draw by agreement.'; update(); }
   } else if (d.t === 'drawNo'){
-    if (offerOut === 'draw'){ offerOut = null; toast('Your opponent declined the draw.'); }
+    if (offerOut === 'draw'){ offerOut = null; toast(oppN() + ' declined the draw.'); }
   } else if (d.t === 'tb'){
     if (!netGate() || d.n !== log.length) return;
     incomingClose(false);
-    incoming = {type:'tb', toast: toast('Your opponent asks to take back a move.', {actions:[
+    incoming = {type:'tb', toast: toast(oppN() + ' asks to take back a move.', {actions:[
       {label:'Allow', primary:true, fn:() => { incoming = null; if (!netGate() || d.n !== log.length) return; net.conn.send({t:'tbAcc', n:log.length}); applyTakeback(opp); }},
       {label:'Deny', fn:() => { incoming = null; if (net && net.conn && net.conn.open) net.conn.send({t:'tbNo'}); }}]})};
   } else if (d.t === 'tbAcc'){
@@ -5514,8 +5708,10 @@ function setInfo(text){ netInfo.textContent = text || ''; }
 
 function teardownNet(){
   Chat.clear();
+  lsDel(NETSAVE);
   if (net){
     const old = net; net = null;
+    netGraceEnd(old);
     try { old.conn && old.conn.close(); } catch (e) {}
     try { old.peer.destroy(); } catch (e) {}
   }
@@ -5570,18 +5766,14 @@ function createGame(){
   peer.on('connection', conn => {
     if (net !== mine) return;
     if (mine.altKind === 'fourp') return fpHostConn(mine, conn);
-    if (mine.conn){
-      conn.on('open', () => { conn.send({t:'full'}); setTimeout(() => conn.close(), 300); });
-      return;
-    }
-    attach(conn);
+    netHostIncoming(mine, conn);
   });
   peer.on('error', err => {
-    if (net !== mine) return;
+    if (net !== mine || mine.started) return;
     if (err.type === 'unavailable-id') return createGame();
     netFail('Could not reach the matchmaking service. Check your internet connection and try again.');
   });
-  peer.on('disconnected', () => { if (net === mine && !mine.conn) try { peer.reconnect(); } catch (e) {} });
+  peer.on('disconnected', () => { if (net === mine && (!mine.conn || mine.started)) try { peer.reconnect(); } catch (e) {} });
 }
 
 function joinGame(raw){
@@ -5593,9 +5785,10 @@ function joinGame(raw){
   netNote = 'Connecting\u2026'; setInfo('Connecting\u2026'); update();
   const peer = new PeerCtor();
   const mine = net = {peer, conn:null, role:'guest', code};
-  peer.on('open', () => { if (net === mine) attach(peer.connect(peerId(code), {reliable:true})); });
+  peer.on('open', () => { if (net === mine && !mine.started) attach(peer.connect(peerId(code), {reliable:true})); });
+  peer.on('disconnected', () => { if (net === mine && mine.started) try { peer.reconnect(); } catch (e) {} });
   peer.on('error', err => {
-    if (net !== mine) return;
+    if (net !== mine || mine.started) return;
     netFail(err.type === 'peer-unavailable'
       ? 'No game found with that code. Check it and try again.'
       : 'Could not reach the matchmaking service. Check your internet connection and try again.');
@@ -5610,11 +5803,15 @@ function attach(conn){
   const ready = () => {
     if (net !== mine) return;
     clearTimeout(mine.timer);
+    mine.lastRx = Date.now();
+    if (mine.started){ mine.syncing = true; netSendSync(mine); return; }   // coming back to a game that is already going
     if (mine.role === 'host'){
+      mine.started = true;
       netReady = true; netNote = '';
-      conn.send(Object.assign({t:'hello', guest: human === 'w' ? 'b' : 'w', tc, v:vPack()}, mine.altKind ? {alt:mine.altKind} : {}));
+      mine.base = mine.code + Date.now().toString(36); mine.n = 1; mine.gid = mine.base;   // both players use this id to report the game
+      conn.send(Object.assign({t:'hello', guest: human === 'w' ? 'b' : 'w', tc, v:vPack(), gid:mine.base, u:acctName()}, mine.altKind ? {alt:mine.altKind} : {}));
       if (mine.altKind && alt.on){ alt.live = true; altStatus(); altRender(); }
-      lockTC(true); toast('Your opponent connected.');
+      lockTC(true); toast(oppN() + ' connected.');
       setInfo(`Connected. You play ${colorName(human)}.`);
       update();
     }
@@ -5622,11 +5819,12 @@ function attach(conn){
   if (conn.open) ready(); else conn.on('open', ready);
   conn.on('data', onNetData);
   conn.on('close', () => {
-    if (net !== mine) return;
+    if (net !== mine || mine.conn !== conn) return;
+    if (netCanGrace(mine)) return netGraceStart(mine);
     netReady = false; wantRe = oppRe = false; ckStop(); lockTC(false);
     if (alt.on && alt.net) alt.live = false;
     netNote = 'Your opponent disconnected.';
-    toast('Your opponent disconnected.', {ms:5000}); incomingClose(false); offerOut = null;
+    toast(oppN() + ' disconnected.', {ms:5000}); incomingClose(false); offerOut = null;
     setInfo('Disconnected. Create a new game or join another.');
     update();
   });
@@ -5635,10 +5833,18 @@ function attach(conn){
 
 function onNetData(d){
   if (!net || !d || typeof d !== 'object') return;
+  net.lastRx = Date.now();
+  if (d.t === 'ka') return;
+  if (d.t === 'sync'){ netSyncIn(d); return; }
   if (d.t === 'chat'){ Chat.receive(d); return; }
   if (altNetData(d)) return;
+  if (d.t === 'who'){ if (net.role === 'host'){ net.oppName = cleanName(d.u); loadNetRatings(); setTimeout(netBeat, 300); } return; }
   if (d.t === 'hello' && net.role === 'guest'){
     clearTimeout(net.timer);
+    net.base = /^[A-Za-z0-9]{6,30}$/.test(String(d.gid || '')) ? String(d.gid) : ''; net.n = 1; net.gid = net.base; net.started = true;
+    net.oppName = cleanName(d.u);
+    try { net.conn.send({t:'who', u:acctName()}); } catch (e) {}
+    loadNetRatings(); setTimeout(netBeat, 600);
     human = d.guest === 'b' ? 'b' : 'w';
     const t = d.tc || {};
     tc = {min: Math.min(180, Math.max(0, +t.min || 0)), inc: Math.min(60, Math.max(0, +t.inc || 0))};
@@ -5649,6 +5855,7 @@ function onNetData(d){
     setInfo(`Connected. You play ${colorName(human)}.`);
     toast('Connected. You play ' + colorName(human) + '.');
   } else if (d.t === 'full'){
+    if (net.started) return;   // we are coming back to our own game: keep trying
     netFail('That game already has two players.');
   } else if (d.t === 'move'){
     if (!netReady || result || cur.turn === human || d.n !== log.length) return;
@@ -5662,13 +5869,246 @@ function onNetData(d){
     if (!netReady || over) return;
     flagFall(human === 'w' ? 'b' : 'w');
   } else if (d.t === 'rematch'){
+    if (!over && !alt.on) return;   // a rematch can't replace a game that is still being played
     oppRe = true;
     if (wantRe) startRematch();
     else {
       setInfo('Your opponent wants a rematch. Press Rematch to accept.');
-      toast('Your opponent wants a rematch.', {actions:[{label:'Accept', primary:true, fn:rematch}]});
+      toast(oppN() + ' wants a rematch.', {actions:[{label:'Accept', primary:true, fn:rematch}]});
     }
   } else netExtras(d);
+}
+
+// ----- leaving and coming back: 30 seconds to return, then the game counts as a loss -----
+const NETSAVE = 'chessfile.netsave';   // this browser's unfinished online game (not synced between devices)
+const GRACE_SECONDS = 30;
+const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+const netCanGrace = n => mode === 'net' && !!n && n === net && !alt.on && VAR === 'std' && !over && !!n.gid && !!n.started && !!cleanName(n.oppName) && !!acctName() && !!window.__acct;
+function saveNetGame(){
+  if (mode !== 'net' || !net || !net.gid || !net.started || alt.on || VAR !== 'std' || over || !cleanName(net.oppName)) return;
+  lsSet(NETSAVE, {role:net.role, code:net.code, base:net.base, n:net.n, gid:net.gid, opp:cleanName(net.oppName), human, tc:{min:tc.min, inc:tc.inc},
+                  moves:log.map(e => uci(e.move)), ck: ck ? {w:Math.round(ckRemain('w')), b:Math.round(ckRemain('b'))} : null, t:Date.now()});
+}
+// every few seconds the open page tells the server it is still there; the server uses this to decide who really left
+async function netBeat(){
+  if (mode !== 'net' || !net || !net.gid || !net.started || alt.on || VAR !== 'std' || over || !cleanName(net.oppName) || !acctName() || !window.__acct) return;
+  saveNetGame();
+  try {
+    const r = await window.__acct.api('/api/games/beat', 'POST', {gid:net.gid, kind:'chess', color:human, opp:cleanName(net.oppName), tc:{min:tc.min, inc:tc.inc}});
+    if (r.status === 'final' && r.reason === 'abandoned' && !over && r.outcome === 'loss') netLeftTooLong();
+  } catch (e) {}
+}
+setInterval(netBeat, 8000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) netBeat(); });
+// a keepalive over the direct connection, so a vanished opponent is noticed within about 15 seconds
+setInterval(() => {
+  if (!net || mode !== 'net' || !netReady || !net.conn || over || alt.on) return;
+  try { if (net.conn.open) net.conn.send({t:'ka'}); } catch (e) {}
+  if (net.lastRx && Date.now() - net.lastRx > 15000 && netCanGrace(net)){
+    const old = net.conn; try { old.close(); } catch (e) {}
+    netGraceStart(net);
+  }
+}, 5000);
+
+function netLeftTooLong(){   // the other player already claimed the game while we were away
+  if (over) return;
+  if (net) net.abandoned = false;
+  netGraceEnd(net);
+  result = `You left the game. ${colorName(human === 'w' ? 'b' : 'w')} wins.`;
+  update();
+  toast('You were away for more than ' + GRACE_SECONDS + ' seconds, so the game counts as a loss.', {ms:6000});
+}
+function netGraceEnd(n){
+  if (!n || !n.grace) return;
+  clearInterval(n.grace.tick); clearInterval(n.grace.redial);
+  n.grace = null; n.claiming = false; n.resuming = false;
+}
+function netGraceStart(n, since){
+  if (!n || n.grace) return;
+  since = since || n.lastRx || Date.now();
+  n.conn = null; netReady = false; wantRe = oppRe = false; ckStop(); incomingClose(false); offerOut = null; lockTC(true);
+  const g = n.grace = {since, deadline:since + GRACE_SECONDS * 1000, denied:0, stillThere:false, start:Date.now()};
+  const who = oppN();
+  const tick = () => {
+    if (net !== n || n.grace !== g) return;
+    const left = Math.max(0, Math.ceil((g.deadline - Date.now()) / 1000));
+    const secs = `${left} second${left === 1 ? '' : 's'}`;
+    setInfo(left > 0
+      ? (n.resuming ? `Reconnecting to your game with ${who}. ${secs} left.` : `${who} disconnected. Waiting ${secs} for them to come back.`)
+      : g.stillThere ? `${who} is still on the page, but you two can\u2019t reach each other yet. Trying to reconnect. You can also resign to end the game.`
+      : `${who} did not come back. Checking the result\u2026`);
+    if (!(n.conn && n.conn.open) && Date.now() - (g.renewedAt || g.start) > 12000) netRenewPeer(n);
+    if (n.conn && n.conn.open && Date.now() - (g.lastSync || 0) > 2000){ g.lastSync = Date.now(); netSendSync(n); }   // the link is up but nothing has been agreed yet: say it again
+    if (!left) netGraceClaim(n);
+  };
+  g.tick = setInterval(tick, 1000); tick();
+  if (n.role === 'guest'){ g.redial = setInterval(() => netRedial(n), 2000); netRedial(n); }
+  update();
+}
+async function netGraceClaim(n){
+  if (n.claiming) return;
+  n.claiming = true;
+  for (let i = 0; i < 40; i++){
+    if (net !== n || !n.grace || over) break;
+    try {
+      const names = playerNames(), res = human === 'w' ? '1-0' : '0-1';
+      const r = await window.__acct.api('/api/games/claim', 'POST', {gid:n.gid, plies:log.length, pgn:logPGN(names, res)});
+      if (net !== n || !n.grace) break;
+      if (r.ok){
+        n.abandoned = true; netGraceEnd(n);
+        result = `${oppN()} left the game. ${colorName(human)} wins.`;
+        update();
+        return;
+      }
+      if (n.grace && ++n.grace.denied >= 2) n.grace.stillThere = true;   // the server says they are still checking in
+      await sleepMs(Math.max(1, +r.wait || 2) * 1000 + 300);
+    } catch (e) {
+      if (e.status === 409 || e.status === 404) break;   // the game already has a result, or is not known to the server
+      await sleepMs(3000);
+    }
+  }
+  n.claiming = false;
+  if (net === n && n.grace && !over) setInfo(`${oppN()} is not connected. You can start a new game or wait for them.`);
+}
+function netRedial(n){
+  if (net !== n || !n.grace || n.role !== 'guest') return;
+  const peer = n.peer;
+  if (!peer || peer.destroyed) return netGuestPeer(n);
+  if (!peer.open){ if (peer.disconnected) try { peer.reconnect(); } catch (e) {} return; }
+  if (n.conn){
+    if (n.conn.open) return;
+    if (Date.now() - (n.dialAt || 0) < 10000) return;   // opening a connection takes a few seconds: let the attempt finish
+    try { n.conn.close(); } catch (e) {}
+    n.conn = null;
+  }
+  n.dialAt = Date.now();
+  try { attach(peer.connect(peerId(n.code), {reliable:true})); } catch (e) {}
+}
+// a device that slept or lost its network can be left with a dead link to the matchmaking service that still looks
+// open, so after a while without success the connection is rebuilt from scratch
+function netRenewPeer(n){
+  if (net !== n || !n.grace) return;
+  n.grace.renewedAt = Date.now();
+  const old = n.peer; n.peer = null; n.conn = null;
+  try { if (old) old.destroy(); } catch (e) {}
+  if (n.role === 'host') netResumeHost(n); else netGuestPeer(n);
+}
+function netGuestPeer(n){
+  if (net !== n || !PeerCtor) return;
+  let peer;
+  try { peer = n.peer = new PeerCtor(); } catch (e) { return; }
+  peer.on('open', () => { if (net === n && n.peer === peer) netRedial(n); });
+  peer.on('error', () => {});
+  peer.on('disconnected', () => { if (net === n && n.peer === peer) try { peer.reconnect(); } catch (e) {} });
+}
+// a tab that wakes up (or a network that comes back) is the likeliest moment for the old links to be dead
+function netWake(){
+  if (!net || !net.started) return;
+  if (net.grace){ if (!(net.conn && net.conn.open)) netRenewPeer(net); return; }
+  setTimeout(() => {
+    if (net && netReady && net.conn && net.lastRx && Date.now() - net.lastRx > 8000 && netCanGrace(net)){
+      const old = net.conn; try { old.close(); } catch (e) {}
+      netGraceStart(net);
+    }
+  }, 2500);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) netWake(); });
+window.addEventListener('online', netWake);
+function netSendSync(n){
+  const abandoned = over && n.abandoned;
+  try { n.conn.send({t:'sync', gid:n.gid, moves:log.map(e => uci(e.move)), ck: ck ? {w:Math.round(ckRemain('w')), b:Math.round(ckRemain('b'))} : null, over:!!abandoned, why:abandoned ? 'abandoned' : ''}); } catch (e) {}
+}
+function netSyncIn(d){
+  const n = net;
+  if (!n || d.gid !== n.gid) return;
+  if (d.over && d.why === 'abandoned' && !over){ n.syncing = false; netLeftTooLong(); return; }
+  if (!n.syncing && !n.grace) return;   // already resumed; a message that arrives before our own side finished opening still counts
+  const here = log.map(e => uci(e.move)), there = (Array.isArray(d.moves) ? d.moves : []).filter(u => typeof u === 'string').slice(0, 800);
+  for (let i = 0; i < Math.min(here.length, there.length); i++)
+    if (here[i] !== there[i]){ toast('Could not resume: the two game records do not match.'); return; }
+  for (const u of there.slice(here.length)){
+    const m = legalMoves.find(x => uci(x) === u);
+    if (!m) break;
+    pushMove(m);
+  }
+  if (there.length > here.length && ck && d.ck){ ck.w = Math.max(0, +d.ck.w || 0); ck.b = Math.max(0, +d.ck.b || 0); }
+  n.syncing = false; netGraceEnd(n);
+  netReady = true; netNote = ''; lockTC(true);
+  setInfo(`Back in the game. You play ${colorName(human)}.`);
+  update();
+  if (!over && ck && log.length){ ck.side = cur.turn; ck.t = performance.now(); ck.grace = 0; }
+  toast('Back in the game.');
+  saveNetGame(); netBeat();
+}
+// someone connects to the host. Normally that is only allowed when nobody is connected yet. But when a game is
+// already going, the other player may be coming back while the host still believes the old (dead) connection is up:
+// then the newcomer is let in once it proves it knows the game (its first message names this game)
+function netHostIncoming(mine, conn){
+  if (net !== mine) return;
+  if (!mine.conn){ attach(conn); return; }
+  if (!mine.started || !mine.gid){
+    conn.on('open', () => { conn.send({t:'full'}); setTimeout(() => conn.close(), 300); });
+    return;
+  }
+  let adopted = false;
+  conn.on('data', d => {
+    if (adopted || net !== mine || !d || d.t !== 'sync' || d.gid !== mine.gid) return;
+    adopted = true;
+    const old = mine.conn; mine.conn = null;
+    try { if (old) old.close(); } catch (e) {}
+    attach(conn);
+    mine.syncing = true;
+    netSyncIn(d);
+  });
+  setTimeout(() => { if (!adopted) try { conn.close(); } catch (e) {} }, 10000);
+}
+// reopening the page within the time limit: rebuild the board and reconnect to the same game
+function resumeNet(sv){
+  if (!PeerCtor) return;
+  vForce = null; $('variant').value = 'std';
+  teardownNet();
+  human = sv.human === 'b' ? 'b' : 'w';
+  tc = {min:Math.max(0, +sv.tc.min || 0), inc:Math.max(0, +sv.tc.inc || 0)};
+  setTCUI(tc);
+  vSetFromUI(); resetBoard();
+  for (const u of sv.moves){
+    const m = legalMoves.find(x => uci(x) === u);
+    if (!m) break;
+    pushMove(m);
+  }
+  gen++; animMove = null; premoves = [];
+  if (ck && sv.ck){ ck.w = sv.ck.w; ck.b = sv.ck.b; ck.side = null; }
+  const mine = net = {peer:null, conn:null, role:sv.role === 'host' ? 'host' : 'guest', code:sv.code, base:sv.base, n:sv.n, gid:sv.gid, oppName:sv.opp, started:true, resuming:true, lastRx:Date.now()};
+  update();
+  netGraceStart(mine, Date.now());
+  if (mine.role === 'host') netResumeHost(mine);
+  else netGuestPeer(mine);
+  setTimeout(netBeat, 800); setTimeout(netBeat, 3000);
+  toast('Reconnecting to your game with ' + sv.opp + '\u2026');
+}
+function netResumeHost(mine){
+  if (net !== mine) return;
+  let peer;
+  try { peer = new PeerCtor(peerId(mine.code)); } catch (e) { return; }
+  mine.peer = peer;
+  peer.on('connection', conn => {
+    if (net !== mine || mine.peer !== peer) return;
+    netHostIncoming(mine, conn);
+  });
+  peer.on('error', err => {
+    if (net !== mine || mine.peer !== peer) return;
+    if (err.type === 'unavailable-id'){ try { peer.destroy(); } catch (e) {} mine.peer = null; setTimeout(() => netResumeHost(mine), 2000); }   // the old id is still held for a moment
+  });
+  peer.on('disconnected', () => { if (net === mine && mine.peer === peer) try { peer.reconnect(); } catch (e) {} });
+}
+// the page was reopened too late: say what happened if the server confirms the other player claimed the game
+async function checkLeftGame(sv){
+  try {
+    if (!acctName() || !window.__acct) return;
+    const g = ((await window.__acct.api('/api/games?limit=5')).games || []).find(x => x.gid === sv.gid);
+    if (g && g.status === 'final' && g.reason === 'abandoned' && g.outcome === 'loss')
+      toast('You were away for more than ' + GRACE_SECONDS + ' seconds, so your game against ' + sv.opp + ' counted as a loss.', {ms:8000});
+  } catch (e) {}
 }
 
 function resign(){
@@ -5682,6 +6122,7 @@ function resign(){
 function rematch(){
   if (alt.on && alt.net && alt.kind === 'fourp') return altFpRematch();
   if (mode !== 'net' || !netReady || !net.conn) return;
+  if (!over && !alt.on){ toast('Finish this game first. You can resign if you want to stop.'); return; }
   wantRe = true;
   net.conn.send({t:'rematch'});
   if (oppRe) startRematch();
@@ -5691,6 +6132,7 @@ function rematch(){
 function startRematch(){
   wantRe = oppRe = false;
   human = human === 'w' ? 'b' : 'w';
+  if (net){ net.n = (net.n || 1) + 1; net.gid = net.base ? net.base + '.' + net.n : ''; $('goRate').hidden = true; loadNetRatings(); setTimeout(netBeat, 300); }
   if (alt.on && alt.net && alt.kind === 'checkers'){ altStart('checkers', {net:true, host:alt.host, live:true}); setInfo(`New game. You play ${colorName(human)}.`); return; }
   vBump();
   resetBoard();
@@ -6324,7 +6766,7 @@ function runHud(left){
     }
     box.setAttribute('aria-label', run.strikes + ' of ' + run.max + ' strikes');
   }
-  if (run.battle){ runUI.runOppBox.hidden = false; runUI.runOpp.textContent = String(battle.opp.score); }
+  if (run.battle){ runUI.runOppBox.hidden = false; runUI.runOpp.textContent = String(battle.opp.score); runUI.runOppLbl.textContent = cleanName(battle.oppName) || 'Opponent'; }
   const txt = runStatus(left);
   if (statusEl.textContent !== txt) statusEl.textContent = txt;
   $('drawerStatus').textContent = txt;
@@ -6379,9 +6821,10 @@ function runRenderResult(res){
   add('div', 'rrTitle', title);
   add('div', 'rrScore', String(run.score));
   add('div', 'rrLbl', run.score === 1 ? 'puzzle solved' : 'puzzles solved');
-  if (run.battle && run.result) add('div', 'rrLine', 'Opponent: ' + run.result.opp + (run.result.oppStrikes != null ? ' (' + run.result.oppStrikes + ' strike' + (run.result.oppStrikes === 1 ? '' : 's') + ')' : ''));
+  if (run.battle && run.result) add('div', 'rrLine', (cleanName(battle.oppName) || 'Opponent') + ': ' + run.result.opp + (run.result.oppStrikes != null ? ' (' + run.result.oppStrikes + ' strike' + (run.result.oppStrikes === 1 ? '' : 's') + ')' : ''));
   const tries = run.score + run.miss;
   add('div', 'rrLine', 'Mistakes: ' + run.miss + (tries ? ' \u00B7 Accuracy ' + Math.round(run.score / tries * 100) + '%' : ''));
+  if (run.battle && run.rateText) add('div', 'rrLine rrRate', run.rateText);
   if (run.newBest) add('div', 'rrGood', 'New personal best!');
   else if (run.prevBest) add('div', 'rrLine', 'Your best: ' + run.prevBest);
 }
@@ -6470,9 +6913,10 @@ function battleAttach(conn){
   const ready = () => {
     if (battle.peer !== peer) return;
     clearTimeout(peer.__timer);
-    battle.ready = true;
+    battle.ready = true; battle.oppName = '';
+    battleSend({t:'who', u:acctName()});
     battleSetInfo(battle.role === 'host' ? 'Connected.' : 'Connected to ' + battle.code + '.');
-    if (battle.role === 'host'){ toast('Your opponent connected.'); battleSendCfg(); }
+    if (battle.role === 'host'){ toast(oppN(true) + ' connected.'); battleSendCfg(); }
     update();
   };
   if (conn.open) ready(); else conn.on('open', ready);
@@ -6480,7 +6924,7 @@ function battleAttach(conn){
   conn.on('close', () => {
     if (battle.peer !== peer) return;
     battle.ready = false; battle.conn = null;
-    toast('Your opponent left.', {ms:5000});
+    toast(oppN(true) + ' left.', {ms:5000});
     if (run && run.battle && runBusyState()){ battle.opp.left = true; }
     else if (run && run.battle && run.state === 'over' && !run.result) battleFinish();
     battleSetInfo('Your opponent left. Create a new battle or join another.');
@@ -6499,6 +6943,7 @@ function validPuzzle(p){
 function battleData(d){
   if (!d || typeof d !== 'object') return;
   if (d.t === 'chat'){ Chat.receive(d); return; }
+  if (d.t === 'who'){ battle.oppName = cleanName(d.u); return; }
   if (d.t === 'bCfg' && battle.role === 'guest'){
     const mins = clampNum(d.mins, 1, 10), st = +d.strikes === 1 ? 1 : 3;
     runMinsEl.value = String(mins); runStrikesEl.value = String(st); update();
@@ -6506,6 +6951,7 @@ function battleData(d){
     if (runBusyState()) return;
     const list = Array.isArray(d.puzzles) ? d.puzzles.slice(0, 120).map(validPuzzle).filter(Boolean) : [];
     if (list.length < 3) return battleFail('The host sent puzzles this browser could not use.');
+    battle.gid = /^[A-Za-z0-9.]{6,40}$/.test(String(d.gid || '')) ? String(d.gid) : '';
     battle.opp = {score:0, strikes:0, final:null};
     const mins = clampNum(d.mins, 1, 10), strikes = +d.strikes === 1 ? 1 : 3;
     runMinsEl.value = String(mins); runStrikesEl.value = String(strikes);
@@ -6553,7 +6999,8 @@ async function battleStart(){
   const list = [];
   for (let i = 0; i < 80; i++){ const p = rushPick(Math.min(2800, K.base + i * K.step)); if (list.some(x => x.id === p.id)) continue; list.push(p); puzSeen.add(p.id); }
   run.list = list;
-  battleSend({t:'bStart', mins:cfg.mins, strikes:cfg.strikes, puzzles:list.map(p => ({id:p.id, fen:p.fen, moves:p.moves, rating:p.rating}))});
+  battle.gid = (battle.code || 'BTL') + Date.now().toString(36);
+  battleSend({t:'bStart', gid:battle.gid, mins:cfg.mins, strikes:cfg.strikes, puzzles:list.map(p => ({id:p.id, fen:p.fen, moves:p.moves, rating:p.rating}))});
   if (!runLoadNext()){ run.state = 'idle'; update(); return; }
   run.state = 'count'; run.n = 3; run.awaitAck = true; update();
   run.wait = setTimeout(() => { if (run && run.id === my && run.awaitAck) battleFail('Your opponent did not respond.'); }, 10000);
@@ -6566,6 +7013,17 @@ function battleEnded(){
   const remaining = run.t0 ? Math.max(0, run.dur - (run.endAt - run.t0)) : 0;
   run.wait = setTimeout(() => { if (run && run.state === 'over' && !run.result) battleFinish(); }, remaining + 8000);
 }
+function reportBattle(title){   // only a finished round counts: the opponent must have sent their final score
+  if (!battle.gid || !battle.opp.final || battle.opp.left) return;
+  const opp = cleanName(battle.oppName), me = acctName();
+  if (!opp || !me || opp.toLowerCase() === me.toLowerCase()) return;
+  const host = battle.role === 'host', won = /^You win/.test(title), lost = /^You lose/.test(title);
+  const result = won ? (host ? '1-0' : '0-1') : lost ? (host ? '0-1' : '1-0') : '1/2-1/2';   // the host counts as White
+  queueReport({gid:battle.gid, body:{gid:battle.gid, kind:'battle', color:host ? 'w' : 'b', result, opp}});
+  flushReports();
+  const gid = battle.gid;
+  trackRating(gid, () => battle.gid === gid && !!run, (t, c) => { run.rateText = t; update(); });
+}
 function battleFinish(){
   if (!run || !run.battle || run.result) return;
   clearTimeout(run.wait);
@@ -6577,6 +7035,7 @@ function battleFinish(){
   else title = 'A tie!';
   if (!battle.opp.final && battle.opp.left) title += ' (opponent left early)';
   run.result = {title, opp:o.score, oppStrikes:o.strikes};
+  reportBattle(title);
   if (/^You win/.test(title)){ Snd.win(); Confetti.fire(1); } else if (/^You lose/.test(title)) Snd.lose(); else Snd.draw();
   update();
 }
@@ -7109,7 +7568,7 @@ const Chat = {
     log.textContent = '';
     for (const m of this.msgs){
       const row = document.createElement('div'); row.className = 'chatMsg ' + m.who;
-      const w = document.createElement('span'); w.className = 'who'; w.textContent = m.who === 'me' ? 'You' : 'Opponent';
+      const w = document.createElement('span'); w.className = 'who'; w.textContent = m.who === 'me' ? (acctName() || 'You') : (cleanName(mode === 'net' ? net && net.oppName : battle.oppName) || 'Opponent');
       row.append(w, document.createTextNode(m.text)); log.appendChild(row);
     }
     log.scrollTop = log.scrollHeight;
@@ -8284,6 +8743,7 @@ function trainUI(){
 
 applySettings();
 const startSave = lsGet(SAVE_GAME, null);
+const startNet = lsGet(NETSAVE, null);
 newGame();
 booting = false;
 setTimeout(() => SF.init(), 1200);
@@ -8296,6 +8756,11 @@ if (battleMatch){
 } else if (joinMatch){
   modeSel.value = 'net'; newGame();
   joinGame(joinMatch[1]);
+} else if (startNet && Array.isArray(startNet.moves) && startNet.gid && startNet.code && Date.now() - startNet.t < 36000){
+  modeSel.value = 'net'; newGame();
+  resumeNet(startNet);
+} else if (startNet){
+  lsDel(NETSAVE); setTimeout(() => checkLeftGame(startNet), 3500);
 } else if (startSave && Array.isArray(startSave.moves) && startSave.moves.length && (startSave.mode === 'cpu' || startSave.mode === 'two')){
   offerResume(startSave);
 }
@@ -8337,6 +8802,9 @@ if (battleMatch){
     if (!user) { fr = null; shownInv.clear(); }
     liveSync();
   }
+
+  // lets the game code ask who is signed in and call the server (used for online game history and ratings)
+  window.__acct = { name: () => user, api: (p, m, d) => api(p, m, d) };
 
   // called by lsSet / lsDel whenever the game saves something
   window.__acctTouch = k => {
@@ -8591,6 +9059,7 @@ if (battleMatch){
       $('prAv').replaceWith(Object.assign(avatarNode(r.name, r.av, true), { id: 'prAv' }));
       const bits = [];
       if (r.rating) bits.push('Puzzles ' + r.rating);
+      for (const [k, lab] of [['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapid', 'Rapid'], ['classical', 'Classical'], ['battle', 'Battle']]) if (r.ratings && r.ratings[k]) bits.push(lab + ' ' + r.ratings[k].r);
       if (r.rush) bits.push('Rush best ' + r.rush);
       if (r.joined) bits.push('Joined ' + new Date(r.joined).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }));
       $('prStats').textContent = bits.join(' \u00B7 ');
@@ -8791,7 +9260,7 @@ if (battleMatch){
     for (const inv of fr.invites) {
       if (shownInv.has(inv.id)) continue;
       shownInv.add(inv.id);
-      toast(inv.name + (inv.kind === 'battle' ? ' invited you to a Puzzle Battle.' : ' invited you to a game.'), { actions: [
+      toast(inv.name + (inv.kind === 'battle' ? ' invited you to a Puzzle Battle.' : inv.kind === 'fps' ? ' invited you to FPS Chess.' : ' invited you to a game.'), { actions: [
         { label: 'Join', primary: true, fn: () => acceptInvite(inv) },
         { label: 'Not now', fn: () => dismissInvite(inv) }
       ]});
@@ -8805,6 +9274,7 @@ if (battleMatch){
   }
 
   function acceptInvite(inv) {
+    if (inv.kind === 'fps') { guard(() => { dismissInvite(inv); location.href = 'fps.html?room=' + encodeURIComponent(inv.code); }, null, 'Joining will end the game in progress.'); return; }
     const kindOK = inv.kind === 'battle' ? typeof runBusyState === 'function' && !runBusyState() : true;
     if (!kindOK) { toast('Finish your current puzzle run first. The invite stays in your Friends list.', { ms: 5000 }); return; }
     const go = () => {
@@ -8876,7 +9346,7 @@ if (battleMatch){
       section(box, 'Invites');
       for (const inv of fr.invites) {
         const row = mk('div', 'fRow'), g = mk('div', 'fGrow');
-        g.append(mk('span', 'fName', inv.name), mk('span', 'fSub', inv.kind === 'battle' ? 'Puzzle Battle' : 'Online game'));
+        g.append(mk('span', 'fName', inv.name), mk('span', 'fSub', inv.kind === 'battle' ? 'Puzzle Battle' : inv.kind === 'fps' ? 'FPS Chess' : 'Online game'));
         row.append(g, mkBtn('Join', () => acceptInvite(inv), 'primary'), mkBtn('Dismiss', () => dismissInvite(inv)));
         box.appendChild(row);
       }
@@ -8914,6 +9384,7 @@ if (battleMatch){
       const avw = mk('div', 'avWrap'), dot = mk('span', 'dot' + (pr ? (pr.status === 'online' ? ' on' : ' busy') : ''));
       avw.append(avatarNode(f.name, f.av), dot);
       row.append(avw, g, ...(pr && pr.watch ? [mkBtn('Watch', () => watchFriend(f.name))] : []), mkBtn('Play', () => challenge('game', f.name), 'primary'), mkBtn('Battle', () => challenge('battle', f.name)),
+        mkBtn('FPS', () => guard(() => { location.href = 'fps.html?invite=' + encodeURIComponent(f.name); }, null, 'Leaving will end the game in progress.')),
         mkBtn('\u22EF', () => { more.hidden = !more.hidden; }), more);
       box.appendChild(row);
     }

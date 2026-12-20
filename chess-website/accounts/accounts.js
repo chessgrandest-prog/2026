@@ -3,6 +3,8 @@
 //   import { handleApi } from './accounts.js';
 //   if (url.pathname.startsWith('/api/')) return handleApi(request, env);
 
+import { handleGames, ratingsFor, cleanupForDelete } from './games.js';
+
 const ITERS = 100000;                 // the most Workers allow for PBKDF2
 const SESSION_DAYS = 90;
 const MAX_VALUE = 900 * 1024;         // per synced key
@@ -241,9 +243,17 @@ export async function handleApi(req, env) {
         env.DB.prepare('DELETE FROM profiles WHERE user_id = ?').bind(user.id),
         env.DB.prepare('DELETE FROM kv WHERE user_id = ?').bind(user.id),
         env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
+        ...cleanupForDelete(env.DB, user.id),
         env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id)
       ]);
       return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
+    }
+
+    // ----- online game history and ratings -----
+    if (path === '/api/games' || path.startsWith('/api/games/')) {
+      const r = await handleGames(req, env, user, path, url, body, now);
+      if (r) return r;
+      return json({ error: 'Not found.' }, 404);
     }
 
     // ----- profiles and photos -----
@@ -274,6 +284,7 @@ export async function handleApi(req, env) {
           db.prepare("SELECT k, v FROM kv WHERE user_id = ? AND k IN ('chessfile.puz', 'chessfile.runs')").bind(u.id).all()
         ]);
         const out = { name: u.display, self: u.id === me, bio: p ? p.bio : '', av: p ? p.avatar_v : 0, joined: u.created };
+        out.ratings = await ratingsFor(db, u.id);
         for (const r of rows.results) {
           try {
             const val = JSON.parse(r.v);
@@ -448,7 +459,7 @@ export async function handleApi(req, env) {
       }
 
       if (path === '/api/invite') {
-        const kind = b.kind === 'battle' ? 'battle' : b.kind === 'game' ? 'game' : null;
+        const kind = b.kind === 'battle' ? 'battle' : b.kind === 'game' ? 'game' : b.kind === 'fps' ? 'fps' : null;
         const code = String(b.code || '').trim().toUpperCase();
         if (!kind || !/^[A-Z0-9]{4,8}$/.test(code)) return json({ error: 'Bad request.' }, 400);
         const t = await findUser(b.username);
