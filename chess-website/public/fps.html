@@ -32,7 +32,7 @@ button.go{background:var(--amber);border-color:var(--amber);color:#1b1305;font-w
 #tm{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:700;text-shadow:0 1px 4px #000}
 #xh{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid #fff9;border-radius:50%;transition:border-color .05s}
 #xh::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:#fff;border-radius:50%}
-#xh.hit{border-color:var(--red);transform:scale(1.35)}
+#xh.hit{border-color:var(--red)}
 #abBox{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:200px;text-align:center;text-shadow:0 1px 3px #000}
 #abBox .hp i{width:0;background:#8fd0ff}
 #hurt{position:absolute;inset:0;background:radial-gradient(transparent 45%,#e5584bcc);opacity:0}
@@ -47,7 +47,7 @@ button.go{background:var(--amber);border-color:var(--amber);color:#1b1305;font-w
 .dot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}.dot.on{background:#5fd07a}
 #inv{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--amber);border-radius:10px;padding:10px 14px}#inv[hidden]{display:none}
 </style>
-<script type="importmap">{"imports":{"three":"./fps/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./fps/three.module.min.js","three/addons/":"./fps/addons/"}}</script>
 </head>
 <body>
 <canvas id="c"></canvas>
