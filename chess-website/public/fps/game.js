@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 /* FPS Chess, stage 1. Chess rules come from chess-core.js (your site's engine); this file is the 3D board and the duels. */
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -29,8 +30,33 @@ const MAT = {
   w:new THREE.MeshStandardMaterial({color:0xf0e8d4, roughness:.45, metalness:.05}),
   b:new THREE.MeshStandardMaterial({color:0x2a2c33, roughness:.4, metalness:.15})
 };
+/* ---------- model files (CC0 / MIT, see fps/models/LICENSES.txt); anything that fails to load falls back to the built-in shapes ---------- */
+const MODELS = {guns:{}, env:{}}, PGEO = {}, PH = {p:.84, n:.88, b:1.04, r:.88, q:1.14, k:1.2};
+const DUEL_H = {p:1.5, n:1.6, b:1.8, r:1.7, q:1.9, k:2.0};   // how tall each piece stands in a duel (metres)
+const fit = o => { const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V3()), w = new THREE.Group(); o.position.set(-c.x, -b.min.y, -c.z); w.add(o); w.userData.size = b.getSize(V3()); return w; };
+{
+  const ld = new GLTFLoader(), get = (url, fn) => ld.load(url, g => { try { fn(g.scene); } catch (e){} }, undefined, () => {});
+  const KEY = {pawn:'p', knight:'n', bishop:'b', rook:'r', queen:'q', king:'k'};
+  get('fps/models/pieces.glb', sc => {
+    sc.traverse(o => { const t = o.isMesh && KEY[o.name.toLowerCase()]; if (!t) return; const g = o.geometry; if (!g.attributes.normal) g.computeVertexNormals(); g.computeBoundingBox(); PGEO[t] = g; PH[t] = g.boundingBox.max.y; });
+    if (mode === 'board' && !tweens.length) sync();
+  });
+  for (const t of 'pnbrqk') get('fps/models/guns/' + t + '.glb', sc => {
+    sc.traverse(o => { const c = o.isMesh && o.material && o.material.color; if (c && !o.material.map && c.r > .9 && c.g > .9 && c.b > .9) o.material = new THREE.MeshStandardMaterial({color:0x2f343c, metalness:.6, roughness:.4}); });
+    MODELS.guns[t] = sc;
+  });
+  const E = {plate:'Platform_DarkPlates', plate2:'Platform_Metal2', wall:'WallAstra_Straight', crate:'Prop_Crate4', column:'Column_Pipes', barrel:'Prop_Barrel_Large', computer:'Prop_Computer'};
+  for (const k in E) get('fps/models/env/' + E[k] + '.gltf', sc => { MODELS.env[k] = fit(sc); });
+}
+function gunModel(t){
+  const g = new THREE.Group(), src = MODELS.guns[t];
+  if (src){ const m = src.clone(true); m.scale.setScalar(STATS[t].g[2]); g.add(m); }
+  else g.add(new THREE.Mesh(new THREE.BoxGeometry(...STATS[t].g), new THREE.MeshStandardMaterial({color:0x2b2f36, roughness:.5})));
+  return g;
+}
 function makePiece(ch){
   const t = ch.toLowerCase(), m = MAT[ch === t ? 'b' : 'w'], g = new THREE.Group();
+  if (PGEO[t]){ g.add(new THREE.Mesh(PGEO[t], m)); return g; }
   g.add(new THREE.Mesh(GEO[t], m));
   const box = (w, h, d, x, y, z, rx = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.rotation.x = rx; g.add(o); };
   if (t === 'k'){ box(.08, .3, .08, 0, 1.15, 0); box(.24, .08, .08, 0, 1.18, 0); }
@@ -174,12 +200,12 @@ $('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = 'Sound
 /* ---------- duel: loadouts ---------- */
 // hp, speed, damage per shot, seconds between shots, pellets per shot, spread, ability, ability cooldown, gun size
 const STATS = {
-  p:{hp:70, sp:6.4, dmg:14, rate:.4, pel:1, spr:.012, ab:'sprint', cd:6, gun:'Pistol', g:[.05,.08,.28]},
-  n:{hp:80, sp:6, dmg:7, rate:.14, pel:1, spr:.035, ab:'leap', cd:5, gun:'SMG', g:[.06,.08,.4]},
-  b:{hp:70, sp:5.4, dmg:42, rate:1.1, pel:1, spr:.002, ab:'dash', cd:4, gun:'Sniper rifle', g:[.04,.04,.9]},
-  r:{hp:150, sp:4.2, dmg:6, rate:.09, pel:1, spr:.05, ab:'wall', cd:9, gun:'Minigun', g:[.12,.12,.6]},
-  q:{hp:100, sp:6.2, dmg:7, rate:.13, pel:1, spr:.02, ab:'blink', cd:5, gun:'Assault rifle', g:[.06,.08,.6]},
-  k:{hp:180, sp:4.6, dmg:6, rate:.9, pel:8, spr:.07, ab:'shield', cd:10, gun:'Shotgun', g:[.1,.07,.7]}
+  p:{hp:70, sp:6.4, dmg:14, rate:.4, pel:1, spr:.012, ab:'sprint', cd:6, gun:'Pistol', g:[.05,.08,.42]},
+  n:{hp:80, sp:6, dmg:7, rate:.14, pel:1, spr:.035, ab:'leap', cd:5, gun:'SMG', g:[.06,.08,.55]},
+  b:{hp:70, sp:5.4, dmg:42, rate:1.1, pel:1, spr:.002, ab:'dash', cd:4, gun:'Sniper rifle', g:[.04,.04,1]},
+  r:{hp:150, sp:4.2, dmg:6, rate:.09, pel:1, spr:.05, ab:'wall', cd:9, gun:'Minigun', g:[.12,.12,.7]},
+  q:{hp:100, sp:6.2, dmg:7, rate:.13, pel:1, spr:.02, ab:'blink', cd:5, gun:'Assault rifle', g:[.06,.08,.85]},
+  k:{hp:180, sp:4.6, dmg:6, rate:.9, pel:8, spr:.07, ab:'shield', cd:10, gun:'Shotgun', g:[.1,.07,.8]}
 };
 const ABN = {sprint:'Sprint', leap:'Leap', dash:'Dash', wall:'Wall', blink:'Blink', shield:'Shield'};
 
@@ -193,21 +219,44 @@ function makeArena(rnd = Math.random){
   const x = cv.getContext('2d'); x.fillStyle = '#caa97a'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#6f4a33'; x.fillRect(0, 0, 32, 32); x.fillRect(32, 32, 32, 32);
   const tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(12, 12); tx.magFilter = THREE.NearestFilter; tx.colorSpace = THREE.SRGBColorSpace;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({map:tx, roughness:.8})); floor.rotation.x = -Math.PI / 2; sc.add(floor);
-  const wm = new THREE.MeshStandardMaterial({color:0x2c333c, roughness:.9});
-  for (const [px, pz, w, dd] of [[0,-12.25,24.5,.5],[0,12.25,24.5,.5],[-12.25,0,.5,24.5],[12.25,0,.5,24.5]]){
-    const w1 = new THREE.Mesh(new THREE.BoxGeometry(w, 4, dd), wm); w1.position.set(px, 2, pz); sc.add(w1);
+  const E = MODELS.env;
+  if (E.plate && E.wall){   // sci-fi arena from the model kit: checkered metal floor, wall panels, props, coloured lights
+    floor.visible = false;
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++){ const q = ((i + j) % 2 && E.plate2 ? E.plate2 : E.plate).clone(); q.position.set(-10 + i * 4, -.01, -10 + j * 4); sc.add(q); }
+    for (let i = 0; i < 6; i++) for (const [wx, wz, ry] of [[-10 + i * 4, -12.6, Math.PI / 2], [-10 + i * 4, 12.6, -Math.PI / 2], [-12.6, -10 + i * 4, Math.PI], [12.6, -10 + i * 4, 0]]){ const w = E.wall.clone(); w.position.set(wx, 0, wz); w.rotation.y = ry; sc.add(w); }
+    for (const [k, px, pz] of [['barrel', -11, -11], ['barrel', 11, -11], ['barrel', -11, 11], ['barrel', 11, 11], ['barrel', -10.2, -11.2], ['barrel', 10.2, 11.2], ['computer', -4, -11.4], ['computer', 4, 11.4]]) if (E[k]){ const o = E[k].clone(); o.position.set(px, 0, pz); sc.add(o); }
+    for (const [lx, lz, c] of [[-8, -8, 0xffb25a], [8, 8, 0xffb25a], [-8, 8, 0x7fb8ff], [8, -8, 0x7fb8ff]]){ const l = new THREE.PointLight(c, 18, 20); l.position.set(lx, 4, lz); sc.add(l); }
+  } else {
+    const wm = new THREE.MeshStandardMaterial({color:0x2c333c, roughness:.9});
+    for (const [px, pz, w, dd] of [[0,-12.25,24.5,.5],[0,12.25,24.5,.5],[-12.25,0,.5,24.5],[12.25,0,.5,24.5]]){
+      const w1 = new THREE.Mesh(new THREE.BoxGeometry(w, 4, dd), wm); w1.position.set(px, 2, pz); sc.add(w1);
+    }
   }
   const boxes = [];
-  const addBox = (bx, bz, hx, hz, h, col) => {
+  const skin = (b, kind) => {   // dress a collision box with model pieces (crate stack, column or wall panels)
+    const g = new THREE.Group();
+    if (kind === 'crate' && E.crate){
+      const sz = E.crate.userData.size, nx = Math.max(1, Math.round(b.hx * 2 / 1.1)), nz = Math.max(1, Math.round(b.hz * 2 / 1.1)), ny = Math.max(1, Math.round(b.h / 1.1)), cw = b.hx * 2 / nx, cd = b.hz * 2 / nz, ch = b.h / ny;
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) for (let k = 0; k < ny; k++){ const c = E.crate.clone(); c.scale.set(cw / sz.x, ch / sz.y, cd / sz.z); c.position.set(b.x - b.hx + cw * (i + .5), ch * k, b.z - b.hz + cd * (j + .5)); g.add(c); }
+    } else if (kind === 'column' && E.column){
+      const sz = E.column.userData.size, c = E.column.clone(); c.scale.set(b.hx * 2 / sz.x, b.h / sz.y, b.hz * 2 / sz.z); c.position.set(b.x, 0, b.z); g.add(c);
+    } else if (kind === 'wall' && E.wall){
+      const sz = E.wall.userData.size, ax = b.hx >= b.hz, len = (ax ? b.hx : b.hz) * 2, th = (ax ? b.hz : b.hx) * 2, n = Math.max(1, Math.round(len / 4)), tl = len / n;
+      for (let i = 0; i < n; i++){ const w = E.wall.clone(); w.scale.set(th / sz.x, b.h / sz.y, tl / sz.z);
+        if (ax){ w.rotation.y = Math.PI / 2; w.position.set(b.x - b.hx + tl * (i + .5), 0, b.z); } else w.position.set(b.x, 0, b.z - b.hz + tl * (i + .5)); g.add(w); }
+    } else return;
+    sc.add(g); b.mesh.visible = false;
+  };
+  const addBox = (bx, bz, hx, hz, h, col, kind) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(hx * 2, h, hz * 2), new THREE.MeshStandardMaterial({color:col, roughness:.7}));
     m.position.set(bx, h / 2, bz); sc.add(m);
-    const b = {x:bx, z:bz, hx, hz, h, mesh:m, box:new THREE.Box3(V3(bx - hx, 0, bz - hz), V3(bx + hx, h, bz + hz))}; boxes.push(b); return b;
+    const b = {x:bx, z:bz, hx, hz, h, mesh:m, box:new THREE.Box3(V3(bx - hx, 0, bz - hz), V3(bx + hx, h, bz + hz))}; boxes.push(b); if (kind) skin(b, kind); return b;
   };
   const name = ['Scatter', 'Pillars', 'Broken wall', 'Cross'][Math.floor(rnd() * 4)], cr = 0x8a6a4a, sn = 0x6a717c;
-  if (name === 'Pillars') for (const px of [-6, -2, 2, 6]) for (const pz of [-3.5, 3.5]) addBox(px, pz, .6, .6, 3, sn);
-  else if (name === 'Broken wall'){ addBox(-5.5, 0, 3, .5, 2.4, sn); addBox(5.5, 0, 3, .5, 2.4, sn); addBox(0, -3.5, 1, 1, 1.6, cr); addBox(0, 3.5, 1, 1, 1.6, cr); }
-  else if (name === 'Cross'){ addBox(0, 0, 3.5, .5, 2, cr); addBox(0, 0, .5, 3.5, 2, cr); }
-  else for (let i = 0; i < 8; i++) addBox((rnd() * 2 - 1) * 9, (rnd() * 2 - 1) * 5.5, .8 + rnd() * .8, .8 + rnd() * .8, 1.4 + rnd(), 0x8a6a4a);
+  if (name === 'Pillars') for (const px of [-6, -2, 2, 6]) for (const pz of [-3.5, 3.5]) addBox(px, pz, .45, .45, 3, sn, 'column');
+  else if (name === 'Broken wall'){ addBox(-5.5, 0, 3, .5, 2.4, sn, 'wall'); addBox(5.5, 0, 3, .5, 2.4, sn, 'wall'); addBox(0, -3.5, 1, 1, 1.6, cr, 'crate'); addBox(0, 3.5, 1, 1, 1.6, cr, 'crate'); }
+  else if (name === 'Cross'){ addBox(0, 0, 3.5, .5, 2, sn, 'wall'); addBox(0, 0, .5, 3.5, 2, sn, 'wall'); }
+  else for (let i = 0; i < 8; i++) addBox((rnd() * 2 - 1) * 9, (rnd() * 2 - 1) * 5.5, .8 + rnd() * .8, .8 + rnd() * .8, 1.4 + rnd(), 0x8a6a4a, 'crate');
   return {sc, boxes, addBox, name};
 }
 
@@ -218,12 +267,12 @@ const SPG = new THREE.SphereGeometry(.035, 4, 4), SPM = {};
 let flash = null;
 function mkFighter(ch, isPlayer, x, z, yaw){
   const t = ch.toLowerCase(), st = STATS[t];
-  const f = {ch, t, st, isPlayer, pos:V3(x, 0, z), vy:0, imp:V3(), yaw, pitch:0, hp:st.hp, max:st.hp, cd:0, abT:0, sprintT:0, shieldT:0, mesh:null, ai:{t:0, s:1, seen:0}};
+  const f = {ch, t, st, isPlayer, pos:V3(x, 0, z), vy:0, imp:V3(), yaw, pitch:0, hp:st.hp, max:st.hp, cd:0, abT:0, sprintT:0, shieldT:0, h:DUEL_H[t], mesh:null, ai:{t:0, s:1, seen:0}};
   if (!isPlayer){
-    const g = makePiece(ch); g.scale.setScalar(1.7);
-    const gn = new THREE.Mesh(new THREE.BoxGeometry(...st.g), new THREE.MeshStandardMaterial({color:0x1c1f24, roughness:.5}));
-    gn.position.set(.3, .6, -.3 - st.g[2] / 2); g.add(gn); A.sc.add(g); f.mesh = g;
-    f.mf = new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 8), new THREE.MeshBasicMaterial({color:0xffd27a})); f.mf.position.set(.3, .6, -.3 - st.g[2]); f.mf.visible = false; f.mfT = 0; g.add(f.mf);
+    const g = new THREE.Group(), pc = makePiece(ch), hh = DUEL_H[t];
+    pc.scale.setScalar(hh / PH[t]); g.add(pc);
+    const gn = gunModel(t); gn.position.set(.32, hh * .5, -.25 - st.g[2] / 2); g.add(gn); A.sc.add(g); f.mesh = g;
+    f.mf = new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 8), new THREE.MeshBasicMaterial({color:0xffd27a})); f.mf.position.set(.32, hh * .5, -.25 - st.g[2]); f.mf.visible = false; f.mfT = 0; g.add(f.mf);
   }
   f.bub = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), new THREE.MeshBasicMaterial({color:0x8fd0ff, transparent:true, opacity:.22, depthWrite:false}));
   f.bub.visible = false; A.sc.add(f.bub);
@@ -254,7 +303,7 @@ function rayHit(o, dir, tgt){
   const r = new THREE.Ray(o, dir), tmp = V3(); let wall = 60;
   for (const b of A.boxes) if (r.intersectBox(b.box, tmp)) wall = Math.min(wall, tmp.distanceTo(o));
   let best = null; const sp = new THREE.Sphere();
-  for (const [dy, rad, head] of [[1.45, .3, true], [.85, .55, false]]){
+  for (const [dy, rad, head] of [[tgt.h * .8, .3, true], [tgt.h * .45, .55, false]]){
     sp.set(V3(tgt.pos.x, tgt.pos.y + dy, tgt.pos.z), rad);
     if (r.intersectSphere(sp, tmp)){ const d = tmp.distanceTo(o); if (d < wall && (!best || d < best.d)) best = {d, head}; }
   }
@@ -270,7 +319,7 @@ function spark(p, col){
 }
 function hurt(tgt, dmg){
   tgt.hp -= tgt.shieldT > 0 ? dmg * .4 : dmg;
-  if (tgt.isPlayer){ hurtT = .3; sfx.hurt(); } else { hitT = .12; sfx.hit(); }
+  if (tgt.isPlayer){ hurtT = Math.min(.25, hurtT + .08); sfx.hurt(); } else { hitT = .12; sfx.hit(); }
 }
 function fire(f, tgt){
   if (f.cd > 0 || duel.over) return; f.cd = f.st.rate; sfx.shot(f.t, f.isPlayer);
@@ -287,7 +336,8 @@ function fire(f, tgt){
     if (r.hit){ len = r.hit.d; const dm = f.st.dmg * (r.hit.head ? 1.5 : 1); if (net && f.isPlayer){ net.send({t:'dmg', d:dm}); hitT = .12; sfx.hit(); } else hurt(tgt, dm); }
     const end = o.clone().addScaledVector(d, len);
     if (r.hit) spark(end, 0xff5a4a); else if (r.wall < 60) spark(end, 0xffd27a);
-    tracer(from, end, f.isPlayer ? 0xffd27a : 0xff8a7a); ends.push([end.x, end.y, end.z]);
+    if (!f.isPlayer || f.st.rate > .2 || (f.shots = (f.shots || 0) + 1) % 3 === 0) tracer(from, end, f.isPlayer ? 0xffd27a : 0xff8a7a);
+    ends.push([end.x, end.y, end.z]);
   }
   if (net && f.isPlayer) net.send({t:'shot', k:f.t, a:[from.x, from.y, from.z], e:ends});
 }
@@ -341,8 +391,8 @@ function startDuel(m){
   const pz = net && !humanAtt ? -9 : 9, pyaw = pz > 0 ? 0 : Math.PI;   // online: the attacker starts at +9, the defender at -9
   player = mkFighter(pc, true, 0, pz, pyaw); bot = mkFighter(bc, false, 0, -pz, pyaw + Math.PI);
   if (net) bot.net = {pos:bot.pos.clone(), yaw:bot.yaw, sh:0};
-  gunMesh = new THREE.Mesh(new THREE.BoxGeometry(...player.st.g), new THREE.MeshStandardMaterial({color:0x2b2f36, roughness:.5}));
-  gunMesh.position.set(.22, -.2, -.45 - player.st.g[2] / 2); flash = new THREE.PointLight(0xffc873, 0, 6); flash.position.set(0, 0, -player.st.g[2] / 2 - .1); gunMesh.add(flash); cam.add(gunMesh); A.sc.add(cam);
+  gunMesh = gunModel(player.t);
+  gunMesh.position.set(.22, -.2, -.45 - player.st.g[2] / 2); flash = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 8), new THREE.MeshBasicMaterial({color:0xffd27a, depthTest:false})); flash.renderOrder = 10; flash.visible = false; flash.position.set(0, 0, -player.st.g[2] / 2 - .03); gunMesh.add(flash); cam.add(gunMesh); A.sc.add(cam);
   cam.position.set(0, 1.6, pz); cam.rotation.set(0, pyaw, 0, 'YXZ');
   duel = {m, humanAtt, t:75, over:false};
   $('pName').textContent = 'You · ' + NAMES[player.t]; $('eName').textContent = (net ? 'Opponent · ' : '') + NAMES[bot.t];
@@ -352,21 +402,26 @@ function startDuel(m){
     A.name + ' arena. ' + (humanAtt ? 'You are attacking.' : 'You are defending.') + ' You play the ' + NAMES[player.t] + ': ' + player.st.gun + ', ' + ABN[player.st.ab] + '.\nWASD move, mouse aim, click fire, E ability, Space jump.\nWin and the piece lives. Lose and it is gone.', 'Fight', beginDuel);
   $('hint').hidden = true;
 }
+let skipMove = 0;
+function lockPointer(){   // raw mouse input where the browser allows it, plain pointer lock otherwise
+  try { const r = canvas.requestPointerLock({unadjustedMovement:true}); if (r && r.catch) r.catch(() => canvas.requestPointerLock()); } catch (e){ try { canvas.requestPointerLock(); } catch (e2){} }
+}
 function beginDuel(){
   hideOv(); $('duel').hidden = false; paused = false;
-  canvas.requestPointerLock && canvas.requestPointerLock();
+  lockPointer();
   if (!net){ mode = 'duel'; return; }
   mode = 'wait'; net.send({t:'ready'}); tryStart(true);   // both players must press Fight
 }
 function tryStart(fresh){
   if (mode !== 'wait' || !oppReady) return;
   oppReady = false; mode = 'duel'; paused = false;
-  if (!fresh && document.pointerLockElement !== canvas){ paused = true; showOv('Opponent ready', 'Click Start to begin.', 'Start', () => { hideOv(); paused = false; canvas.requestPointerLock(); }); }
+  if (!fresh && document.pointerLockElement !== canvas){ paused = true; showOv('Opponent ready', 'Click Start to begin.', 'Start', () => { hideOv(); paused = false; lockPointer(); }); }
 }
 document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement === canvas) skipMove = 3;   // the first events after locking can be huge
   if (mode === 'duel' && !duel.over && document.pointerLockElement !== canvas){
     paused = true; firing = false;
-    showOv('Paused', 'Click Resume to jump back in.', 'Resume', () => { hideOv(); paused = false; canvas.requestPointerLock(); });
+    showOv('Paused', 'Click Resume to jump back in.', 'Resume', () => { hideOv(); paused = false; lockPointer(); });
   }
 });
 function duelUpdate(dt){
@@ -385,13 +440,13 @@ function duelUpdate(dt){
   for (let i = tracers.length - 1; i >= 0; i--){ tracers[i].ttl -= dt; if (tracers[i].ttl <= 0){ A.sc.remove(tracers[i].l); tracers.splice(i, 1); } }
   for (let i = sparks.length - 1; i >= 0; i--){ const q = sparks[i]; q.ttl -= dt; q.v.y -= 9 * dt; q.m.position.addScaledVector(q.v, dt); if (q.ttl <= 0){ A.sc.remove(q.m); sparks.splice(i, 1); } }
   if (duel.over){ if (bot.hp <= 0 && bot.mesh.rotation.z < 1.5) bot.mesh.rotation.z += dt * 3; if (player.hp <= 0){ cam.rotation.z = Math.min(1.4, cam.rotation.z + dt * 2.5); cam.position.y = Math.max(.4, cam.position.y - dt * 2); } }
-  kick = Math.max(0, kick - dt * 8); flash.intensity = kick * 14; hurtT = Math.max(0, hurtT - dt); hitT = Math.max(0, hitT - dt);
+  kick = Math.max(0, kick - dt * 8); flash.visible = kick > .65; hurtT = Math.max(0, hurtT - dt); hitT = Math.max(0, hitT - dt);
   gunMesh.position.z = -.45 - player.st.g[2] / 2 + kick * .08;
   $('pHp').style.width = Math.max(0, player.hp / player.max * 100) + '%';
   $('eHp').style.width = Math.max(0, bot.hp / bot.max * 100) + '%';
   $('tm').textContent = mode === 'wait' ? 'Waiting for opponent…' : Math.max(0, Math.ceil(duel.t));
   $('abC').style.width = (1 - clamp(player.abT / player.st.cd, 0, 1)) * 100 + '%';
-  $('hurt').style.opacity = hurtT * 3; $('xh').classList.toggle('hit', hitT > 0);
+  $('hurt').style.opacity = hurtT * 1.6; $('xh').classList.toggle('hit', hitT > 0);
 }
 function endDuel(aw){   // aw: does the attacker win? (given by the host online, worked out here otherwise)
   if (duel.over) return;
@@ -575,6 +630,8 @@ addEventListener('keyup', e => { K[e.code] = false; });
 addEventListener('blur', () => { for (const k in K) K[k] = false; firing = false; });
 addEventListener('mousemove', e => {
   if (mode !== 'duel' || paused || document.pointerLockElement !== canvas) return;
+  if (skipMove > 0){ skipMove--; return; }
+  if (Math.abs(e.movementX) > 500 || Math.abs(e.movementY) > 500) return;   // ignore browser glitches that would snap the view
   player.yaw -= e.movementX * .0022; player.pitch = clamp(player.pitch - e.movementY * .0022, -1.4, 1.4);
 });
 addEventListener('mousedown', e => { if (mode === 'duel' && !paused && document.pointerLockElement === canvas){ if (e.button === 0) firing = true; if (e.button === 2) wantAb = true; } });
@@ -593,7 +650,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 sync(); refreshStatus(); requestAnimationFrame(loop);
-showOv('FPS Chess', 'You play White on a 3D board. Play normal chess until someone captures: then the two pieces fight it out in first person.\nWin the duel and you take the piece. Lose it and your piece is gone while theirs stays put.\nThere is no check. Win by beating the king in a duel.' + (matchMedia('(pointer:coarse)').matches ? '\n\nDuels need a keyboard and mouse.' : ''), 'Play', hideOv);
+showOv('FPS Chess', 'You play White on a 3D board. Play normal chess until someone captures: then the two pieces fight it out in first person.\nWin the duel and you take the piece. Lose it and your piece is gone while theirs stays put.\nThere is no check. Win by beating the king in a duel.\n\nModels by Quaternius and Kenney (CC0), chess pieces by smartchessguiapp (MIT).' + (matchMedia('(pointer:coarse)').matches ? '\n\nDuels need a keyboard and mouse.' : ''), 'Play', hideOv);
 
 {
   const ps = new URLSearchParams(location.search), q = ps.get('room'), who = ps.get('invite');
