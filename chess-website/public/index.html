@@ -9678,5 +9678,179 @@ if (battleMatch){
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
+<div id="scDlg" class="modal" hidden>
+  <div class="box" role="dialog" aria-label="Game report" style="max-height:88vh;overflow:auto;width:min(560px,94vw)">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2>Game report</h2><button id="scClose" type="button">Done</button></div>
+    <form id="scForm" style="display:flex;gap:8px;flex-wrap:wrap">
+      <select id="scSite" aria-label="Site"><option value="cc">Chess.com</option><option value="li">Lichess</option></select>
+      <input id="scUser" placeholder="Username" aria-label="Username" autocapitalize="none" spellcheck="false" required style="flex:1;min-width:120px">
+      <button class="primary">Get games</button>
+    </form>
+    <p id="scMsg" role="status"></p><div id="scOut"></div>
+  </div>
+</div>
+<script>
+(()=>{
+const q = id => document.getElementById(id), MAX = 300;
+const el = (tag, text, css) => { const e = document.createElement(tag); if (text) e.textContent = text; if (css) e.style.cssText = css; return e; };
+async function get(url, opt){
+  const r = await fetch(url, opt);
+  if (!r.ok) throw new Error(r.status === 404 ? 'No player with that username.' : r.status === 429 ? 'The site is rate limiting. Wait a minute and try again.' : 'The site returned error ' + r.status + '.');
+  return r;
+}
+const family = n => ((n || 'Unknown').split(':')[0].match(/^.*?\b(Defen[sc]e|Game|Opening|Gambit|Attack|System)\b/) || [(n || 'Unknown').split(':')[0]])[0];
+async function chessCom(u){
+  const base = 'https://api.chess.com/pub/player/' + encodeURIComponent(u.toLowerCase());
+  const months = (await (await get(base + '/games/archives')).json()).archives.reverse();
+  const out = [];
+  for (const m of months){
+    const games = (await (await get(m)).json()).games.reverse();
+    for (const g of games){
+      if (g.rules !== 'chess' || !g.pgn) continue;
+      const color = g.white.username.toLowerCase() === u.toLowerCase() ? 'w' : 'b';
+      const me = color === 'w' ? g.white : g.black, them = color === 'w' ? g.black : g.white;
+      const res = me.result === 'win' ? 'w' : them.result === 'win' ? 'l' : 'd';
+      const slug = (g.pgn.match(/\[ECOUrl ".*\/openings\/([^"]+)"/) || [])[1];
+      out.push({color, res, mine:me.rating, theirs:them.rating, opp:them.username, speed:g.time_class, pgn:g.pgn, t:g.end_time * 1000,
+        opening:family(slug && slug.replace(/-/g, ' ')), end:res === 'w' ? them.result : me.result});
+      if (out.length >= MAX) return out;
+    }
+  }
+  return out;
+}
+async function lichess(u){
+  const text = await (await get('https://lichess.org/api/games/user/' + encodeURIComponent(u) + '?max=' + MAX + '&opening=true&pgnInJson=true', {headers:{Accept:'application/x-ndjson'}})).text();
+  return text.trim().split('\n').filter(Boolean).map(JSON.parse).filter(g => g.variant === 'standard').map(g => {
+    const color = (g.players.white.user?.name || '').toLowerCase() === u.toLowerCase() ? 'w' : 'b';
+    const them = g.players[color === 'w' ? 'black' : 'white'];
+    return {color, mine:g.players[color === 'w' ? 'white' : 'black'].rating, theirs:them.rating, res:!g.winner ? 'd' : g.winner[0] === color ? 'w' : 'l', opp:them.user?.name || 'Computer',
+      speed:g.speed, pgn:g.pgn, t:g.createdAt, opening:family(g.opening?.name), end:g.status};
+  });
+}
+let run = 0;
+const note = t => q('scOut').append(el('div', t, 'margin:4px 0'));
+const moveCount = g => (g.pgn.replace(/\{[^}]*\}|^\[.*$/gm, '').match(/\b\d+\.(?!\.)/g) || []).length;
+function extras(games){
+  const old = games.slice().reverse();
+  let w = 0, l = 0, bw = 0, bl = 0;
+  for (const g of old){ w = g.res === 'w' ? w + 1 : 0; l = g.res === 'l' ? l + 1 : 0; bw = Math.max(bw, w); bl = Math.max(bl, l); }
+  q('scOut').append(el('h3', 'Streaks and ratings', 'margin:16px 0 6px'));
+  note(`Longest win streak ${bw}, longest losing streak ${bl}`);
+  for (const sp of new Set(games.map(g => g.speed))){
+    const r = old.filter(g => g.speed === sp && g.mine).map(g => g.mine);
+    if (r.length > 1) note(`${sp}: ${r[0]} to ${r[r.length - 1]}, peak ${Math.max(...r)}`);
+  }
+  table('Against opponent strength', games.filter(g => g.mine && g.theirs), g => g.theirs - g.mine > 50 ? 'Higher rated (50+)' : g.mine - g.theirs > 50 ? 'Lower rated (50+)' : 'Similar rating');
+  table('By game length', games, g => { const n = moveCount(g); return n <= 20 ? 'Up to 20 moves' : n <= 40 ? '21 to 40 moves' : 'Over 40 moves'; });
+  table('By time of day', games, g => ['Night', 'Morning', 'Afternoon', 'Evening'][Math.floor(new Date(g.t).getHours() / 6)]);
+  table('By day', games, g => new Date(g.t).toLocaleDateString('en-US', {weekday:'long'}), 7);
+  table('Most played opponents', games, g => g.opp, 5);
+  const b = el('button', 'Find my missed tactics (last 10 games)', 'margin-top:16px'), box = el('div');
+  b.type = 'button'; b.onclick = () => scan(games.slice(0, 10), box, b);
+  q('scOut').append(b, box);
+}
+const think = st => new Promise(done => {
+  const end = termInfo(st);
+  if (end) return done({ev:end});
+  let last = null;
+  const finish = () => { clearTimeout(timer); const x = last && last.lines[0]; done(x ? {ev:lineEv(x, st.turn), best:x.pv[0]} : null); };
+  const timer = setTimeout(finish, 6000);
+  Eng.go(toFen(st), {depth:12, time:500, multipv:1}, info => { last = info; }, finish);
+});
+async function scan(games, box, btn){
+  const id = ++run;
+  let found = 0;
+  btn.disabled = true;
+  if (AN){ AN.reviewing = false; clearTimeout(AN.timer); }
+  const status = el('p'), list = el('div'); box.textContent = ''; box.append(status, list);
+  for (let n = 0; n < games.length; n++){
+    const g = games[n];
+    let st = initial(), prev = null;
+    const tokens = parsePGN(g.pgn).tokens;
+    for (let ply = 0; ply < tokens.length; ply++){
+      const legal = genLegal(st), m = legal.find(x => normSan(toSAN(st, x, legal)) === normSan(tokens[ply]));
+      if (!m) break;
+      const next = makeMove(st, m);
+      if (st.turn === g.color && ply >= 8){
+        status.textContent = `Checking game ${n + 1} of ${games.length}, move ${Math.floor(ply / 2) + 1}…`;
+        const a = prev || await think(st), c = await think(next);
+        if (id !== run) return;
+        prev = null;
+        if (a && c){
+          const before = povWin(a.ev, g.color), drop = before - povWin(c.ev, g.color);
+          // A big swing from a position that was not already won or lost
+          if (drop >= 20 && before > 35 && povWin(c.ev, g.color) < 80){
+            found++;
+            const b = el('button', `vs ${g.opp}, move ${Math.floor(ply / 2) + 1}: you played ${tokens[ply]}. Find better`, 'display:block;margin:4px 0');
+            b.type = 'button';
+            b.onclick = () => {
+              run++; Eng.stop(); btn.disabled = false; q('scDlg').hidden = true;
+              analyzeRecord({pgn:g.pgn, you:g.color});
+              if (!AN) return;
+              AN.engineOn = false;
+              let node = AN.root;
+              for (let i = 0; i < ply && node.kids.length; i++) node = node.kids[0];
+              anaGo(node);
+            };
+            list.append(b);
+          }
+        }
+      }
+      st = next;
+    }
+  }
+  status.textContent = found ? `Found ${found} missed chances or mistakes. Open one and look for the better move.` : 'No big misses found in these games.';
+  btn.disabled = false;
+}
+const END = {mate:'checkmate', checkmated:'checkmate', resign:'resignation', resigned:'resignation', timeout:'time', outoftime:'time'};
+function table(title, games, key, limit){
+  const groups = {};
+  for (const g of games){ const k = key(g); (groups[k] ||= {w:0, d:0, l:0})[g.res]++; }
+  const rows = Object.entries(groups).map(([k, s]) => [k, s, s.w + s.d + s.l]).sort((a, b) => b[2] - a[2]).slice(0, limit || 9);
+  if (!rows.length) return;
+  q('scOut').append(el('h3', title, 'margin:16px 0 6px'));
+  for (const [name, s, n] of rows){
+    const row = el('div', '', 'margin:6px 0'), bar = el('div', '', 'display:flex;height:6px;border-radius:3px;overflow:hidden');
+    row.append(el('div', `${name}: ${n} games, ${s.w} won, ${s.d} drawn, ${s.l} lost (${Math.round(100 * s.w / n)}% wins)`));
+    for (const [v, c] of [[s.w, 'var(--good)'], [s.d, 'var(--muted)'], [s.l, 'var(--warn)']]) bar.append(el('i', '', `flex:${v};background:${c}`));
+    row.append(bar); q('scOut').append(row);
+  }
+}
+function draw(games){
+  table('Overall', games, () => 'All games');
+  table('By color', games, g => g.color === 'w' ? 'White' : 'Black');
+  table('By time control', games, g => g.speed);
+  for (const c of ['w', 'b']) table('Openings as ' + (c === 'w' ? 'White' : 'Black'), games.filter(g => g.color === c), g => g.opening, 8);
+  table('How you lose', games.filter(g => g.res === 'l'), g => 'By ' + (END[g.end] || g.end));
+  extras(games);
+  q('scOut').append(el('h3', 'Recent games', 'margin:16px 0 6px'));
+  for (const g of games.slice(0, 20)){
+    const row = el('div', '', 'display:flex;justify-content:space-between;gap:8px;margin:4px 0');
+    const b = el('button', 'Analyze'); b.type = 'button';
+    b.onclick = () => { q('scDlg').hidden = true; run++; Eng.stop(); analyzeRecord({pgn:g.pgn, you:g.color}); };
+    row.append(el('span', `${{w:'Won', d:'Drew', l:'Lost'}[g.res]} vs ${g.opp}, ${g.opening}`), b);
+    q('scOut').append(row);
+  }
+}
+q('scForm').onsubmit = async e => {
+  e.preventDefault(); run++; Eng.stop();
+  const u = q('scUser').value.trim(), btn = e.target.querySelector('button');
+  if (!u) return;
+  btn.disabled = true; q('scOut').textContent = ''; q('scMsg').textContent = 'Fetching games…';
+  try {
+    const games = await (q('scSite').value === 'cc' ? chessCom : lichess)(u);
+    q('scMsg').textContent = games.length ? `Your last ${games.length} games` : 'No standard games found.';
+    if (games.length) draw(games);
+  } catch (x) { q('scMsg').textContent = x instanceof TypeError ? 'Could not reach the site. Check your connection.' : x.message; }
+  btn.disabled = false;
+};
+const open = el('button'); open.className = 'iconBtn'; open.type = 'button';
+open.title = 'Chess.com and Lichess game report'; open.setAttribute('aria-label', open.title);
+open.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>';
+open.onclick = () => { q('scDlg').hidden = false; q('scUser').focus(); };
+q('statsBtn').before(open);
+q('scClose').onclick = () => { q('scDlg').hidden = true; run++; Eng.stop(); };
+})();
+</script>
 </body>
 </html>
