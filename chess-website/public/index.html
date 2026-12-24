@@ -944,6 +944,7 @@ body.mode-cpu .varHelp:not(:empty),body.mode-two .varHelp:not(:empty),body.mode-
 .sq.boom{animation:boom .8s ease-out}
 @keyframes boom{0%{box-shadow:inset 0 0 0 100px rgba(255,120,40,.85)}100%{box-shadow:inset 0 0 0 100px rgba(255,120,40,0)}}
 </style>
+<style>body:not(.maiaOn) #maiaRow, body.maiaOn .sfOnly, body.maiaOn #eloRow{display:none !important}</style>
 </head>
 <body class="mode-cpu">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1091,7 +1092,14 @@ body.mode-cpu .varHelp:not(:empty),body.mode-two .varHelp:not(:empty),body.mode-
       <label class="sideOnly">You play
         <select id="side"><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select>
       </label>
-      <label class="cpuOnly">Strength
+      <label class="cpuOnly">Computer type
+        <select id="cpuKind"><option value="sf">Standard</option><option value="maia">Maia (human-like)</option></select>
+      </label>
+      <label class="cpuOnly" id="maiaRow">Maia rating
+        <select id="maiaElo"><option>600</option><option>800</option><option>1000</option><option>1200</option><option selected>1400</option><option>1600</option><option>1800</option><option>2000</option><option>2200</option><option>2400</option></select>
+      </label>
+      <div class="cpuOnly" id="maiaMsg" role="status"></div>
+      <label class="cpuOnly sfOnly">Strength
         <select id="level"><option value="0">Casual</option><option value="1" selected>Club</option><option value="2">Strong</option><option value="3">Master</option><option value="4">Maximum</option><option value="5">Custom</option><option value="6">Adaptive</option></select>
       </label>
       <label class="botRow" id="eloRow">Strength in Elo <span id="eloVal"></span>
@@ -1304,7 +1312,6 @@ body.mode-cpu .varHelp:not(:empty),body.mode-two .varHelp:not(:empty),body.mode-
         <label class="chk"><input type="checkbox" id="optMarks"> Right-click to draw arrows and circles</label>
         <label class="chk"><input type="checkbox" id="optGo"> Show a pop-up when a game ends</label>
         <h3>Computer opponent</h3>
-        <label class="chk"><input type="checkbox" id="optBotTime"> Realistic bot thinking time (follows the clock and the position)</label>
         <h3>Board effects</h3>
         <label class="chk"><input type="checkbox" id="optFxGlow"> Glowing move hints (captures glow red)</label>
         <label class="chk"><input type="checkbox" id="optFxAura"> Aura around a piece while you drag it</label>
@@ -3268,8 +3275,9 @@ function maybeComputer(adapted){
   }
   const my = gen, spec = botSpec(), t0 = performance.now();
   const deliver = m => {
-    if (!S.botTime){ busy = false; doMove(m); return; }
-    const wait = botThinkMs(m) - (performance.now() - t0);
+    if (!(VAR === 'std' && (window.mimic || $('cpuKind').value === 'maia'))){ busy = false; doMove(m); return; }
+    const ms = window.mimic && VAR === 'std' && window.mimicMs ? window.mimicMs(m) : null;
+    const wait = (ms ?? botThinkMs(m)) - (performance.now() - t0);
     if (wait < 40){ busy = false; doMove(m); return; }
     setTimeout(() => { if (my !== gen || over) return; busy = false; doMove(m); }, wait);
   };
@@ -3285,6 +3293,8 @@ function maybeComputer(adapted){
     deliver(m);
   }, 60);
   const sl = spec.sf;
+  if (!window.mimic && VAR === 'std' && window.playMaia && $('cpuKind').value === 'maia') return void window.playMaia(cur, legalMoves).then(m => { if (my !== gen) return; if (m) deliver(m); else builtin(); });
+  if (window.mimic && VAR === 'std') return void window.mimic(cur, legalMoves).then(m => { if (my !== gen) return; if (m) deliver(m); else builtin(); });
   if (!sl || SF.state === 'failed' || VAR !== 'std') return builtin();
   const fen = toFen(cur);
   SF.waitReady(4000).then(ready => {
@@ -3822,7 +3832,7 @@ cDark.addEventListener('input', () => { S.board = 'custom'; S.light = cLight.val
 const BIND = [['optTheme', 'theme', 'v'], ['optAnim', 'anim', 'v'], ['optInput', 'input', 'v'], ['optHint', 'hintStyle', 'v'], ['optAutoQ', 'autoQueen', 'c'],
   ['optPre', 'premove', 'c'], ['optMarks', 'marks', 'c'], ['optGo', 'goCard', 'c'], ['optSound', 'sound', 'c'], ['optConfetti', 'confetti', 'c'], ['optTex', 'texture', 'v'], ['optChat', 'chat', 'v'], ['optUi', 'ui', 'v'], ['optClk', 'focusClocks', 'c'],
   ['optDim', 'focusDim', 'c'], ['optDrawer', 'drawer', 'c'], ['optCoords', 'coords', 'c'], ['optHints', 'hints', 'c'],
-  ['optBotTime', 'botTime', 'c'], ['optPack', 'soundPack', 'v'], ['optFxBurst', 'fxBurst', 'c'], ['optFxCheck', 'fxCheckFx', 'c'], ['optFxMate', 'fxMate', 'v'], ['optPieceTint', 'pieceTint', 'c'], ['optFxGlow', 'fxGlow', 'c'], ['optFxAura', 'fxAura', 'c'], ['optFxHover', 'fxHover', 'c'], ['optFxDrop', 'fxDrop', 'c'], ['optFxOutline', 'fxOutline', 'c'], ['optFont', 'font', 'v'], ['optBold', 'fontBold', 'c'], ['optItal', 'fontItal', 'c']];
+  ['optPack', 'soundPack', 'v'], ['optFxBurst', 'fxBurst', 'c'], ['optFxCheck', 'fxCheckFx', 'c'], ['optFxMate', 'fxMate', 'v'], ['optPieceTint', 'pieceTint', 'c'], ['optFxGlow', 'fxGlow', 'c'], ['optFxAura', 'fxAura', 'c'], ['optFxHover', 'fxHover', 'c'], ['optFxDrop', 'fxDrop', 'c'], ['optFxOutline', 'fxOutline', 'c'], ['optFont', 'font', 'v'], ['optBold', 'fontBold', 'c'], ['optItal', 'fontItal', 'c']];
 const HL_INPUTS = [['cHlLast', 'hlLast'], ['cHlSel', 'hlSel'], ['cHlCheck', 'hlCheck'], ['cHlPre', 'hlPre'], ['cFxMine', 'fxMine'], ['cFxOpp', 'fxOpp'], ['cHintCol', 'hintCol'], ['cFxHint', 'fxHint'], ['cFxCap', 'fxCap'], ['cFxAura', 'fxAura'], ['cFxHoverOk', 'fxHoverOk'], ['cFxHoverNo', 'fxHoverNo'], ['cFxDropCol', 'fxDropCol'], ['cFxDropCap', 'fxDropCap'], ['cFxBurstCol', 'fxBurstCol'], ['cFxKing', 'fxKing']];
 for (const [id, key, t] of BIND){
   const el = $(id);
@@ -9686,6 +9696,8 @@ if (battleMatch){
       <input id="scUser" placeholder="Username" aria-label="Username" autocapitalize="none" spellcheck="false" required style="flex:1;min-width:120px">
       <button class="primary">Get games</button>
     </form>
+    <p><label>Or open a saved PGN file (type your username first): <input id="scFile" type="file" accept=".pgn"></label></p>
+    <p><select id="scSaved" aria-label="Saved players"></select> <button id="scDel" type="button">Delete saved</button></p>
     <p id="scMsg" role="status"></p><div id="scOut"></div>
   </div>
 </div>
@@ -9719,7 +9731,7 @@ async function chessCom(u){
   return out;
 }
 async function lichess(u){
-  const text = await (await get('https://lichess.org/api/games/user/' + encodeURIComponent(u) + '?max=' + MAX + '&opening=true&pgnInJson=true', {headers:{Accept:'application/x-ndjson'}})).text();
+  const text = await (await get('https://lichess.org/api/games/user/' + encodeURIComponent(u) + '?max=' + MAX + '&opening=true&clocks=true&pgnInJson=true', {headers:{Accept:'application/x-ndjson'}})).text();
   return text.trim().split('\n').filter(Boolean).map(JSON.parse).filter(g => g.variant === 'standard').map(g => {
     const color = (g.players.white.user?.name || '').toLowerCase() === u.toLowerCase() ? 'w' : 'b';
     const them = g.players[color === 'w' ? 'black' : 'white'];
@@ -9749,6 +9761,378 @@ function extras(games){
   b.type = 'button'; b.onclick = () => scan(games.slice(0, 10), box, b);
   q('scOut').append(b, box);
 }
+const bookKey = st => toFen(st).split(' ').slice(0, 4).join(' ');
+function botSection(games){
+  const counts = {};
+  for (const g of games) counts[g.speed] = (counts[g.speed] || 0) + 1;
+  q('scOut').append(el('h3', 'Bot that copies this player', 'margin:16px 0 6px'));
+  const pick = el('select');
+  for (const [sp, n] of Object.entries(counts).sort((a, b) => b[1] - a[1])){ const o = el('option', `${sp} (${n} games)`); o.value = sp; pick.append(o); }
+  const power = el('select'); power.id = 'scPower'; power.setAttribute('aria-label', 'Bot strength');
+  for (const [v, t] of [['0.6', 'Matched strength'], ['0.25', 'Stronger'], ['1', 'Weaker']]){ const o = el('option', t); o.value = v; power.append(o); }
+  const none = el('option', 'No deliberate mistakes'); none.value = '0'; power.append(none);
+  const amount = el('select'); amount.setAttribute('aria-label', 'Games to analyze');
+  for (const n of [10, 25, 50, 100]){ const o = el('option', `Analyze ${n} games`); o.value = n; amount.append(o); }
+  const go = el('button', 'Play this bot'), stop = el('button', 'Turn bot off'), info = el('div');
+  go.type = stop.type = 'button';
+  stop.onclick = () => { window.mimic = null; info.textContent = 'Bot is off. The computer plays normally.'; };
+  go.onclick = async () => {
+    go.disabled = true;
+    const set = games.filter(g => g.speed === pick.value), book = makeBook(set);
+    const {style, traits} = learnStyle(set.slice(0, 100));
+    const sample = set.slice(0, +amount.value), cacheKey = `scRates:${profile}:${pick.value}:${sample.length}:${sample[0].t}`;
+    let rates = null;
+    const maiaOn = await loadMaia(info), shift = {'0.6':0, '0.25':200, '1':-200, '0':400};
+    try { rates = JSON.parse(localStorage.getItem(cacheKey)); } catch (x) {}
+    if (!rates && !maiaOn){
+      rates = await measure(sample, info);
+      try { if (rates) localStorage.setItem(cacheKey, JSON.stringify(rates)); } catch (x) {}
+    }
+    go.disabled = false;
+    if (!rates && !maiaOn) return;
+    window.mimic = async (st, legal) => bookMove(book, st, legal) || (maiaOn && await maiaMove(st, legal, eloOf(set) + shift[power.value], style)) || (rates ? errorMove(st, legal, rates, style) : null);
+    const timing = learnTiming(set.slice(0, 100));
+    window.mimicMs = timing;
+    if (!maiaOn) toast('Maia did not load, so this is the Stockfish bot.');
+    else toast(timing ? traits : traits + ' No clock data, so it uses normal timing.');
+    q('scDlg').hidden = true; run++; Eng.stop();
+    $('cpuKind').value = 'sf'; document.body.classList.remove('maiaOn');
+    $('mode').value = 'cpu'; $('opp').value = 'cpu'; newGame();
+  };
+  const test = el('button', 'Test accuracy'), scout = el('button', 'Scouting report'), out = el('div');
+  test.type = scout.type = 'button';
+  const chosen = () => games.filter(g => g.speed === pick.value);
+  const busy = on => { test.disabled = scout.disabled = go.disabled = on; };
+  test.onclick = async () => { busy(true); await accuracy(chosen(), out); busy(false); };
+  scout.onclick = async () => { busy(true); await scouting(chosen(), out); busy(false); };
+  const credit = el('a', 'Uses Maia 3 (AGPL-3.0): license and source');
+  credit.href = 'maia/NOTICE.txt'; credit.target = '_blank';
+  q('scOut').append(pick, amount, power, go, stop, test, scout, info, out, credit);
+  clockStats(games);
+}
+const phaseOf = move => move <= 10 ? 0 : move <= 30 ? 1 : 2;
+async function measure(games, info){
+  const id = ++run, c = [0, 1, 2].map(() => [0, 0, 0, 0]);
+  if (AN){ AN.reviewing = false; clearTimeout(AN.timer); }
+  for (let n = 0; n < games.length; n++){
+    let st = initial(), prev = null;
+    const tokens = parsePGN(games[n].pgn).tokens;
+    for (let ply = 0; ply < tokens.length; ply++){
+      const legal = genLegal(st), m = legal.find(x => normSan(toSAN(st, x, legal)) === normSan(tokens[ply]));
+      if (!m) break;
+      const next = makeMove(st, m);
+      if (st.turn === games[n].color && ply >= 8){
+        info.textContent = `Measuring their level: game ${n + 1} of ${games.length}, move ${Math.floor(ply / 2) + 1}…`;
+        const a = prev || await think(st), b = await think(next);
+        if (id !== run) return null;
+        if (a && b){
+          const drop = uci(m) === a.best ? 0 : povWin(a.ev, st.turn) - povWin(b.ev, st.turn);
+          c[phaseOf(Math.floor(ply / 2) + 1)][drop >= 20 ? 3 : drop >= 10 ? 2 : drop >= 5 ? 1 : 0]++;
+        }
+        prev = null;
+      }
+      st = next;
+    }
+  }
+  const all = [0, 1, 2, 3].map(k => c[0][k] + c[1][k] + c[2][k]), total = all.reduce((x, y) => x + y, 0);
+  if (!total){ info.textContent = 'Not enough moves to measure.'; return null; }
+  // Phases with few moves lean on the overall rates
+  return c.map(row => { const n = row.reduce((x, y) => x + y, 0); return row.map((v, k) => (v + 10 * all[k] / total) / (n + 10)); });
+}
+const errorMove = async (st, legal, rates, style) => { const ref = await think(st); return new Promise(done => {
+  let last = null, over_ = false;
+  const finish = () => {
+    if (over_) return;
+    over_ = true; clearTimeout(timer);
+    if (!last) return done(null);
+    const moves = last.lines.filter(l => l && l.pv[0]).map(l => ({u:l.pv[0], v:povWin(lineEv(l, st.turn), st.turn)})).sort((a, b) => b.v - a.v);
+    if (ref && ref.best){
+      const i = moves.findIndex(x => x.u === ref.best);
+      if (i >= 0) moves.splice(i, 1);
+      moves.unshift({u:ref.best, v:povWin(ref.ev, st.turn)});
+    }
+    if (!moves.length) return done(null);
+    const row = rates[phaseOf(st.full || Math.floor(log.length / 2) + 1)];
+    let r = Math.random(), kind = 0;
+    // Error rates from a quick engine pass run high, so they are scaled down
+    const k = +q('scPower').value * (ck && ckRemain(st.turn) < 30000 ? 1.5 : 1);   // shakier in time trouble
+    for (let i = 3; i > 0; i--){ if ((r -= row[i] * k) < 0){ kind = i; break; } }
+    // Nobody misses a plain recapture or a free piece that wins on the spot
+    const best = legal.find(x => uci(x) === moves[0].u);
+    const lead = moves.length > 1 ? moves[0].v - moves[1].v : 100;
+    if (best && best.cap && lead >= 10 && ((lastMove && best.to === lastMove.to) || lead >= 25)) kind = 0;
+    const lo = [-101, 5, 10, 20], hi = [5, 10, 20, 101];
+    let pool = [];
+    for (; kind >= 0 && !pool.length; kind--) pool = moves.filter(x => moves[0].v - x.v >= lo[kind] && moves[0].v - x.v < (kind === 3 ? 40 : hi[kind]));
+    // Within a band, the better moves are the more believable ones
+    // Better moves stay likelier; the player's habits tilt the choice between them
+    const options = pool.slice(0, 6).map((x, i) => { const m = legal.find(y => uci(y) === x.u); return {m, w:m ? 0.65 ** i * style(st, m) : 0}; });
+    let pick = Math.random() * options.reduce((t, o) => t + o.w, 0);
+    done((options.find(o => (pick -= o.w) < 0) || options[0]).m || null);
+  };
+  const timer = setTimeout(finish, 9000);
+  Eng.go(toFen(st), {depth:6, time:8000, multipv:Math.min(30, legal.length)}, i => { last = i; }, finish);
+}); };
+const VALUE = {P:1, N:3, B:3, R:5, Q:9, K:0};
+const dist = (a, b) => Math.max(Math.abs((a >> 3) - (b >> 3)), Math.abs((a & 7) - (b & 7)));
+function features(st, m){
+  const t = m.piece.toUpperCase(), them = st.turn === 'w' ? 'b' : 'w', king = kingSq(st.b, them), target = st.b[m.to];
+  const back = st.turn === 'w' ? (m.to >> 3) > (m.from >> 3) : (m.to >> 3) < (m.from >> 3);
+  return [
+    inCheck(makeMove(st, m)),                              // checks
+    !!target && VALUE[target.toUpperCase()] === VALUE[t],  // even trades
+    !!target && VALUE[target.toUpperCase()] < VALUE[t],    // takes a cheaper piece (possible sacrifice)
+    t !== 'K' && dist(m.to, king) < dist(m.from, king),    // moves toward the enemy king
+    t === 'P' && Math.abs((m.to & 7) - (king & 7)) <= 1,   // pawn storm
+    back,                                                  // retreats
+    m.castle === 'K', m.castle === 'Q',
+    t === 'N', t === 'B', t === 'Q'
+  ].map(Boolean);
+}
+function learnStyle(games){
+  const got = Array(11).fill(0), expected = Array(11).fill(0);
+  for (const g of games){
+    let st = initial();
+    for (const token of parsePGN(g.pgn).tokens){
+      const legal = genLegal(st), m = legal.find(x => normSan(toSAN(st, x, legal)) === normSan(token));
+      if (!m) break;
+      if (st.turn === g.color){
+        features(st, m).forEach((f, i) => { if (f) got[i]++; });
+        for (const x of legal) features(st, x).forEach((f, i) => { if (f) expected[i] += 1 / legal.length; });
+      }
+      st = makeMove(st, m);
+    }
+  }
+  const ratio = got.map((n, i) => Math.min(3, Math.max(.33, (n + 5) / (expected[i] + 5))));
+  const names = ['checks', 'even trades', 'risky captures', 'moves toward your king', 'pawn storms', 'retreats', 'short castling', 'long castling', 'knight moves', 'bishop moves', 'queen moves'];
+  const top = names.map((n, i) => [n, ratio[i]]).filter(x => x[1] > 1.15).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+  return {
+    traits:top.length ? 'This bot likes ' + top.join(', ') + '.' : 'This bot has a balanced style.',
+    style:(st, m) => features(st, m).reduce((w, f, i) => f ? w * Math.sqrt(ratio[i]) : w, 1)
+  };
+}
+function learnTiming(games){
+  const pool = {}, add = (k, v) => (pool[k] ||= []).push(v);
+  for (const g of games){
+    if (g.speed === 'daily' || g.speed === 'correspondence') continue;
+    const clocks = [...g.pgn.matchAll(/%clk (\d+):(\d+):([\d.]+)/g)].map(m => m[1] * 3600 + m[2] * 60 + +m[3]);
+    const inc = +((g.pgn.match(/\[TimeControl "\d+\+(\d+)/) || [])[1] || 0);
+    const tokens = parsePGN(g.pgn).tokens;
+    let st = initial(), prev = null;
+    for (let ply = 0; ply < tokens.length; ply++){
+      const legal = genLegal(st), m = legal.find(x => normSan(toSAN(st, x, legal)) === normSan(tokens[ply]));
+      if (!m) break;
+      if (st.turn === g.color && ply >= 2 && clocks[ply] !== undefined){
+        const ms = Math.max(0, clocks[ply - 2] - clocks[ply] + inc) * 1000;
+        const phase = phaseOf(Math.floor(ply / 2) + 1);
+        add('p' + phase, ms);
+        if (prev && prev.cap && m.to === prev.to) add('recapture', ms);
+        else if (legal.filter(x => x.cap).length >= 3) add('sharp' + phase, ms);
+        if (clocks[ply - 2] < 30) add('low', ms);
+      }
+      prev = m; st = makeMove(st, m);
+    }
+  }
+  if (!Object.keys(pool).length) return null;
+  // Draw a real think time from the most similar situations this player faced
+  return m => {
+    const left = ck ? ckRemain(cur.turn) : Infinity, phase = phaseOf(Math.floor(log.length / 2) + 1);
+    const keys = [left < 30000 && 'low', lastMove && lastMove.cap && m.to === lastMove.to && 'recapture',
+      legalMoves.filter(x => x.cap).length >= 3 && 'sharp' + phase, 'p' + phase];
+    const key = keys.find(k => k && pool[k] && pool[k].length >= 5);
+    if (!key) return null;
+    const list = pool[key];
+    return Math.min(list[Math.floor(Math.random() * list.length)], 30000, left / 12);
+  };
+}
+let net = null, netLoading = null, netReply = null, netQueue = Promise.resolve();
+function loadMaia(info){
+  return netLoading ||= new Promise(done => {
+    const fail = () => { if (net) net.terminate(); net = null; netLoading = null; if (netReply) netReply(null); done(false); };
+    const timer = setTimeout(fail, 90000);
+    let policy = null;
+    try { net = new Worker('maia/maia3-worker.js'); } catch (x) { return fail(); }
+    net.onerror = () => { clearTimeout(timer); fail(); };
+    net.onmessage = e => {
+      const line = String(e.data), load = line.match(/^info string load (\d+) (\d+)/);
+      if (load) info.textContent = `Loading Maia… ${Math.round(100 * load[1] / load[2])}%`;
+      else if (line === 'readyok'){ clearTimeout(timer); info.textContent = ''; done(true); }
+      else if (line.startsWith('info string error')){ clearTimeout(timer); fail(); }
+      else if (line.startsWith('info string policy')) policy = Object.fromEntries(line.split(' ').slice(3).map(x => { const [u, v] = x.split(':'); return [u, +v]; }));
+      else if (line.startsWith('bestmove') && netReply){ netReply(policy); policy = null; }
+    };
+    net.postMessage('uci'); net.postMessage('isready');
+  });
+}
+// One question at a time: the worker answers in order
+function maiaPolicy(st, legal, elo){
+  return netQueue = netQueue.then(() => new Promise(done => {
+    if (!net) return done(null);
+    const timer = setTimeout(() => netReply(null), 15000);
+    netReply = x => { clearTimeout(timer); netReply = null; done(x); };
+    for (const line of [`setoption name SelfElo value ${elo}`, `setoption name OppoElo value ${elo}`, `position fen ${toFen(st)}`, `go searchmoves ${legal.map(uci).join(' ')}`]) net.postMessage(line);
+  }));
+}
+const eloOf = games => { const r = games.map(g => g.mine).filter(Boolean).sort((a, b) => a - b); return r[r.length >> 1] || 1500; };
+async function maiaMove(st, legal, elo, style, best){
+  const policy = await maiaPolicy(st, legal, elo);
+  if (!policy) return null;
+  const options = legal.map(m => ({m, w:(policy[uci(m)] || 0) * Math.sqrt(style(st, m))}));
+  if (best) return options.reduce((a, b) => b.w > a.w ? b : a).m;
+  let r = Math.random() * options.reduce((t, o) => t + o.w, 0);
+  return (options.find(o => (r -= o.w) < 0) || options[0]).m;
+}
+function maiaChoice(){
+  const on = q('cpuKind').value === 'maia';
+  document.body.classList.toggle('maiaOn', on);
+  q('maiaMsg').textContent = '';
+  if (!on) return;
+  window.mimic = null;   // choosing Maia here replaces any copied player
+  loadMaia(q('maiaMsg')).then(ok => { if (!ok) q('maiaMsg').textContent = 'Maia did not load, so the standard computer will play.'; });
+}
+q('cpuKind').addEventListener('change', maiaChoice);
+window.playMaia = async (st, legal) => await loadMaia(q('maiaMsg')) ? maiaMove(st, legal, +q('maiaElo').value, () => 1) : null;
+maiaChoice();
+function replay(g, visit){
+  let st = initial(), prev = null;
+  const tokens = parsePGN(g.pgn).tokens;
+  for (let ply = 0; ply < tokens.length; ply++){
+    const legal = genLegal(st), m = legal.find(x => normSan(toSAN(st, x, legal)) === normSan(tokens[ply]));
+    if (!m) break;
+    visit(st, m, ply, legal, tokens, prev);
+    st = makeMove(st, m); prev = m;
+  }
+}
+function makeBook(games){
+  const book = new Map();
+  for (const g of games) replay(g, (st, m, ply) => {
+    if (ply >= 40 || st.turn !== g.color) return;
+    const k = bookKey(st), moves = book.get(k) || {};
+    moves[uci(m)] = (moves[uci(m)] || 0) + 1;
+    book.set(k, moves);
+  });
+  return book;
+}
+function bookMove(book, st, legal){
+  const moves = Object.entries(book.get(bookKey(st)) || {});
+  let r = Math.random() * moves.reduce((t, x) => t + x[1], 0);
+  for (const [u, n] of moves) if ((r -= n) < 0) return legal.find(x => uci(x) === u);
+  return null;
+}
+async function accuracy(games, out){
+  const hidden = games.filter((g, i) => i % 5 === 0), train = games.filter((g, i) => i % 5);
+  out.textContent = '';
+  const status = el('p'); out.append(status);
+  if (train.length < 8){ status.textContent = 'Load at least 10 games in this time control.'; return; }
+  if (!await loadMaia(status)){ status.textContent = 'Maia did not load. Check that the maia folder is next to index.html on your website.'; return; }
+  const id = ++run, book = makeBook(train), {style} = learnStyle(train.slice(0, 100)), elo = eloOf(train), spots = [];
+  if (AN){ AN.reviewing = false; clearTimeout(AN.timer); }
+  for (const g of hidden) replay(g, (st, m, ply, legal) => { if (st.turn === g.color) spots.push({st, m, legal}); });
+  // Evenly spaced positions, so every run tests the same ones
+  const step = Math.max(1, spots.length / 80), sample = [];
+  for (let i = 0; i < spots.length; i += step) sample.push(spots[Math.floor(i)]);
+  const total = [0, 0], same = [0, 0];
+  let engine = 0;
+  for (let n = 0; n < sample.length; n++){
+    const {st, m, legal} = sample[n];
+    status.textContent = `Testing position ${n + 1} of ${sample.length}…`;
+    const known = Object.entries(book.get(bookKey(st)) || {}).sort((a, b) => b[1] - a[1])[0];
+    const guess = known ? known[0] : uci(await maiaMove(st, legal, elo, style, true) || {from:0, to:0});
+    const ref = await think(st);
+    if (id !== run) return;
+    const part = known ? 0 : 1;
+    total[part]++;
+    if (guess === uci(m)) same[part]++;
+    if (ref && ref.best === uci(m)) engine++;
+  }
+  const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+  status.textContent = `Bot: ${pct(same[0] + same[1], sample.length)}% of real moves. Book: ${same[0]} of ${total[0]}. Maia: ${same[1]} of ${total[1]}. Stockfish alone: ${pct(engine, sample.length)}%.`;
+}
+async function scouting(games, out){
+  const id = ++run, spots = new Map();
+  if (AN){ AN.reviewing = false; clearTimeout(AN.timer); }
+  for (const g of games) replay(g, (st, m, ply, legal, tokens) => {
+    if (ply >= 30 || st.turn !== g.color) return;
+    const k = bookKey(st) + uci(m), x = spots.get(k) || {st, m, ply, g, n:0, line:tokens.slice(0, ply), san:tokens[ply]};
+    x.n++; spots.set(k, x);
+  });
+  const common = [...spots.values()].filter(x => x.n >= 3).sort((a, b) => b.n - a.n).slice(0, 60), weak = [];
+  out.textContent = '';
+  const status = el('p'); out.append(status);
+  for (let i = 0; i < common.length; i++){
+    const x = common[i];
+    status.textContent = `Scouting position ${i + 1} of ${common.length}…`;
+    const a = await think(x.st), b = await think(makeMove(x.st, x.m));
+    if (id !== run) return;
+    if (!a || !b || a.best === uci(x.m)) continue;
+    x.drop = povWin(a.ev, x.st.turn) - povWin(b.ev, x.st.turn);
+    if (x.drop >= 8) weak.push(x);
+  }
+  weak.sort((a, b) => b.drop * b.n - a.drop * a.n);
+  status.textContent = weak.length ? 'Their weakest habits in the opening:' : 'No repeated opening mistakes found. More games may reveal some.';
+  for (const x of weak.slice(0, 8)){
+    const line = x.line.map((t, i) => (i % 2 ? '' : i / 2 + 1 + '. ') + t).join(' ');
+    const b = el('button', 'Show position'); b.type = 'button';
+    b.onclick = () => {
+      run++; Eng.stop(); q('scDlg').hidden = true;
+      analyzeRecord({pgn:x.g.pgn, you:x.g.color});
+      if (!AN) return;
+      AN.engineOn = false;
+      let node = AN.root;
+      for (let i = 0; i < x.ply && node.kids.length; i++) node = node.kids[0];
+      anaGo(node);
+    };
+    out.append(el('div', `As ${x.g.color === 'w' ? 'White' : 'Black'} after ${line || 'the start'}: they played ${x.san} ${x.n} times, losing about ${Math.round(x.drop)}% winning chance.`, 'margin-top:8px'), b);
+  }
+}
+function clockStats(games){
+  const sum = [0, 0, 0], num = [0, 0, 0];
+  for (const g of games){
+    if (g.speed === 'daily' || g.speed === 'correspondence') continue;
+    const clocks = [...g.pgn.matchAll(/%clk (\d+):(\d+):([\d.]+)/g)].map(m => m[1] * 3600 + m[2] * 60 + +m[3]);
+    const inc = +((g.pgn.match(/\[TimeControl "\d+\+(\d+)/) || [])[1] || 0);
+    for (let i = g.color === 'w' ? 2 : 3; i < clocks.length; i += 2){
+      const move = Math.floor(i / 2) + 1, phase = move <= 10 ? 0 : move <= 30 ? 1 : 2;
+      sum[phase] += Math.max(0, clocks[i - 2] - clocks[i] + inc); num[phase]++;
+    }
+  }
+  ['Opening (moves 1 to 10)', 'Middlegame (11 to 30)', 'Endgame (31 on)'].forEach((name, i) => {
+    if (num[i]) note(`${name}: ${(sum[i] / num[i]).toFixed(1)} seconds per move`);
+  });
+}
+let profile = '';
+const db = new Promise((ok, no) => { const r = indexedDB.open('scProfiles', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const store = async (mode, fn) => { const d = await db; return new Promise((ok, no) => { const t = d.transaction('p', mode), r = fn(t.objectStore('p')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); }); };
+async function listSaved(){
+  try {
+    const keys = await store('readonly', o => o.getAllKeys()), box = q('scSaved');
+    box.textContent = '';
+    for (const k of ['', ...keys]){ const o = el('option', k || 'Saved players'); o.value = k; box.append(o); }
+    box.value = keys.includes(profile) ? profile : '';
+  } catch (x) {}
+}
+async function save(name, games){
+  profile = name;
+  try { await store('readwrite', o => o.put(games, name)); } catch (x) { toast('Could not save this player on this device.'); }
+  listSaved();
+}
+q('scSaved').onchange = async e => {
+  const name = e.target.value;
+  if (!name) return;
+  run++; Eng.stop();
+  try {
+    const games = await store('readonly', o => o.get(name));
+    profile = name; q('scOut').textContent = ''; q('scMsg').textContent = `${games.length} saved games. Use Get games to update them.`;
+    draw(games);
+  } catch (x) { q('scMsg').textContent = 'Could not open that saved player.'; }
+};
+q('scDel').onclick = async () => {
+  const name = q('scSaved').value;
+  if (!name) return;
+  try { await store('readwrite', o => o.delete(name)); } catch (x) {}
+  profile = ''; q('scOut').textContent = ''; q('scMsg').textContent = 'Deleted.'; listSaved();
+};
+listSaved();
 const think = st => new Promise(done => {
   const end = termInfo(st);
   if (end) return done({ev:end});
@@ -9823,6 +10207,7 @@ function draw(games){
   for (const c of ['w', 'b']) table('Openings as ' + (c === 'w' ? 'White' : 'Black'), games.filter(g => g.color === c), g => g.opening, 8);
   table('How you lose', games.filter(g => g.res === 'l'), g => 'By ' + (END[g.end] || g.end));
   extras(games);
+  botSection(games);
   q('scOut').append(el('h3', 'Recent games', 'margin:16px 0 6px'));
   for (const g of games.slice(0, 20)){
     const row = el('div', '', 'display:flex;justify-content:space-between;gap:8px;margin:4px 0');
@@ -9840,9 +10225,34 @@ q('scForm').onsubmit = async e => {
   try {
     const games = await (q('scSite').value === 'cc' ? chessCom : lichess)(u);
     q('scMsg').textContent = games.length ? `Your last ${games.length} games` : 'No standard games found.';
-    if (games.length) draw(games);
+    if (games.length){ await save(`${u} (${q('scSite').value === 'cc' ? 'Chess.com' : 'Lichess'})`, games); draw(games); }
   } catch (x) { q('scMsg').textContent = x instanceof TypeError ? 'Could not reach the site. Check your connection.' : x.message; }
   btn.disabled = false;
+};
+q('scFile').onchange = async e => {
+  const file = e.target.files[0], u = q('scUser').value.trim().toLowerCase();
+  e.target.value = '';
+  if (!file) return;
+  if (!u){ q('scMsg').textContent = 'Type your username, then choose the file again.'; return; }
+  run++; Eng.stop(); q('scOut').textContent = '';
+  const games = [];
+  for (const pgn of (await file.text()).split(/(?=^\[Event )/m)){
+    const h = k => (pgn.match(new RegExp('^\\[' + k + ' "([^"]*)"', 'm')) || [])[1] || '';
+    const color = h('White').toLowerCase() === u ? 'w' : h('Black').toLowerCase() === u ? 'b' : null;
+    const r = h('Result'), v = h('Variant');
+    if (!color || !['1-0', '0-1', '1/2-1/2'].includes(r) || (v && v !== 'Standard') || h('SetUp') === '1') continue;
+    const res = r === '1/2-1/2' ? 'd' : (r === '1-0') === (color === 'w') ? 'w' : 'l';
+    const tc = h('TimeControl'), [base, inc] = tc.split('+').map(Number), secs = base + 40 * (inc || 0);
+    const speed = !tc || tc === '-' ? 'unknown' : tc.includes('/') ? 'daily' : secs < 180 ? 'bullet' : secs < 480 ? 'blitz' : secs < 1500 ? 'rapid' : 'classical';
+    const slug = (h('ECOUrl').split('/openings/')[1] || '').replace(/-/g, ' ');
+    const end = (h('Termination').match(/checkmate|resignation|time/i) || ['other'])[0].toLowerCase();
+    games.push({color, res, speed, pgn, end, opening:family(h('Opening') || slug),
+      opp:h(color === 'w' ? 'Black' : 'White'), mine:+h(color === 'w' ? 'WhiteElo' : 'BlackElo'), theirs:+h(color === 'w' ? 'BlackElo' : 'WhiteElo'),
+      t:Date.parse(h('UTCDate').replace(/\./g, '-') + 'T' + (h('UTCTime') || '12:00:00') + 'Z') || 0});
+  }
+  games.sort((a, b) => b.t - a.t);
+  q('scMsg').textContent = games.length ? `${games.length} games from your file` : 'No games for that username in this file.';
+  if (games.length){ await save(`${u} (file)`, games); draw(games); }
 };
 const open = el('button'); open.className = 'iconBtn'; open.type = 'button';
 open.title = 'Chess.com and Lichess game report'; open.setAttribute('aria-label', open.title);
