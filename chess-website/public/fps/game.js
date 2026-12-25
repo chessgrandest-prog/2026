@@ -96,7 +96,8 @@ function stepTweens(dt){
 
 /* ---------- chess flow ---------- */
 let S = initial(), mode = 'board', busy = false, sel = -1, over = false;
-let net = null, peer = null, oppReady = false, sendT = 0;   // online link (null when playing the bot)
+let net = null, peer = null, oppReady = false, sendT = 0;   // online game (null when playing the bot). net.c is the connection, null while the opponent is away
+let ply = 0, rateText = '';   // turns played, and the rating change shown when an online game ends
 const pmoves = s => genPseudo(s).filter(m => !m.promo || m.promo === 'q');   // no check rules: a king can be captured in a duel
 const status = t => { $('status').textContent = t; };
 function sync(m){
@@ -111,6 +112,7 @@ function sync(m){
 function refreshStatus(){
   if (over) return;
   const k = kingSq(S.b, S.turn), chk = k >= 0 && att(S.b, k, S.turn === 'w' ? 'b' : 'w');
+  if (net && net.grace) return;   // the countdown is showing
   status(S.turn === HUMAN ? (chk ? 'Your king is under attack' : 'Your move') : (net ? "Opponent's move" : 'Bot is thinking…'));
 }
 function select(i){
@@ -125,25 +127,25 @@ function select(i){
   }
 }
 function onSquare(i){
-  if (busy || over || S.turn !== HUMAN) return;
+  if (busy || over || S.turn !== HUMAN || (net && net.grace)) return;
   if (sel >= 0){ const m = pmoves(S).find(x => x.from === sel && x.to === i); if (m){ if (net) net.send({t:'move', m:{from:m.from, to:m.to, promo:m.promo}}); return play(m); } }
   const ch = S.b[i];
   select(ch && colorOf(ch) === HUMAN ? i : -1);
 }
 function play(m){
   select(-1); busy = true;
-  if (m.cap) startDuel(m); else { S = makeMove(S, m); sync(m); next(); }
+  if (m.cap) startDuel(m); else { S = makeMove(S, m); ply++; sync(m); next(); }
 }
 function next(){
   busy = false;
   const hasK = S.b.includes('K'), hask = S.b.includes('k');
   if (!hasK || !hask){
-    over = true; const won = HUMAN === 'w' ? !hask : !hasK; window.blResult?.('FPS chess', won ? 1 : 0, net ? 1500 : 1200);
+    const won = HUMAN === 'w' ? !hask : !hasK; window.blResult?.('FPS chess', won ? 1 : 0, net ? 1500 : 1200);
     status(won ? 'You captured the king' : 'Your king was captured');
-    return showOv(won ? 'You win' : 'You lose', won ? 'The enemy king fell in a duel.' : 'Your king fell in a duel.', 'New game', newGame);
+    return gameOver(won ? 1 : 0, won ? 'You win' : 'You lose', won ? 'The enemy king fell in a duel.' : 'Your king fell in a duel.');
   }
-  if (!pmoves(S).length){ over = true; status('Draw'); return showOv('Draw', 'Nobody can move.', 'New game', newGame); }
-  refreshStatus();
+  if (!pmoves(S).length){ status('Draw'); return gameOver(.5, 'Draw', 'Nobody can move.'); }
+  refreshStatus(); saveNet();
   if (!net && S.turn !== HUMAN){ busy = true; setTimeout(botMove, 450); } else if (net) setTimeout(drain, 0);
 }
 function botMove(){
@@ -153,12 +155,30 @@ function botMove(){
   if (!m) m = genLegal(S).length ? pickMove(S, LEVELS[1]) : ms[Math.floor(Math.random() * ms.length)];
   play(m);
 }
+// the game is decided: show it, and online report it for the rating
+function gameOver(score, title, text){
+  over = true; busy = false; rateText = '';
+  const show = () => showOv(title, text + (rateText ? '\n' + rateText : '') + (net && !net.c ? '\nYour opponent is gone.' : net && net.oppWants ? '\nYour opponent wants a rematch.' : ''), net && net.c ? 'Rematch' : 'New game', newGame);
+  if (net){ net.showEnd = show; report(score); setTimeout(drain, 0); }
+  show(); paintBar();
+}
 function newGame(remote){
   if (mode !== 'board') return;
-  if (net && remote !== true) net.send({t:'new'});
-  hideOv(); S = initial(); over = false; busy = false; select(-1); sync(); refreshStatus();
+  if (net && remote !== true){
+    if (!over) return resign();
+    if (!net.c) return leaveGame();
+    net.iWant = true; net.send({t:'new', n:net.n + 1});
+    if (!net.oppWants) return showOv('Rematch', 'Waiting for your opponent to accept.', 'Leave online game', leaveGame);
+  }
+  if (net){ net.n++; net.gid = net.base ? net.base + '.' + net.n : ''; net.iWant = net.oppWants = net.reported = false; setTimeout(beat, 300); }
+  hideOv(); S = initial(); ply = 0; over = false; busy = false; select(-1); sync(); refreshStatus(); paintBar();
 }
-$('newBtn').onclick = newGame;
+$('newBtn').onclick = () => newGame();
+const paintBar = () => { $('newBtn').textContent = !net ? 'New game' : !over ? 'Resign' : net.c ? 'Rematch' : 'New game'; };
+function resign(){
+  if (!net || over || mode !== 'board' || !confirm('Resign this game?')) return;
+  net.send({t:'resign'}); status('You resigned'); gameOver(0, 'You lose', 'You resigned.');
+}
 
 /* ---------- board input ---------- */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -390,12 +410,12 @@ function startDuel(m){
   sfx.cap(); A = makeArena(net ? seeded(S.full * 4099 + m.from * 64 + m.to + (S.turn === 'w' ? 1 : 2)) : Math.random); mode = 'intro'; paused = false; firing = false; wantAb = false; T = 0; tracers.length = 0; sparks.length = 0;
   const pz = net && !humanAtt ? -9 : 9, pyaw = pz > 0 ? 0 : Math.PI;   // online: the attacker starts at +9, the defender at -9
   player = mkFighter(pc, true, 0, pz, pyaw); bot = mkFighter(bc, false, 0, -pz, pyaw + Math.PI);
-  if (net) bot.net = {pos:bot.pos.clone(), yaw:bot.yaw, sh:0};
+  if (net){ bot.net = {pos:bot.pos.clone(), yaw:bot.yaw, sh:0}; net.pend = {from:m.from, to:m.to, promo:m.promo || ''}; saveNet(); }
   gunMesh = gunModel(player.t);
   gunMesh.position.set(.22, -.2, -.45 - player.st.g[2] / 2); flash = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 8), new THREE.MeshBasicMaterial({color:0xffd27a, depthTest:false})); flash.renderOrder = 10; flash.visible = false; flash.position.set(0, 0, -player.st.g[2] / 2 - .03); gunMesh.add(flash); cam.add(gunMesh); A.sc.add(cam);
   cam.position.set(0, 1.6, pz); cam.rotation.set(0, pyaw, 0, 'YXZ');
   duel = {m, humanAtt, t:75, over:false};
-  $('pName').textContent = 'You · ' + NAMES[player.t]; $('eName').textContent = (net ? 'Opponent · ' : '') + NAMES[bot.t];
+  $('pName').textContent = 'You · ' + NAMES[player.t]; $('eName').textContent = (net ? (net.opp || 'Opponent') + ' · ' : '') + NAMES[bot.t];
   $('abN').textContent = ABN[player.st.ab] + ' (E or right click)';
   status(NAMES[m.piece.toLowerCase()] + ' takes ' + NAMES[m.cap.toLowerCase()]);
   showOv(NAMES[m.piece.toLowerCase()] + ' takes ' + NAMES[m.cap.toLowerCase()],
@@ -456,15 +476,15 @@ function endDuel(aw){   // aw: does the attacker win? (given by the host online,
     aw = duel.humanAtt ? pw : !pw;
     if (net) net.send({t:'end', aw});
   }
-  duel.over = true; mode = 'result'; firing = false;
+  const d = duel; duel.over = true; duel.aw = aw; mode = 'result'; firing = false;
   const attWins = aw, playerWins = duel.humanAtt ? aw : !aw, m = duel.m;
   (playerWins ? sfx.win : sfx.lose)();
   if (document.pointerLockElement) document.exitPointerLock();
   const an = NAMES[m.piece.toLowerCase()], dn = NAMES[m.cap.toLowerCase()];
-  setTimeout(() => showOv(attWins ? an + ' takes ' + dn : an + ' falls', (playerWins ? 'You won the duel. ' : 'You lost the duel. ') + (attWins ? 'The capture goes through.' : 'The ' + dn + ' holds its square.'), 'Continue', () => finishDuel(attWins)), 1200);
+  setTimeout(() => duel === d && mode === 'result' && showOv(attWins ? an + ' takes ' + dn : an + ' falls', (playerWins ? 'You won the duel. ' : 'You lost the duel. ') + (attWins ? 'The capture goes through.' : 'The ' + dn + ' holds its square.'), 'Continue', () => finishDuel(attWins)), 1200);
 }
 function finishDuel(attWins){
-  const m = duel.m;
+  const m = duel.m; ply++; if (net) net.pend = null;
   cam.remove(gunMesh); A.sc.remove(cam); A = null; mode = 'board'; $('duel').hidden = true; $('hint').hidden = false; hideOv();
   if (attWins){ S = makeMove(S, m); sync(m); }
   else {
@@ -485,51 +505,224 @@ function remoteUpdate(f, dt){
 }
 const nv = $('nv'), CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const nvMsg = t => { $('nvMsg').textContent = t; };
-function leaveNet(){ if (peer){ try { peer.destroy(); } catch (e){} } peer = null; net = null; oppReady = false; }
+function leaveNet(){
+  if (net){ graceEnd(); dropSave(); }
+  if (peer){ try { peer.destroy(); } catch (e){} }
+  peer = null; net = null; oppReady = false; paintBar();
+}
 function abortDuel(){
   if (A){ cam.remove(gunMesh); A.sc.remove(cam); A = null; }
-  mode = 'board'; $('duel').hidden = true; $('hint').hidden = false; hideOv(); busy = false;
+  duel = null; mode = 'board'; $('duel').hidden = true; $('hint').hidden = false; hideOv(); busy = false;
   if (document.pointerLockElement) document.exitPointerLock();
 }
-function link(c, host){
-  net = {c, host, q:[], send:o => { try { if (c.open) c.send(o); } catch (e){} }};
-  c.on('data', onNet); c.on('close', netLost); c.on('error', netLost);
+const cleanName = v => /^[A-Za-z0-9_]{3,20}$/.test(String(v || '')) ? String(v) : '';
+const myName = () => { try { return cleanName(localStorage.getItem('chessfile.acct')); } catch (e){ return ''; } };
+function makeNet(o){
+  return Object.assign({c:null, host:false, code:'', base:'', gid:'', n:1, opp:'', q:[], rx:Date.now(), grace:null, pend:null,
+    send(m){ try { if (this.c && this.c.open) this.c.send(m); } catch (e){} }}, o);
+}
+function wire(c){   // use this connection for the current game
+  const n = net; n.c = c; n.rx = Date.now();
+  c.on('data', m => { if (net === n && n.c === c){ n.rx = Date.now(); onNet(m); } });
+  const lost = () => { if (net === n && n.c === c) netLost(); };
+  c.on('close', lost); c.on('error', lost);
 }
 function startOnline(color){
   abortDuel(); HUMAN = color; orb.yaw = color === 'w' ? 0 : Math.PI; nv.hidden = true;
-  newGame(true); status(color === 'w' ? 'Connected. You are White, your move' : 'Connected. You are Black');
+  hideOv(); S = initial(); ply = 0; over = false; select(-1); sync(); paintBar();
+  status(color === 'w' ? 'Connected. You are White, your move' : 'Connected. You are Black');
 }
 function netLost(){
   if (!net) return;
+  net.c = null; oppReady = false;
+  if (!over && known()) return graceStart(net.rx);
+  if (over && net.showEnd){ net.iWant = false; net.showEnd(); return paintBar(); }
   leaveNet(); abortDuel(); HUMAN = 'w'; orb.yaw = 0; over = true; status('Opponent left');
   showOv('Opponent left', 'The online game ended. You can start a new game against the bot.', 'New game', () => newGame(true));
 }
+function leaveGame(){
+  if (net && !over){ if (mode !== 'board') abortDuel(); net.send({t:'resign'}); over = true; report(0); }
+  const p = peer; peer = null; setTimeout(() => { try { p && p.destroy(); } catch (e){} }, 400);   // let the last message out
+  leaveNet(); abortDuel(); HUMAN = 'w'; orb.yaw = 0; nv.hidden = true; newGame(true);
+}
+
+/* ---------- rated games: both players report the result, and whoever leaves has 30 seconds to come back ---------- */
+const SAVE = 'chessfile.fpsnet', REPORTS = 'chessfile.reports', GRACE = 30;   // the main site sends anything left in REPORTS
+const known = () => !!(net && net.gid && net.opp && myName() && net.opp.toLowerCase() !== myName().toLowerCase());
+const lsRead = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e){ return d; } };
+const lsWrite = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e){} };
+const dropSave = () => lsWrite(SAVE, null);
+function saveNet(){
+  if (!known() || over) return;
+  lsWrite(SAVE, {host:net.host, code:net.code, base:net.base, gid:net.gid, n:net.n, opp:net.opp, color:HUMAN, S, ply, pend:net.pend, t:Date.now()});
+}
+async function beat(){
+  if (!known() || over) return;
+  saveNet(); const gid = net.gid;
+  try {
+    const r = await api('/api/games/beat', 'POST', {gid, kind:'fps', color:HUMAN, opp:net.opp});
+    if (net && net.gid === gid && !over && r.status === 'final' && r.reason === 'abandoned' && r.outcome === 'loss') awayTooLong();
+  } catch (e){}
+}
+setInterval(beat, 8000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
+setInterval(() => {   // notice a vanished opponent within about 15 seconds
+  if (!net || !net.c) return;
+  net.send({t:'ka'});
+  if (Date.now() - net.rx > 15000){ const c = net.c; netLost(); try { c.close(); } catch (e){} }
+}, 5000);
+function awayTooLong(){
+  graceEnd(); abortDuel(); net.reported = true; status('You left the game');
+  gameOver(0, 'You lose', 'You were away for more than ' + GRACE + ' seconds, so the game counts as a loss.'); track(net.gid);
+}
+async function report(score){
+  dropSave();
+  if (!known() || net.reported) return;
+  net.reported = true;
+  const gid = net.gid, res = score === .5 ? '1/2-1/2' : (score === 1) === (HUMAN === 'w') ? '1-0' : '0-1';
+  const body = {gid, kind:'fps', color:HUMAN, result:res, opp:net.opp, plies:ply};
+  lsWrite(REPORTS, lsRead(REPORTS, []).filter(x => x.gid !== gid).concat({t:Date.now(), gid, body}).slice(-30));
+  track(gid);
+  try { await api('/api/games/report', 'POST', body); } catch (e){ if (!e.status || e.status === 401 || e.status >= 500) return; }
+  lsWrite(REPORTS, lsRead(REPORTS, []).filter(x => x.gid !== gid));
+}
+async function track(gid){   // wait for both reports, then show the rating change
+  const set = t => { if (net && net.gid === gid && over){ rateText = t; if (!$('ov').hidden && !net.iWant && net.showEnd) net.showEnd(); } };
+  set('Updating your rating…');
+  for (let i = 0; i < 12; i++){
+    await new Promise(r => setTimeout(r, i ? 2500 : 900));
+    if (!net || net.gid !== gid) return;
+    try {
+      const g = ((await api('/api/games?limit=5')).games || []).find(x => x.gid === gid);
+      if (g && g.status === 'disputed') return set('The two results did not match, so this game was not rated.');
+      if (g && g.status === 'final'){
+        const d = g.after - g.before;
+        return set(g.rated ? 'FPS Chess rating: ' + g.before + ' → ' + g.after + ' (' + (d > 0 ? '+' : '') + d + ')' : g.plies < 4 ? 'Too short to be rated.' : 'This game was not rated.');
+      }
+    } catch (e){}
+  }
+  set('Your rating updates once your opponent’s result arrives.');
+}
+function graceEnd(){ if (net && net.grace){ clearInterval(net.grace.tick); clearInterval(net.grace.dial); net.grace = null; } }
+function graceStart(since){
+  if (!net || net.grace) return;
+  if (mode === 'result' && duel) finishDuel(duel.aw);   // that duel is decided, so it stays decided
+  else if (mode !== 'board') abortDuel();               // an unfinished duel is fought again
+  if (over || !net) return;
+  busy = false; select(-1); saveNet();
+  const n = net, g = n.grace = {end:since + GRACE * 1000, claiming:false};
+  const tick = () => {
+    if (net !== n || n.grace !== g) return;
+    const left = Math.max(0, Math.ceil((g.end - Date.now()) / 1000));
+    status(left ? (n.back ? 'Reconnecting to ' : 'Waiting for ') + n.opp + '… ' + left + ' s' : n.opp + ' did not come back. Checking the result…');
+    if (!left) claim(n, g);
+  };
+  g.tick = setInterval(tick, 1000); tick();
+  if (!n.host){ g.dial = setInterval(() => redial(n), 3000); redial(n); }
+}
+async function claim(n, g){
+  if (g.claiming) return; g.claiming = true;
+  try {
+    const r = await api('/api/games/claim', 'POST', {gid:n.gid, plies:ply});
+    if (net !== n || n.grace !== g) return;
+    if (r.ok){
+      graceEnd(); dropSave(); n.reported = true; status(n.opp + ' left the game');
+      if (r.outcome === 'loss') return awayTooLong();
+      gameOver(1, 'You win', n.opp + ' left and did not come back.'); track(n.gid); return;
+    }
+    await new Promise(r2 => setTimeout(r2, Math.max(1, +r.wait || 2) * 1000));
+  } catch (e){
+    if (e.status === 409 || e.status === 404){ if (net === n && n.grace === g){ leaveNet(); over = true; status('Opponent left'); showOv('Opponent left', 'The online game ended without a result.', 'New game', () => { HUMAN = 'w'; orb.yaw = 0; newGame(true); }); } return; }
+    await new Promise(r2 => setTimeout(r2, 3000));
+  }
+  g.claiming = false;
+}
+function redial(n){   // the guest calls the host's room again
+  if (net !== n || !n.grace || (n.c && n.c.open) || Date.now() - (n.dialAt || 0) < 8000) return;
+  n.dialAt = Date.now();
+  const old = peer; peer = null; try { old && old.destroy(); } catch (e){}
+  const p = peer = new Peer(); p.on('error', () => { n.dialAt = Math.min(n.dialAt, Date.now() - 6000); });
+  p.on('open', () => { if (peer !== p || net !== n) return; const c = p.connect('fpschess-' + n.code, {reliable:true}); c.on('open', () => { if (net !== n || !n.grace) return c.close(); wire(c); n.send(backMsg()); }); });
+}
+const backMsg = () => ({t:'back', gid:net.gid, S, ply, pend:net.pend});
+function resumeWith(m){   // both sides compare notes: whoever is further along is right
+  graceEnd(); net.back = false; oppReady = false; hideOv();
+  if (m.ply > ply && m.S && Array.isArray(m.S.b) && m.S.b.length === 64){ S = m.S; ply = m.ply; net.pend = null; }
+  const pend = m.ply === ply ? net.pend || m.pend : net.pend;
+  net.pend = null; net.q = []; sync(); busy = false; next();
+  if (over) return;
+  status('Back in the game'); setTimeout(() => { if (net && mode === 'board') refreshStatus(); }, 1500);
+  const mv = pend && pmoves(S).find(x => x.from === pend.from && x.to === pend.to && (x.promo || '') === (pend.promo || ''));
+  if (mv) play(mv);
+}
+function hostRoom(code, onOpen, onTaken){
+  const p = peer = new Peer('fpschess-' + code);
+  p.on('open', () => { if (peer === p && onOpen) onOpen(); });
+  p.on('disconnected', () => { if (peer === p) try { p.reconnect(); } catch (e){} });
+  p.on('error', e => { if (peer === p) onTaken(e); });
+  p.on('connection', c => {
+    if (peer !== p){ c.close(); return; }
+    if (!net){
+      const start = () => {
+        if (net) return c.close();
+        const base = code + Date.now().toString(36);
+        net = makeNet({host:true, code, base, gid:base}); wire(c); startOnline('w'); net.send({t:'go', gid:base, u:myName()});
+      };
+      if (c.open) start(); else c.on('open', start);
+      return;
+    }
+    let ok = false;   // a game is on: only the same opponent may come back
+    c.on('data', m => {
+      if (ok || !net || !m || m.t !== 'back' || m.gid !== net.gid || over) return;
+      ok = true; const old = net.c; net.c = null; try { old && old.close(); } catch (e){}
+      if (!net.grace) graceStart(Date.now());
+      wire(c); net.send(backMsg()); resumeWith(m);
+    });
+    setTimeout(() => { if (!ok) c.close(); }, 8000);
+  });
+}
+function resumeSaved(sv){
+  HUMAN = sv.color === 'b' ? 'b' : 'w'; orb.yaw = HUMAN === 'w' ? 0 : Math.PI; S = sv.S; ply = sv.ply; over = false; hideOv(); sync();
+  net = makeNet({host:!!sv.host, code:sv.code, base:sv.base, gid:sv.gid, n:sv.n, opp:sv.opp, pend:sv.pend, back:true});
+  if (net.host){
+    const n = net, open = () => { if (net === n) hostRoom(n.code, null, e => { if (e.type === 'unavailable-id') setTimeout(open, 2000); }); };   // the old room can take a moment to free up
+    open();
+  }
+  graceStart(Date.now()); paintBar(); setTimeout(beat, 500);
+}
+
 function createRoom(inviteTo){
   leaveNet(); nvMsg('Creating room…');
   const code = Array.from({length:5}, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
-  peer = new Peer('fpschess-' + code);
-  peer.on('open', () => { nvMsg('Room code: ' + code + '\nOr share this link: ' + location.origin + location.pathname + '?room=' + code + '\nWaiting for a friend to join. You play White.'); if (inviteTo) sendInvite(inviteTo, code); });
-  peer.on('error', e => e.type === 'unavailable-id' ? createRoom(inviteTo) : nvMsg('Could not create the room (' + e.type + ').'));
-  peer.on('connection', c => { if (net){ c.close(); return; } c.on('open', () => { link(c, true); startOnline('w'); net.send({t:'go'}); }); });
+  hostRoom(code, () => { nvMsg('Room code: ' + code + '\nOr share this link: ' + location.origin + location.pathname + '?room=' + code + '\nWaiting for a friend to join. You play White.'); if (inviteTo) sendInvite(inviteTo, code); },
+    e => { if (!net) e.type === 'unavailable-id' ? createRoom(inviteTo) : nvMsg('Could not create the room (' + e.type + ').'); });
 }
 function joinRoom(code){
   code = (code || '').trim().toUpperCase(); if (code.length !== 5) return nvMsg('Enter the 5-character room code.');
   leaveNet(); nvMsg('Connecting…');
   peer = new Peer();
-  peer.on('open', () => { const c = peer.connect('fpschess-' + code, {reliable:true}); c.on('open', () => link(c, false)); setTimeout(() => { if (!net && peer) nvMsg('Could not reach that room. Check the code and try again.'); }, 12000); });
+  peer.on('open', () => { const c = peer.connect('fpschess-' + code, {reliable:true}); c.on('open', () => { if (net) return; net = makeNet({code}); wire(c); }); setTimeout(() => { if (!net && peer) nvMsg('Could not reach that room. Check the code and try again.'); }, 12000); });
   peer.on('error', e => nvMsg(e.type === 'peer-unavailable' ? 'No room with that code.' : 'Connection problem (' + e.type + ').'));
 }
 function drain(){
-  if (!net || !net.q.length || mode !== 'board' || busy) return;
+  if (!net || !net.q.length || mode !== 'board' || busy || net.grace) return;
   onNet(net.q.shift()); if (net && mode === 'board' && !busy) setTimeout(drain, 0);
 }
 function onNet(m){
   if (!m || !net) return;
   switch (m.t){
-    case 'go': startOnline('b'); break;
+    case 'go':
+      net.base = net.gid = /^[A-Za-z0-9]{6,30}$/.test(String(m.gid || '')) ? m.gid : ''; net.opp = cleanName(m.u);
+      net.send({t:'who', u:myName()}); startOnline('b'); setTimeout(beat, 600); break;
+    case 'who': if (net.host && !net.opp){ net.opp = cleanName(m.u); setTimeout(beat, 300); } break;
+    case 'back': if (net.grace && m.gid === net.gid) resumeWith(m); break;
+    case 'resign':
+      if (over) break;
+      if (mode !== 'board') abortDuel();
+      status('Your opponent resigned'); gameOver(1, 'You win', 'Your opponent resigned.'); break;
     case 'move': case 'new':
       if (mode !== 'board' || busy){ net.q.push(m); break; }   // wait until our own duel screen is done
-      if (m.t === 'new') newGame(true);
+      if (m.t === 'new'){ if (over && m.n === net.n + 1){ net.oppWants = true; if (net.iWant) newGame(true); else if (net.showEnd) net.showEnd(); } }
       else { const mv = pmoves(S).find(x => x.from === m.m.from && x.to === m.m.to && (x.promo || '') === (m.m.promo || '')); if (mv && S.turn !== HUMAN && !over) play(mv); }
       break;
     case 'ready': oppReady = true; tryStart(); break;
@@ -547,7 +740,8 @@ $('nvJoin').onclick = () => joinRoom($('nvCode').value);
 $('nvClose').onclick = () => { nv.hidden = true; };
 $('nvLeave').onclick = () => {
   if (!net && !peer) return nvMsg('You are not in an online game.');
-  leaveNet(); abortDuel(); HUMAN = 'w'; orb.yaw = 0; nv.hidden = true; newGame(true);
+  if (net && !over && !confirm('Leaving counts as resigning. Leave this game?')) return;
+  leaveGame();
 };
 
 /* ---------- friends: uses the site's login, friends list, invites and live connection ---------- */
@@ -653,8 +847,9 @@ sync(); refreshStatus(); requestAnimationFrame(loop);
 showOv('FPS Chess', 'You play White on a 3D board. Play normal chess until someone captures: then the two pieces fight it out in first person.\nWin the duel and you take the piece. Lose it and your piece is gone while theirs stays put.\nThere is no check. Win by beating the king in a duel.\n\nModels by Quaternius and Kenney (CC0), chess pieces by smartchessguiapp (MIT).' + (matchMedia('(pointer:coarse)').matches ? '\n\nDuels need a keyboard and mouse.' : ''), 'Play', hideOv);
 
 {
-  const ps = new URLSearchParams(location.search), q = ps.get('room'), who = ps.get('invite');
-  if (q){ hideOv(); nv.hidden = false; $('nvCode').value = q; joinRoom(q); }
+  const ps = new URLSearchParams(location.search), q = ps.get('room'), who = ps.get('invite'), sv = lsRead(SAVE, null);
+  if (sv && sv.gid && sv.S && myName() && Date.now() - sv.t < 36000 && (!q || q.toUpperCase() === sv.code)) resumeSaved(sv);   // the page was reloaded during a game
+  else if (q){ hideOv(); nv.hidden = false; $('nvCode').value = q; joinRoom(q); }
   else if (who){ hideOv(); nv.hidden = false; createRoom(who); }   // sent from the Friends list on the main site
   frLoad();
 }

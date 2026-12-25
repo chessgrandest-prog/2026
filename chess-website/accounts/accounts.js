@@ -3,7 +3,8 @@
 //   import { handleApi } from './accounts.js';
 //   if (url.pathname.startsWith('/api/')) return handleApi(request, env);
 
-import { handleGames, ratingsFor, cleanupForDelete } from './games.js';
+import { handleGames, ratingsFor, historyOf, recordOf, headToHead, cleanupForDelete } from './games.js';
+import { fourForget } from './fourplayer.js';
 
 const ITERS = 100000;                 // the most Workers allow for PBKDF2
 const SESSION_DAYS = 90;
@@ -17,6 +18,19 @@ const enc = new TextEncoder();
 
 const json = (obj, status = 200, headers = {}) =>
   new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } });
+
+// what kind of game an invite is for, so the other player can see it before joining
+function inviteOpts(b) {
+  if (!/^[a-z0-9]{2,10}$/.test(String(b.variant || ''))) return '';
+  const num = (v, max) => Math.min(max, Math.max(0, +v || 0));
+  return ':' + b.variant + '|' + num(b.tc && b.tc.min, 180) + '|' + num(b.tc && b.tc.inc, 60);
+}
+function splitKind(raw) {
+  const [kind, rest] = String(raw).split(':');
+  if (!rest) return { kind };
+  const [variant, min, inc] = rest.split('|');
+  return { kind, variant, tc: { min: +min || 0, inc: +inc || 0 } };
+}
 
 // tell the live hub to nudge some players' browsers (instant invites and friend updates)
 async function poke(env, uids, what) {
@@ -247,6 +261,7 @@ export async function handleApi(req, env) {
         ...cleanupForDelete(env.DB, user.id),
         env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id)
       ]);
+      await fourForget(env.DB, user.id);
       return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
     }
 
@@ -282,14 +297,20 @@ export async function handleApi(req, env) {
         if (!u) return json({ error: 'Profile not available.' }, 404);
         const [p, rows] = await Promise.all([
           db.prepare('SELECT bio, avatar_v FROM profiles WHERE user_id = ?').bind(u.id).first(),
-          db.prepare("SELECT k, v FROM kv WHERE user_id = ? AND k IN ('chessfile.puz', 'chessfile.runs')").bind(u.id).all()
+          db.prepare("SELECT k, v FROM kv WHERE user_id = ? AND k IN ('chessfile.puz', 'chessfile.runs', 'chessfile.elo')").bind(u.id).all()
         ]);
         const out = { name: u.display, self: u.id === me, bio: p ? p.bio : '', av: p ? p.avatar_v : 0, joined: u.created };
         out.ratings = await ratingsFor(db, u.id);
+        const full = url.searchParams.get('full') === '1';   // the whole profile page: graphs, totals and your score against them
+        if (full) {
+          [out.history, out.record] = await Promise.all([historyOf(db, u.id), recordOf(db, u.id)]);
+          if (u.id !== me) out.h2h = await headToHead(db, me, u.id);
+        }
         for (const r of rows.results) {
           try {
             const val = JSON.parse(r.v);
-            if (r.k === 'chessfile.puz') { if (Number.isFinite(+val.rating)) out.rating = Math.round(+val.rating); if (Number.isFinite(+val.solved)) out.solved = +val.solved; }
+            if (r.k === 'chessfile.puz') { if (Number.isFinite(+val.rating)) out.rating = Math.round(+val.rating); if (Number.isFinite(+val.solved)) out.solved = +val.solved; if (Number.isFinite(+val.best)) out.streak = +val.best; }
+            else if (r.k === 'chessfile.elo') { if (full && Array.isArray(val.puzzles)) out.history.puzzles = val.puzzles.filter(Number.isFinite).slice(-200); }
             else { let best = 0; for (const [key, n] of Object.entries(val || {})) if (key.startsWith('rush|') && +n > best) best = +n; if (best) out.rush = best; }
           } catch (e) {}
         }
@@ -374,7 +395,7 @@ export async function handleApi(req, env) {
           friends: res[1].results.map(f => ({ name: f.display, av: f.av, ...(stats[f.id] || {}) })),
           incoming: res[2].results.map(r => r.display),
           outgoing: res[3].results.map(r => r.display),
-          invites: res[4].results.map(i => ({ id: i.id, name: i.name, kind: i.kind, code: i.code, t: i.created })),
+          invites: res[4].results.map(i => ({ id: i.id, name: i.name, ...splitKind(i.kind), code: i.code, t: i.created })),
           blocked: res[5].results.map(r => r.display),
           allowRequests: res[6].results.length ? !!res[6].results[0].allow_requests : true
         });
@@ -462,13 +483,14 @@ export async function handleApi(req, env) {
       if (path === '/api/invite') {
         const kind = b.kind === 'battle' ? 'battle' : b.kind === 'game' ? 'game' : b.kind === 'fps' ? 'fps' : null;
         const code = String(b.code || '').trim().toUpperCase();
+        const opts = kind === 'game' ? inviteOpts(b) : '';   // stored behind the kind, e.g. 'game:atomic|5|3'
         if (!kind || !/^[A-Z0-9]{4,8}$/.test(code)) return json({ error: 'Bad request.' }, 400);
         const t = await findUser(b.username);
         if (!t || !(await areFriends(t.id))) return json({ error: 'You can only invite friends.' }, 400);
         if (await count('SELECT COUNT(*) AS c FROM invites WHERE from_id = ? AND created > ?', me, now - 60e3) >= 10) return json({ error: 'Slow down a little.' }, 429);
         await db.batch([
-          db.prepare('DELETE FROM invites WHERE from_id = ? AND to_id = ? AND kind = ?').bind(me, t.id, kind),
-          db.prepare('INSERT INTO invites (from_id, to_id, kind, code, created) VALUES (?, ?, ?, ?, ?)').bind(me, t.id, kind, code, now)
+          db.prepare('DELETE FROM invites WHERE from_id = ? AND to_id = ? AND (kind = ? OR kind LIKE ?)').bind(me, t.id, kind, kind + ':%'),
+          db.prepare('INSERT INTO invites (from_id, to_id, kind, code, created) VALUES (?, ?, ?, ?, ?)').bind(me, t.id, kind + opts, code, now)
         ]);
         await poke(env, [t.id], 'invites');
         return json({ ok: true });
