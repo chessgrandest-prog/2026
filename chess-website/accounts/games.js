@@ -6,6 +6,9 @@
 const START = 1200;
 const RESULTS = new Set(['1-0', '0-1', '1/2-1/2']);
 const CLASSES = ['bullet', 'blitz', 'rapid', 'classical', 'battle'];
+// online variants that get their own rating, stored as 'v_<name>' (4-player is not rated)
+const VARIANTS = new Set(['c960', 'koth', 'three', 'anti', 'atomic', 'horde', 'race', 'crazy', 'fog', 'dice', 'checkers']);
+const isClass = c => CLASSES.includes(c) || (c.startsWith('v_') && VARIANTS.has(c.slice(2)));
 const MAX_PGN = 20000;
 const GRACE_MS = 30000;   // how long a player has to come back before the game counts as a loss
 const graceOf = env => +(env && env.GRACE_MS) || GRACE_MS;
@@ -33,7 +36,7 @@ async function ratingOf(db, uid, cls) {
 export async function ratingsFor(db, uid) {
   const rows = await db.prepare('SELECT cls, rating, n FROM ratings WHERE user_id = ?').bind(uid).all();
   const out = {};
-  for (const r of rows.results) if (CLASSES.includes(r.cls)) out[r.cls] = { r: r.rating, n: r.n };
+  for (const r of rows.results) if (isClass(r.cls)) out[r.cls] = { r: r.rating, n: r.n };
   return out;
 }
 
@@ -91,8 +94,9 @@ async function report(req, env, user, body, now) {
   const white = color === 'w' ? user.id : opp.id, black = color === 'w' ? opp.id : user.id;
   const min = Math.min(180, Math.max(0, +(b.tc && b.tc.min) || 0)), inc = Math.min(60, Math.max(0, +(b.tc && b.tc.inc) || 0));
   const plies = Math.min(1000, Math.max(0, +b.plies || 0));
-  const pgn = kind === 'chess' ? String(b.pgn || '').slice(0, MAX_PGN) : '';
-  const cls = classOf(kind, min, inc);
+  const variant = kind === 'chess' && VARIANTS.has(b.variant) ? b.variant : null;
+  const pgn = kind === 'chess' && !variant ? String(b.pgn || '').slice(0, MAX_PGN) : '';
+  const cls = variant ? 'v_' + variant : classOf(kind, min, inc);
 
   let g = await db.prepare('SELECT * FROM games WHERE gid = ?').bind(gid).first();
   if (!g) {
@@ -106,7 +110,7 @@ async function report(req, env, user, body, now) {
       if (!g) return json({ error: 'Could not save the game.' }, 500);
     }
   }
-  if (g.white_id !== white || g.black_id !== black || g.kind !== kind) return json({ error: 'That game id is already used.' }, 409);
+  if (g.white_id !== white || g.black_id !== black || g.kind !== kind || ((variant || g.cls.startsWith('v_')) && g.cls !== cls)) return json({ error: 'That game id is already used.' }, 409);
   if (g.status !== 'pending' && g.status !== 'live') return json({ ok: true, status: g.status });
   const mine = color === 'w' ? 'w_res' : 'b_res', theirs = color === 'w' ? 'b_res' : 'w_res';
   if (g[mine] == null) {
@@ -241,12 +245,28 @@ async function claim(env, user, b, now) {
   return json({ ok: true, status: out.status, rated: !!out.rated, reason: 'abandoned', outcome: 'win', before: white ? out.w_before : out.b_before, after: white ? out.w_after : out.b_after });
 }
 
+// rating after every rated game, oldest first, for the graphs on the account page
+async function history(env, user) {
+  const rows = (await env.DB.prepare(
+    "SELECT cls, white_id, w_before, b_before, w_after, b_after FROM games WHERE status = 'final' AND rated = 1 AND (white_id = ? OR black_id = ?) ORDER BY created DESC LIMIT 1000"
+  ).bind(user.id, user.id).all()).results.reverse();
+  const out = {};
+  for (const r of rows) {
+    if (!isClass(r.cls)) continue;
+    const white = r.white_id === user.id;
+    const h = out[r.cls] || (out[r.cls] = [white ? r.w_before : r.b_before]);
+    h.push(white ? r.w_after : r.b_after);
+  }
+  return json({ history: out, ratings: await ratingsFor(env.DB, user.id) });
+}
+
 // returns a Response for /api/games..., or null when the path isn't ours
 export async function handleGames(req, env, user, path, url, body, now) {
   if (path === '/api/games/report' && req.method === 'POST') return report(req, env, user, await body(req), now);
   if (path === '/api/games/beat' && req.method === 'POST') return beat(env, user, await body(req), now);
   if (path === '/api/games/claim' && req.method === 'POST') return claim(env, user, await body(req), now);
   if (path === '/api/games' && req.method === 'GET') return list(env, user, url, now);
+  if (path === '/api/games/history' && req.method === 'GET') return history(env, user);
   if (path.startsWith('/api/games/') && req.method === 'GET') return one(env, user, path.slice('/api/games/'.length));
   return null;
 }

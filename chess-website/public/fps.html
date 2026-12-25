@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FPS Chess</title>
+<title>FPS Chess · Blunderland</title>
 <meta name="description" content="Chess on a 3D board. Every capture drops you into a first-person duel between the two pieces.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f252d'/%3E%3Cg fill='%23e3a83b'%3E%3Ccircle cx='16' cy='10' r='4.2'/%3E%3Crect x='11.3' y='15' width='9.4' height='9' rx='2'/%3E%3C/g%3E%3C/svg%3E">
 <style>
-:root{--bg:#12151a;--panel:#1f252d;--line:#343c47;--amber:#e3a83b;--text:#e8e4da;--dim:#9aa3ad;--red:#e5584b}
+:root{--bg:#0b1424;--panel:#16223acc;--line:#33455f;--amber:#5aa9e6;--text:#eef5ff;--dim:#a9bbd6;--red:#e5584b}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.45 Bahnschrift,"Segoe UI",system-ui,sans-serif;overflow:hidden}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -46,12 +46,16 @@ button.go{background:var(--amber);border-color:var(--amber);color:#1b1305;font-w
 .fRow{display:flex;align-items:center;gap:10px;margin:0 0 8px}.fGrow{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.fGrow span{color:var(--dim);font-size:13px}
 .dot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}.dot.on{background:#5fd07a}
 #inv{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--amber);border-radius:10px;padding:10px 14px}#inv[hidden]{display:none}
+body{background:transparent}#blBg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.card,#inv{backdrop-filter:blur(14px);border-radius:18px;box-shadow:0 0 36px #7fd4ff22}
+button{border-radius:10px;transition:border-color .2s,box-shadow .2s}button:hover{box-shadow:0 0 14px #5aa9e688}
 </style>
 <script type="importmap">{"imports":{"three":"./fps/three.module.min.js","three/addons/":"./fps/addons/"}}</script>
 </head>
 <body>
+<canvas id="blBg" aria-hidden="true"></canvas>
 <canvas id="c"></canvas>
-<div id="bar"><a href="./">&larr; Chess site</a><span id="status"></span><button id="onlineBtn" type="button">Play online</button><button id="muteBtn" type="button">Sound: on</button><button id="newBtn" type="button">New game</button></div>
+<div id="bar"><a href="./">&larr; <b style="color:#ff6b6b">??</b> Blunderland</a><span id="status"></span><button id="onlineBtn" type="button">Play online</button><button id="muteBtn" type="button">Sound: on</button><button id="newBtn" type="button">New game</button></div>
 <div id="hint">Click a piece, then a square. Drag to turn the board, scroll to zoom.</div>
 <div id="duel" hidden>
   <div class="hpBox"><b id="pName"></b><div class="hp"><i id="pHp"></i></div></div>
@@ -68,6 +72,7 @@ button.go{background:var(--amber);border-color:var(--amber);color:#1b1305;font-w
 <div class="row"><input id="nvCode" maxlength="5" placeholder="Room code" autocomplete="off" aria-label="Room code"><button id="nvJoin" type="button">Join</button></div>
 <div id="nvFr"></div>
 <div class="row"><button id="nvClose" type="button">Close</button><button id="nvLeave" type="button">Leave online game</button></div></div></div>
+<script src="blunderland-bg.js"></script>
 <script src="fps/peerjs.min.js"></script>
 <script src="fps/chess-core.js"></script>
 <script type="module" src="fps/game.js"></script>

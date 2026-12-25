@@ -8,7 +8,7 @@ let HUMAN = 'w';
 const NAMES = {p:'Pawn', n:'Knight', b:'Bishop', r:'Rook', q:'Queen', k:'King'};
 
 const canvas = $('c');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const cam = new THREE.PerspectiveCamera(60, 1, 0.05, 120);
 cam.rotation.order = 'YXZ';
@@ -65,7 +65,7 @@ function makePiece(ch){
 }
 
 /* ---------- the 3D board ---------- */
-const bScene = new THREE.Scene(); bScene.background = new THREE.Color(0x12151a);
+const bScene = new THREE.Scene(); bScene.background = null;
 bScene.add(new THREE.HemisphereLight(0xfff1d6, 0x1c222b, 2.2));
 const sun = new THREE.DirectionalLight(0xffffff, 2.5); sun.position.set(4, 9, 6); bScene.add(sun);
 const frame = new THREE.Mesh(new THREE.BoxGeometry(8.8, .3, 8.8), new THREE.MeshStandardMaterial({color:0x3a2a1e, roughness:.8}));
@@ -138,7 +138,7 @@ function next(){
   busy = false;
   const hasK = S.b.includes('K'), hask = S.b.includes('k');
   if (!hasK || !hask){
-    over = true; const won = hasK;
+    over = true; const won = HUMAN === 'w' ? !hask : !hasK; window.blResult?.('FPS chess', won ? 1 : 0, net ? 1500 : 1200);
     status(won ? 'You captured the king' : 'Your king was captured');
     return showOv(won ? 'You win' : 'You lose', won ? 'The enemy king fell in a duel.' : 'Your king fell in a duel.', 'New game', newGame);
   }
