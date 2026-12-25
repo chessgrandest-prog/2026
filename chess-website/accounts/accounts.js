@@ -10,7 +10,8 @@ const SESSION_DAYS = 90;
 const MAX_VALUE = 900 * 1024;         // per synced key
 const KEYS = new Set([
   'chessfile.settings', 'chessfile.bot', 'chessfile.games', 'chessfile.puz',
-  'chessfile.puz.kind', 'chessfile.puz.theme', 'chessfile.runs', 'chessfile.run.cfg', 'chessfile.ui', 'chessfile.live'
+  'chessfile.puz.kind', 'chessfile.puz.theme', 'chessfile.runs', 'chessfile.run.cfg', 'chessfile.ui', 'chessfile.live',
+  'chessfile.train', 'chessfile.elo'
 ]);
 const enc = new TextEncoder();
 

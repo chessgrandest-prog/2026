@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var s=JSON.parse(localStorage.getItem("chessfile.settings")||"{}");if(s.ui==="classic")document.documentElement.setAttribute("data-ui","classic")}catch(e){}</script>
-<title>Chess</title>
-<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%231f252d%22/%3E%3Cg fill=%22%23e3a83b%22%3E%3Ccircle cx=%2216%22 cy=%2210%22 r=%224.2%22/%3E%3Crect x=%2211.3%22 y=%2214.2%22 width=%229.4%22 height=%222.3%22 rx=%221.1%22/%3E%3Cpath d=%22M12.9 16.3c0 3.5-1.9 5.1-3.1 7.2h12.4c-1.2-2.1-3.1-3.7-3.1-7.2z%22/%3E%3Crect x=%228%22 y=%2223.2%22 width=%2216%22 height=%223.6%22 rx=%221.7%22/%3E%3C/g%3E%3C/svg%3E">
+<title>Blunderland</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1424'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Arial' font-weight='900' font-size='20' fill='%23ff6b6b'%3E??%3C/text%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <meta name="theme-color" content="#1b1c19">
@@ -781,6 +781,28 @@ html[data-ls] :where(button,input,select,textarea){letter-spacing:inherit}
 #acctDlg .aDanger{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem}
 #acctDlg .aDanger button{background:none;border:none;color:#e5645a;padding:0;text-decoration:underline;cursor:pointer;font:inherit}
 
+#acctDlg .box:has(#aIn:not([hidden])){width:min(94vw,520px);max-height:90vh;overflow:auto}
+#acctDlg .meHead{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+#prPick{position:relative;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;flex:none}
+#prPick .avatar{width:88px;height:88px;font-size:2rem}
+#prPick i{position:absolute;right:-2px;bottom:0;font:600 .7rem system-ui,sans-serif;font-style:normal;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:2px 8px}
+#prPick:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+#acctDlg .meSub{font-size:.8rem;color:var(--muted)}
+#prRemove{background:none;border:0;padding:4px 0 0;font:.78rem system-ui,sans-serif;color:var(--muted);text-decoration:underline;cursor:pointer}
+#acctDlg .meLabel{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+#prBio{width:100%;box-sizing:border-box;resize:vertical;font:.9rem system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+#prBio:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#acctDlg .meBar{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:.75rem;color:var(--muted)}
+#meMsg{flex:1}
+#acctDlg .meTitle{margin:18px 0 8px;font-size:1rem}
+#meRatings{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+#meRatings button{text-align:left;font:.74rem system-ui,sans-serif;color:var(--muted);background:var(--field);border:1px solid transparent;border-radius:10px;padding:8px 10px;cursor:pointer}
+#meRatings button b{display:block;font-size:1.3rem;color:var(--ink)}
+#meRatings button[aria-pressed="true"]{border-color:var(--amber)}
+#meGraph{margin:10px 0 16px}
+#meGraph svg{display:block;width:100%;height:130px}
+#meGraph p{margin:4px 0 0;font-size:.76rem;color:var(--muted)}
+
 /* friends */
 #frBtn{position:relative}
 #frBtn[data-n]::after{content:attr(data-n);position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;border-radius:8px;background:#d9534f;color:#fff;font:700 .62rem/15px system-ui,sans-serif;text-align:center;padding:0 3px;box-sizing:border-box}
@@ -945,6 +967,90 @@ body.mode-cpu .varHelp:not(:empty),body.mode-two .varHelp:not(:empty),body.mode-
 @keyframes boom{0%{box-shadow:inset 0 0 0 100px rgba(255,120,40,.85)}100%{box-shadow:inset 0 0 0 100px rgba(255,120,40,0)}}
 </style>
 <style>body:not(.maiaOn) #maiaRow, body.maiaOn .sfOnly, body.maiaOn #eloRow{display:none !important}</style>
+<style>
+#blHome{font:900 1.1em system-ui,sans-serif;color:#ff6b6b;background:#0b1424;border:0;border-radius:7px;padding:2px 7px;cursor:pointer;text-shadow:0 0 10px #ff6b6b}
+body{background:transparent!important}
+html.blhome .app{visibility:hidden}
+#blBg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html[data-theme="frost"] :is(.panel,.modal .box,#blMain .t){background:rgba(22,34,58,.72)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#home{position:fixed;inset:0;z-index:50;overflow:auto;padding:28px clamp(16px,5vw,64px);color:var(--ink);font-family:system-ui,sans-serif;background:transparent}
+#blMain{max-width:1100px;margin:auto}
+#blMain header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+#blMain .brand{font-size:1.9rem;font-weight:800}
+#blMain .brand b{color:#ff6b6b;text-shadow:0 0 16px #ff6b6b;display:inline-block;margin-right:8px}
+#blMain .brand:hover b{animation:blWob .5s}
+@keyframes blWob{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+#blMain h2{font-size:clamp(2rem,5vw,3.2rem);margin:40px 0 4px}
+#blMain p{color:var(--muted);margin:0 0 26px}
+#blMain button{font:inherit;color:var(--ink);cursor:pointer}
+#blMain nav button{background:none;border:0;padding:10px 12px}
+.blGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:700px){.blGrid{grid-template-columns:1fr 1fr}}
+#blMain .t{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:24px;text-align:left;border:1px solid var(--line);border-radius:20px;background:var(--card);transition:transform .25s,box-shadow .25s,border-color .25s}
+#blMain .t:is(:hover,:focus-visible){transform:translateY(-6px);border-color:var(--amber);box-shadow:0 0 28px color-mix(in srgb,var(--amber) 45%,transparent)}
+#blMain .t i{font:400 2.8rem/1.1 serif;color:var(--amber)}
+#blMain .t strong{font-size:1.35rem}
+#blMain .t span{color:var(--muted)}
+#blBgSet label{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0}
+@media (prefers-reduced-motion:reduce){#blMain *{transition:none!important;animation:none!important}}
+html #setupCard #setupBody.opts:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-content:start}
+#setupBody>*{min-width:0;margin:0}
+html #setupBody>:is(.wide,.tcCustom,.varHelp,.botRow,#maiaMsg,label:has(#side)){grid-column:1/-1}
+#setupBody>:is(.varHelp,#maiaMsg):empty{display:none}
+#setupBody>#maiaMsg{order:2}
+@media (min-width:900px){#panel .btns:has(#newBtn,button.primary){position:sticky;bottom:0;z-index:5;background:var(--panel);padding:8px 0;margin-top:0}}
+.blChips{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+.oppOpt .blChips{grid-template-columns:repeat(3,1fr)}
+.blChips button{font:600 .76rem system-ui,sans-serif;padding:6px 1px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink);cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .15s}
+.blChips button:hover{transform:translateY(-2px);border-color:var(--amber)}
+.blChips button[aria-pressed="true"]{border-color:var(--amber);box-shadow:0 0 12px color-mix(in srgb,var(--amber) 55%,transparent)}
+html[data-theme="frost"] :is(#setupCard,#clockTop,#clockBot,#log,.moves){background:rgba(22,34,58,.6);border-radius:14px;backdrop-filter:blur(10px)}
+html[data-theme="frost"] #board{box-shadow:0 0 0 1px #7fd4ff55,0 0 45px #7fd4ff33,0 18px 40px #0006}
+.puzOpt :is(#puzKind,#diff)+.blChips{grid-template-columns:1fr 1fr}
+html[data-theme="frost"] :is(#puzWrap,#anaTop .engBox,#panel .moves,#moves){background:rgba(22,34,58,.65);border:1px solid #7fd4ff33;border-radius:14px}
+#puzWrap:has(>div>.k){display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding:10px}
+#puzWrap>div:has(>.k){background:var(--field);border-radius:10px;padding:10px;margin:0;font:700 1.15rem system-ui,sans-serif}
+#puzWrap>div>.k{display:block;font:400 .75rem system-ui,sans-serif;color:var(--muted)}
+#puzWrap>.src{grid-column:1/-1}
+.trGames .trCard{position:relative;border-radius:14px;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+.trGames .trCard:hover{transform:translateY(-3px);border-color:var(--amber);box-shadow:0 0 16px color-mix(in srgb,var(--amber) 45%,transparent)}
+.trGames .trCard.on{box-shadow:0 0 18px color-mix(in srgb,var(--amber) 60%,transparent)}
+.trGames .trCard::after{position:absolute;right:6px;bottom:-4px;font:2.4rem/1 serif;color:var(--amber);opacity:.35;pointer-events:none;content:"\265E"}
+.trGames .trCard:nth-child(-n+3)::after{content:"\265D"}
+.trGames .trCard:nth-child(6)::after{content:"\265B"}
+.trGames .trCard:nth-child(7)::after{content:"\265A"}
+.trGames .trCard:nth-child(8)::after{content:"\265C"}
+#anaTop .ev{color:var(--acc-text);text-shadow:0 0 8px currentColor}
+#anaBottom button{border-radius:10px;transition:box-shadow .2s,transform .15s}
+#anaBottom button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 0 12px color-mix(in srgb,var(--amber) 45%,transparent)}
+#blTop,#blTrain{display:none}
+@media (min-width:961px){
+ html[data-ui="modern"]:not(.focus) #blTop{display:flex}
+ html[data-ui="modern"]:not(.focus) body{--bd:min(calc(var(--bdmax) * var(--bscale)),calc(100vw - var(--sbw) - 72px),calc(100vh - 220px));padding:80px calc(var(--sbw) + 24px) 20px 24px}
+ html[data-ui="modern"]:not(.focus) .panel{left:auto;right:0;top:64px;border-width:0 0 0 1px}
+ html[data-ui="modern"] .panel>:is(.head,#modeTabs){display:none}
+ html[data-ui="modern"] #home{padding-top:84px}
+ html[data-ui="modern"] #blMain header{display:none}
+}
+#blTop{position:fixed;top:0;left:0;right:0;height:64px;z-index:60;align-items:center;gap:4px;padding:0 20px;color:var(--ink);background:linear-gradient(color-mix(in srgb,var(--bg) 88%,transparent),transparent);animation:blFade .9s ease both}
+@keyframes blFade{from{opacity:0;transform:translateY(-8px)}}
+#blTop button{font:600 .95rem system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;text-align:left}
+#blTop button:is(:hover,.on){background:color-mix(in srgb,var(--amber) 18%,transparent)}
+#blTop .blLogo{white-space:nowrap;font-size:1.3rem;font-weight:800;margin-right:14px}
+#blTop .blLogo b{color:#ff6b6b;text-shadow:0 0 14px #ff6b6b;margin-right:6px}
+.blM{position:relative}
+.blD{position:absolute;top:100%;left:0;min-width:210px;max-height:75vh;overflow:auto;display:flex;flex-direction:column;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--panel) 96%,transparent);border:1px solid var(--line);box-shadow:0 16px 40px #0007;opacity:0;visibility:hidden;transform:translateY(-6px);transition:.2s}
+.blM:is(:hover,:focus-within) .blD{opacity:1;visibility:visible;transform:none}
+.blM.shut .blD{opacity:0;visibility:hidden}
+#blTrain{position:fixed;inset:0;z-index:50;overflow:auto;padding:90px clamp(16px,5vw,64px) 30px;color:var(--ink)}
+#blTrain:not([hidden]){display:block}
+#blTrain h2{max-width:1100px;margin:0 auto 22px;font:800 2.4rem system-ui,sans-serif}
+#blTrain>div{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+#blTrain button{min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;text-align:left;padding:20px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--ink);font:700 1.2rem system-ui,sans-serif;cursor:pointer;transition:.25s}
+#blTrain button span{font-size:.85rem;font-weight:400;color:var(--muted)}
+#blTrain button:hover{transform:translateY(-6px);border-color:var(--amber);box-shadow:0 0 26px color-mix(in srgb,var(--amber) 45%,transparent)}
+html.bltrain .app{visibility:hidden}
+</style>
 </head>
 <body class="mode-cpu">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -969,8 +1075,8 @@ body.mode-cpu .varHelp:not(:empty),body.mode-two .varHelp:not(:empty),body.mode-
     <div class="strip" id="clockBot"><span class="nm"></span><span class="cap"></span><span class="tm"></span></div>
   </div>
   <aside class="panel" id="panel">
-    <button id="drawerBtn" class="drawerHandle" aria-expanded="false" aria-controls="panel"><span class="grip"></span><span id="drawerStatus">Chess</span></button>
-    <div class="head"><h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#1b1c19"/><g fill="#e3a83b"><circle cx="16" cy="10" r="4.2"/><rect x="11.3" y="14.2" width="9.4" height="2.3" rx="1.1"/><path d="M12.9 16.3c0 3.5-1.9 5.1-3.1 7.2h12.4c-1.2-2.1-3.1-3.7-3.1-7.2z"/><rect x="8" y="23.2" width="16" height="3.6" rx="1.7"/></g></svg><span>Chess</span></h1><div class="headBtns">
+    <button id="drawerBtn" class="drawerHandle" aria-expanded="false" aria-controls="panel"><span class="grip"></span><span id="drawerStatus">Blunderland</span></button>
+    <div class="head"><h1><button id="blHome" type="button" title="Home" aria-label="Blunderland home">??</button></h1><div class="headBtns">
       <button id="flipBtn" class="iconBtn" title="Flip board (F)" aria-label="Flip board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v14M4 14l4 4 4-4"/><path d="M16 20V6M12 10l4-4 4 4"/></svg></button>
       <button id="focusBtn" class="iconBtn" title="Focus mode: hide everything but the board (Z)" aria-label="Focus mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button id="acctBtn" class="iconBtn" title="Account" aria-label="Account" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6"/></svg></button>
@@ -1178,7 +1284,7 @@ body.mode-cpu .varHelp:not(:empty),body.mode-two .varHelp:not(:empty),body.mode-
   <div class="box" role="dialog" aria-label="Account">
     <div id="aOut">
       <h2>Save your stuff</h2>
-      <p class="aSub">Make an account and your settings, puzzle progress and game history follow you to every device. You can keep playing without one.</p>
+      <p class="aSub">Make an account to get a photo, a description, ratings, and your progress on every device. You can keep playing without one.</p>
       <div class="aTabs"><button id="aTabIn" class="on" type="button">Sign in</button><button id="aTabNew" type="button">Create account</button></div>
       <div class="aFields">
         <input id="aUser" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
@@ -1197,9 +1303,19 @@ body.mode-cpu .varHelp:not(:empty),body.mode-two .varHelp:not(:empty),body.mode-
       <div class="aRow"><button id="gCreate" class="primary" type="button">Create account</button><button id="gBack" type="button">Cancel</button></div>
     </div>
     <div id="aIn" hidden>
-      <h2 id="aHello">Signed in</h2>
+      <div class="meHead">
+        <button id="prPick" type="button" title="Change photo" aria-label="Change photo"><span id="meAv"></span><i aria-hidden="true">Edit</i></button>
+        <div><h2 id="aHello">Signed in</h2><div id="meSub" class="meSub"></div><button id="prRemove" type="button" hidden>Remove photo</button></div>
+      </div>
+      <input id="prFile" type="file" accept="image/*" hidden>
+      <label class="meLabel" for="prBio">About you</label>
+      <textarea id="prBio" maxlength="160" rows="3" placeholder="Favourite opening, biggest blunder, threats to your friends"></textarea>
+      <div class="meBar"><span id="meMsg" role="status"></span><span><span id="prCount">0</span>/160</span><button id="prSave" class="primary" type="button">Save description</button></div>
+      <h3 class="meTitle">Ratings</h3>
+      <div id="meRatings"></div>
+      <div id="meGraph"><svg viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Rating over time"></svg><p></p></div>
       <p id="aSync" class="aStatus">Your settings and progress are saved to your account.</p>
-      <div class="aRow"><button id="aProf" type="button">My profile</button><button id="aNow" type="button">Sync now</button><button id="aOutBtn" type="button">Sign out</button><button id="aClose" class="primary" type="button">Done</button></div>
+      <div class="aRow"><button id="aNow" type="button">Sync now</button><button id="aOutBtn" type="button">Sign out</button><button id="aClose" class="primary" type="button">Done</button></div>
       <div id="gLinkWrap" hidden><p class="aSub" style="margin:14px 0 8px">Link your Google account so you can sign in with it too.</p><div id="gLink"></div></div>
       <div class="aDanger"><button id="aDel" type="button">Delete my account</button></div>
     </div>
@@ -1210,14 +1326,6 @@ body.mode-cpu .varHelp:not(:empty),body.mode-two .varHelp:not(:empty),body.mode-
     <div class="pHead"><div id="prAv"></div><div class="pTitle"><h2 id="prName"></h2><div id="prStats" class="pSub"></div></div></div>
     <div id="prLive" class="pLive" hidden><span id="prDot" class="dot"></span><span id="prLiveTxt"></span><button id="prWatch" type="button" hidden>Watch live</button></div>
     <p id="prBioView" class="pBio" hidden></p>
-    <div id="prSelf" hidden>
-      <div class="aRow"><button id="prPick" type="button">Change photo</button><button id="prRemove" type="button">Remove photo</button></div>
-      <input id="prFile" type="file" accept="image/*" hidden>
-      <label class="pLabel" for="prBio">About you</label>
-      <textarea id="prBio" maxlength="160" rows="3" placeholder="Say something about yourself"></textarea>
-      <div class="pCount"><span id="prCount">0</span>/160</div>
-      <button id="prSave" class="primary" type="button">Save</button>
-    </div>
     <p id="prMsg" class="aErr" role="status"></p>
     <div class="aRow"><button id="prClose" type="button">Close</button></div>
   </div>
@@ -1231,7 +1339,7 @@ body.mode-cpu .varHelp:not(:empty),body.mode-two .varHelp:not(:empty),body.mode-
     <div class="setBody">
       <div class="setPane on" data-pane="appearance">
         <h3>Interface theme</h3>
-        <div class="selRow"><label>Theme <select id="optTheme"><option value="dark">Dark</option><option value="light">Light</option><option value="match">Match my board colors</option></select></label></div>
+        <div class="selRow"><label>Theme <select id="optTheme"><option value="frost">Frost glass</option><option value="dark">Dark</option><option value="light">Light</option><option value="match">Match my board colors</option></select></label></div>
         <div class="selRow"><label>Interface style <select id="optUi"><option value="modern">Modern</option><option value="classic">Classic</option></select></label></div>
         <h3>Accent color</h3>
         <div id="accents" class="accRow"></div>
@@ -2342,7 +2450,7 @@ function altStatus(){
   statusEl.textContent = st.msg || altTurnText();
 }
 function altRender(){ if (alt.kind === 'checkers') drRender(); else fpRender(); }
-function altAfter(){ alt.sel = null; alt.path = []; alt.waiting = false; altStatus(); altRender(); altMovesUI(); $('drawerStatus').textContent = statusEl.textContent; altNext(); }
+function altAfter(){ window.blAlt?.(); alt.sel = null; alt.path = []; alt.waiting = false; altStatus(); altRender(); altMovesUI(); $('drawerStatus').textContent = statusEl.textContent; altNext(); }
 function altNext(){
   const st = alt.st, g = alt.gen;
   if (st.over) return;
@@ -2846,7 +2954,7 @@ let mode = 'cpu', human = 'w', over = false, busy = false, gen = 0, drag = null;
 const DEFAULTS = {board:'slate', light:'#e1e4da', dark:'#6d8298', pieces:'cburnett', coords:true, hints:true,
   boardSize:100, focusClocks:true, focusDim:true, drawer:true,
   anim:'normal', hintStyle:'dots', autoQueen:false, input:'both', premove:true, marks:true, goCard:true, sound:true, volume:60, confetti:true, texture:'none', chat:'full', ui:'modern', accent:'amber',
-  hlLast:'#e3a83b', hlSel:'#e3a83b', hlCheck:'#d9534f', hlPre:'#4a90d9', theme:'dark',
+  hlLast:'#e3a83b', hlSel:'#e3a83b', hlCheck:'#d9534f', hlPre:'#4a90d9', theme:'frost',
   soundPack:'classic', fxBurst:false, fxCheckFx:false, fxMate:'off', fxBurstCol:'#ff7a45', fxKing:'#ff4d4d',
   botTime:false, fxGlow:false, fxAura:false, fxHover:false, fxDrop:false, fxOutline:false, fxMine:'#3ecf8e', fxOpp:'#ff9f43',
   accentHex:'#e3a83b', pieceTint:false, pieceW:'#ffffff', pieceB:'#000000', pieceWL:'#000000', pieceBL:'#ffffff', texInt:100,
@@ -3459,7 +3567,7 @@ function nameOf(c){
   if (mode === 'net'){
     const mine = c === human;
     const nm = mine ? (acctName() || 'You') : (cleanName(net && net.oppName) || 'Opponent');
-    const rt = net && net.rt && net.rt[mine ? 'me' : 'opp'], r = rt ? (rt[classOfTC(tc)] ? rt[classOfTC(tc)].r : 1200) : null;
+    const rt = net && net.rt && net.rt[mine ? 'me' : 'opp'], key = VAR !== 'std' ? 'v_' + VAR : classOfTC(tc), r = rt ? (rt[key] ? rt[key].r : 1200) : null;
     return nm + (r != null ? ' \u00B7 ' + r : '') + ` (${colorName(c)})`;
   }
   return colorName(c);
@@ -3675,6 +3783,9 @@ const THEMES = {
   dark:{bg:'#1b1c19', bgd:'#111210', panel:'#232420', line:'#3a3c35', ink:'#ebe8e0', muted:'#9b9b90', field:'#181916', surface:'#20211d',
         btn:'#2d2f2a', 'btn-hover':'#373932', card:'#2a2c27', 'card-on':'#33352e', hover:'#373932', toast:'#2b2d28',
         warn:'#f0867f', good:'#7bc88f', 'acc-text':'#e3a83b', 'c-inacc':'#f1c45b', 'c-mistake':'#f0924a', 'c-blunder':'#f0605d', scheme:'dark'},
+  frost:{bg:'#0b1424', bgd:'#060c17', panel:'#16223a', line:'#33455f', ink:'#eef5ff', muted:'#a9bbd6', field:'#101b30', surface:'#142036',
+        btn:'#223250', 'btn-hover':'#2d4166', card:'#1b2943', 'card-on':'#263a5e', hover:'#2d4166', toast:'#1b2943',
+        warn:'#ff9a94', good:'#7fe0a6', 'acc-text':'#7fd4ff', 'c-inacc':'#f1c45b', 'c-mistake':'#f0924a', 'c-blunder':'#ff7a77', scheme:'dark'},
   light:{bg:'#e6e3dc', bgd:'#c9c5ba', panel:'#f6f4ef', line:'#d2cec3', ink:'#22262d', muted:'#667080', field:'#ffffff', surface:'#eeebe4',
          btn:'#e3dfd5', 'btn-hover':'#d8d4c8', card:'#e8e4db', 'card-on':'#ddd8cb', hover:'#dedacf', toast:'#ffffff',
          warn:'#c0392b', good:'#2e8b57', 'acc-text':'#9a6a0b', 'c-inacc':'#a87a06', 'c-mistake':'#c4601a', 'c-blunder':'#c0392b', scheme:'light'}
@@ -3700,7 +3811,7 @@ function matchTheme(){
   });
 }
 function applyTheme(){
-  const t = S.theme === 'light' ? THEMES.light : S.theme === 'match' ? matchTheme() : THEMES.dark;
+  const t = S.theme === 'light' ? THEMES.light : S.theme === 'match' ? matchTheme() : S.theme === 'frost' ? THEMES.frost : THEMES.dark;
   const root = document.documentElement;
   for (const k of Object.keys(t)) if (k !== 'scheme') root.style.setProperty('--' + k, t[k]);
   root.style.colorScheme = t.scheme;
@@ -3728,7 +3839,7 @@ function loadSettings(){
   if (['off', 'fast', 'normal', 'slow'].includes(v.anim)) S.anim = v.anim;
   if (['dots', 'ring', 'tint'].includes(v.hintStyle)) S.hintStyle = v.hintStyle;
   if (['both', 'click', 'drag'].includes(v.input)) S.input = v.input;
-  if (['dark', 'light', 'match'].includes(v.theme)) S.theme = v.theme;
+  if (['frost', 'dark', 'light', 'match'].includes(v.theme)) S.theme = v.theme;
   if (v.textCol === '' || HEX.test(v.textCol)) S.textCol = v.textCol;
   if (typeof v.font === 'string' && FONTS[v.font]) S.font = v.font;
   if (Number.isFinite(+v.fontSize)) S.fontSize = Math.min(130, Math.max(80, Math.round(+v.fontSize)));
@@ -5192,12 +5303,12 @@ function retryExit(){ AN.retry = null; AN.judging = false; anaGo(AN.node); }
 function resultTag(){
   const t = VAR !== 'std' ? null : termInfo(cur);
   if (t) return t.win === 100 ? '1-0' : t.win === 0 ? '0-1' : '1/2-1/2';
-  const s = result || '';
+  const s = result || (over ? statusEl.textContent : '');   // variant endings only live in the status line
   let m = s.match(/(White|Black) wins/);
   if (m) return m[1] === 'White' ? '1-0' : '0-1';
   m = s.match(/(White|Black) (resigned|ran out of time)/);
   if (m) return m[1] === 'White' ? '0-1' : '1-0';
-  if (/Draw/.test(s) || (over && /\bDraw\b/.test(statusEl.textContent))) return '1/2-1/2';
+  if (/\bdraw\b/i.test(s)) return '1/2-1/2';
   return '*';
 }
 async function analyzeCurrentGame(){
@@ -5521,16 +5632,18 @@ async function flushReports(){
   } finally { flushingReports = false; }
 }
 function reportOnline(res, plies, pgn){
-  if (mode !== 'net' || !net || !net.gid || alt.on || VAR !== 'std' || res === '*') return;
+  if (mode !== 'net' || !net || !net.gid || res === '*' || (alt.on && alt.kind !== 'checkers')) return;
+  const variant = alt.on ? 'checkers' : VAR !== 'std' ? VAR : null;
   const opp = cleanName(net.oppName), me = acctName();
   if (!opp || !me || opp.toLowerCase() === me.toLowerCase()) return;   // both players need to be signed in
-  queueReport({gid:net.gid, body:{gid:net.gid, kind:'chess', color:human, result:res, opp, tc:{min:tc.min, inc:tc.inc}, plies, pgn}});
+  queueReport({gid:net.gid, body:{gid:net.gid, kind:'chess', color:human, result:res, opp, tc:{min:tc.min, inc:tc.inc}, plies, pgn:variant ? '' : pgn, variant}});
   flushReports();
   const gid = net.gid;
   trackRating(gid, () => !!net && net.gid === gid, (t, c) => setGoRate(gid, t, c));
 }
 setTimeout(flushReports, 4000);
 function recordGame(){
+  if (log.length >= 2 && VAR !== 'std' && !alt.on) reportOnline(resultTag(), log.length, '');
   if (log.length < 2 || VAR !== 'std') return;
   const names = playerNames(), res = resultTag();
   const rec = {
@@ -5635,6 +5748,7 @@ function renderHist(){
 }
 // ----- online games and ratings (kept on the account, confirmed by both players) -----
 const OL_NAMES = {bullet:'Bullet', blitz:'Blitz', rapid:'Rapid', classical:'Classical', battle:'Puzzle Battle'};
+for (const [k, n] of Object.entries({...VARS, checkers:'Checkers'})) if (k !== 'std') OL_NAMES['v_' + k] = n;
 const olS = {name:'', games:[], opps:new Set(), more:false, busy:false};
 async function olLoad(more){
   const note = $('olNote'), box = $('olBox');
@@ -5701,7 +5815,7 @@ function olDraw(r){
       }
     } else { res.textContent = g.status === 'pending' ? 'Pending' : 'Disputed'; res.classList.add('p'); }
     row.append(left, res);
-    if (g.kind === 'chess'){
+    if (g.kind === 'chess' && !g.cls.startsWith('v_')){
       const ra = document.createElement('div'); ra.className = 'ra';
       for (const [lab, act] of [['Analyze', 'an'], ['Copy PGN', 'cp']]){
         const b = document.createElement('button'); b.textContent = lab; b.dataset.act = act; b.dataset.gid = g.gid; ra.appendChild(b);
@@ -6381,7 +6495,7 @@ function puzRate(score){
   const exp = 1 / (1 + Math.pow(10, (puz.p.rating - puzStats.rating) / 400));
   const delta = Math.round((puzStats.attempts < 20 ? 40 : 24) * (score - exp));
   puzStats.rating = Math.max(400, puzStats.rating + delta);
-  puzStats.attempts++; puz.delta = delta; savePuz();
+  puzStats.attempts++; puz.delta = delta; savePuz(); window.blPoint?.('Puzzles', puzStats.rating);
 }
 let puz = null;
 
@@ -8995,7 +9109,7 @@ if (battleMatch){
 <script>
 (() => {
   'use strict';
-  const KEYS = ['chessfile.settings','chessfile.bot','chessfile.games','chessfile.puz','chessfile.puz.kind','chessfile.puz.theme','chessfile.runs','chessfile.run.cfg','chessfile.ui','chessfile.live','chessfile.train'];
+  const KEYS = ['chessfile.settings','chessfile.bot','chessfile.games','chessfile.puz','chessfile.puz.kind','chessfile.puz.theme','chessfile.runs','chessfile.run.cfg','chessfile.ui','chessfile.live','chessfile.train','chessfile.elo'];
   const META = 'chessfile.sync.meta', WHO = 'chessfile.sync.user', NAME = 'chessfile.acct';
   const $ = id => document.getElementById(id);
   let user = null, pushTimer = 0, busy = false, authMode = 'in', gId = null, gCred = null, gReady = false, gLinked = false;
@@ -9112,9 +9226,58 @@ if (battleMatch){
     if (user) { $('aHello').textContent = 'Signed in as ' + user; $('aSync').textContent = 'Your settings and progress are saved to your account.'; }
     else { $('aErr').textContent = ''; $('aPass').value = ''; }
     dlg().hidden = false;
-    if (!user) setTimeout(() => $('aUser').focus(), 30);
+    if (user) loadMe(); else if (!dlg().classList.contains('blInline')) setTimeout(() => $('aUser').focus(), 30);
   }
-  const closeDialog = () => { dlg().hidden = true; };
+  // on the Profile page the panel is part of the page, so "closing" it just redraws it
+  const closeDialog = () => { if (dlg().classList.contains('blInline')) showDialog(); else dlg().hidden = true; };
+
+  // ----- your own photo, description and ratings -----
+  let me = null, mePick = 'blitz';
+  const meSay = (t, err) => { const m = $('meMsg'); m.textContent = t || ''; m.style.color = err ? '#e5645a' : ''; };
+  function mePhoto(av) {
+    $('meAv').replaceChildren(avatarNode(user, av, true));
+    $('prRemove').hidden = !av;
+  }
+  async function loadMe() {
+    const who = user;
+    if (!me || me.who !== who) {   // never show the last player's details
+      me = { who, ratings: {}, history: {} };
+      $('prBio').value = ''; $('prCount').textContent = '0'; $('meSub').textContent = ''; mePhoto(0); meSay('');
+    }
+    meRatings();
+    const typed = $('prBio').value;
+    try {
+      const [p, h] = await Promise.all([api('/api/profile/' + encodeURIComponent(who)), api('/api/games/history')]);
+      if (who !== user) return;
+      me = { who, ratings: h.ratings, history: h.history, puzzle: p.rating };
+      if ($('prBio').value === typed) { $('prBio').value = p.bio || ''; $('prCount').textContent = $('prBio').value.length; }
+      $('meSub').textContent = p.joined ? 'Joined ' + new Date(p.joined).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : '';
+      mePhoto(p.av); meRatings();
+    } catch (e) { meSay(e.status === 401 ? 'Your session ended. Sign in again.' : 'Could not load your profile. Try again in a moment.', true); }
+  }
+  function meRatings() {
+    let local = {}; try { local = JSON.parse(rd('chessfile.elo') || '{}') || {}; } catch (e) {}
+    const puz = Array.isArray(local.puzzles) ? local.puzzles : [];
+    const keys = ['bullet', 'blitz', 'rapid', 'classical', 'puzzles', 'battle', 'fps', ...Object.keys(OL_NAMES).filter(k => k.startsWith('v_'))];
+    const names = { ...OL_NAMES, puzzles: 'Puzzles', fps: 'FPS chess' };
+    const value = k => k === 'puzzles' ? me.puzzle || puz[puz.length - 1] : k === 'fps' ? null : me.ratings[k] && me.ratings[k].r;
+    const box = $('meRatings'); box.replaceChildren();
+    for (const k of keys) {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', k === mePick);
+      const n = document.createElement('b'); n.textContent = value(k) || (k === 'puzzles' || k === 'fps' ? '\u2013' : 1200);
+      b.append(n, names[k]); b.onclick = () => { mePick = k; meRatings(); }; box.appendChild(b);
+    }
+    const h = (k => k === 'puzzles' ? puz : me.history[k] || [])(mePick);
+    const lo = Math.min(...h) - 20, hi = Math.max(...h) + 20;
+    const xy = h.map((v, i) => (i * 600 / Math.max(1, h.length - 1)).toFixed(1) + ',' + (132 - (v - lo) / (hi - lo) * 124).toFixed(1)).join(' ');
+    const svg = $('meGraph').querySelector('svg');
+    svg.style.display = h.length > 1 ? '' : 'none';
+    svg.innerHTML = h.length > 1 ? '<polygon points="0,140 ' + xy + ' 600,140" fill="var(--amber)" opacity=".15"/><polyline points="' + xy + '" fill="none" stroke="var(--amber)" stroke-width="3" vector-effect="non-scaling-stroke"/>' : '';
+    $('meGraph').querySelector('p').textContent =
+      mePick === 'fps' ? 'FPS chess is not rated yet.' :
+      h.length > 1 ? names[mePick] + ': best ' + Math.max(...h) + ' over the last ' + (h.length - 1) + (mePick === 'puzzles' ? ' puzzles.' : ' rated games.') :
+      mePick === 'puzzles' ? 'Solve a couple of puzzles to start this graph.' : 'No rated ' + names[mePick] + ' games yet. Only online games against people count.';
+  }
 
   async function submit() {
     if (busy) return;
@@ -9231,7 +9394,7 @@ if (battleMatch){
 
 
   // ----- profiles -----
-  let myAv = 0, prName = '', prSelf = false;
+  let prName = '', prSelf = false;
   const prDlg = () => $('prDlg');
   const hueOf = n => { let h = 0; for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360; return h; };
   function avatarNode(name, av, big) {
@@ -9277,7 +9440,7 @@ if (battleMatch){
     prName = name; prSelf = !!user && name.toLowerCase() === user.toLowerCase();
     $('prName').textContent = name; $('prStats').textContent = ''; prSay('');
     $('prAv').replaceWith(Object.assign(avatarNode(name, 0, true), { id: 'prAv' }));
-    $('prSelf').hidden = !prSelf; $('prBioView').hidden = true;
+    $('prBioView').hidden = true;
     prDlg().hidden = false; prLive();
     try {
       const r = await api('/api/profile/' + encodeURIComponent(name));
@@ -9285,12 +9448,11 @@ if (battleMatch){
       $('prAv').replaceWith(Object.assign(avatarNode(r.name, r.av, true), { id: 'prAv' }));
       const bits = [];
       if (r.rating) bits.push('Puzzles ' + r.rating);
-      for (const [k, lab] of [['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapid', 'Rapid'], ['classical', 'Classical'], ['battle', 'Battle']]) if (r.ratings && r.ratings[k]) bits.push(lab + ' ' + r.ratings[k].r);
+      for (const [k, lab] of Object.entries(OL_NAMES)) if (r.ratings && r.ratings[k]) bits.push(lab + ' ' + r.ratings[k].r);
       if (r.rush) bits.push('Rush best ' + r.rush);
       if (r.joined) bits.push('Joined ' + new Date(r.joined).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }));
       $('prStats').textContent = bits.join(' \u00B7 ');
-      if (prSelf) { $('prBio').value = r.bio || ''; $('prCount').textContent = ($('prBio').value || '').length; myAv = r.av; }
-      else { $('prBioView').textContent = r.bio || 'No description yet.'; $('prBioView').hidden = false; }
+      $('prBioView').textContent = r.bio || 'No description yet.'; $('prBioView').hidden = false;
     } catch (e) { prSay(e.status ? e.message : 'Could not reach the server.', true); }
   }
   const closeProfile = () => { prDlg().hidden = true; };
@@ -9308,7 +9470,7 @@ if (battleMatch){
   }
   async function pickPhoto(file) {
     if (!file) return;
-    prSay('Processing\u2026');
+    meSay('Processing\u2026');
     try {
       const bmp = await loadBitmap(file), S = 160;
       const c = document.createElement('canvas'); c.width = c.height = S;
@@ -9316,18 +9478,17 @@ if (battleMatch){
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, S, S);
       ctx.drawImage(bmp, (bmp.width - m) / 2, (bmp.height - m) / 2, m, m, 0, 0, S, S);
       const r = await api('/api/profile/avatar', 'POST', { image: c.toDataURL('image/jpeg', 0.85) });
-      myAv = r.av; $('prAv').replaceWith(Object.assign(avatarNode(prName, r.av, true), { id: 'prAv' }));
-      prSay('Photo updated.'); if (fr) frRender();
-    } catch (e) { prSay(e.status ? e.message : 'That file could not be used as a photo.', true); }
+      mePhoto(r.av); meSay('Photo updated.'); if (fr) frRender();
+    } catch (e) { meSay(e.status ? e.message : 'That file could not be used as a photo.', true); }
     $('prFile').value = '';
   }
   async function removePhoto() {
-    try { await api('/api/profile/avatar/delete', 'POST', {}); myAv = 0; $('prAv').replaceWith(Object.assign(avatarNode(prName, 0, true), { id: 'prAv' })); prSay('Photo removed.'); }
-    catch (e) { prSay(e.status ? e.message : 'Could not reach the server.', true); }
+    try { await api('/api/profile/avatar/delete', 'POST', {}); mePhoto(0); meSay('Photo removed.'); }
+    catch (e) { meSay(e.status ? e.message : 'Could not reach the server.', true); }
   }
   async function saveBio() {
-    try { const r = await api('/api/profile', 'POST', { bio: $('prBio').value }); $('prBio').value = r.bio; $('prCount').textContent = r.bio.length; prSay('Saved.'); }
-    catch (e) { prSay(e.status ? e.message : 'Could not reach the server.', true); }
+    try { const r = await api('/api/profile', 'POST', { bio: $('prBio').value }); $('prBio').value = r.bio; $('prCount').textContent = r.bio.length; meSay('Saved.'); }
+    catch (e) { meSay(e.status ? e.message : 'Could not reach the server.', true); }
   }
 
 
@@ -9653,7 +9814,6 @@ if (battleMatch){
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden' && user) { clearTimeout(pushTimer); push(true).catch(() => {}); }
     });
-    $('aProf').onclick = () => { if (user) openProfile(user); };
     $('prWatch').onclick = () => { const n = prName; closeProfile(); watchFriend(n); };
     $('prClose').onclick = closeProfile; $('prPick').onclick = () => $('prFile').click(); $('prRemove').onclick = removePhoto; $('prSave').onclick = saveBio;
     $('prFile').addEventListener('change', () => pickPhoto($('prFile').files[0]));
@@ -9679,7 +9839,7 @@ if (battleMatch){
     if (user) {   // check the session is still good, then pull anything newer from other devices
       api('/api/me').then(async r => {
         if (!r.user) { user = null; wr(NAME, null); paintButton(); return; }
-        user = r.user; gLinked = !!r.google; myAv = r.av || 0; wr(NAME, user); paintButton(); frLoad();
+        user = r.user; gLinked = !!r.google; wr(NAME, user); paintButton(); frLoad();
         if (gReady) $('gLinkWrap').hidden = gLinked;
         if (await sync()) reloadOnce();
       }).catch(() => {});
@@ -10260,6 +10420,448 @@ open.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy
 open.onclick = () => { q('scDlg').hidden = false; q('scUser').focus(); };
 q('statsBtn').before(open);
 q('scClose').onclick = () => { q('scDlg').hidden = true; run++; Eng.stop(); };
+})();
+</script>
+<canvas id="blBg" aria-hidden="true"></canvas>
+<div id="home"><div id="blMain">
+<header><div class="brand"><b>??</b>Blunderland</div><nav><button data-go="#frBtn">Friends</button><button data-go="#statsBtn">Stats</button><button data-go="#acctBtn">Account</button><button data-go="#setBtn">Settings</button></nav></header>
+<h2>Your move.</h2><p>Your queen is probably hanging. Pick a game anyway.</p><div class="blGrid"></div></div></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), home = $('home'), app = document.querySelector('.app');
+  const show = on => { home.hidden = !on; document.documentElement.classList.toggle('blhome', on); if (app) app.inert = on; if (on) home.querySelector('.t').focus({preventScroll:true}); };
+  const click = q => document.querySelector(q)?.click();
+  const tab = m => () => { show(false); click('#modeTabs [data-m="' + m + '"]'); };
+  [['\u265E','Play','Bots, friends, online', tab('play')],
+   ['\u265B','Puzzles','Rush, Armageddon, Battle', tab('puz')],
+   ['\u265D','Train','Vision, memory, endgames, openings', tab('train')],
+   ['\u265C','Variants','Chess960, atomic, dice and more', () => { tab('play')(); $('variant').focus(); }],
+   ['\u265A','FPS chess','Capture it? Shoot for it.', () => { location.href = 'fps.html'; }],
+   ['\u265F\uFE0E','Analysis','Find out where it went wrong', () => { show(false); const b = document.querySelectorAll('#modeTabs button')[3]; b?.click(); }]
+  ].forEach(([g,n,d,fn]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 't';
+    b.innerHTML = '<i aria-hidden="true">' + g + '</i><strong>' + n + '</strong><span>' + d + '</span>';
+    b.onclick = fn; home.querySelector('.blGrid').appendChild(b);
+  });
+  home.querySelectorAll('[data-go]').forEach(b => b.onclick = () => click(b.dataset.go));
+  const friends = () => home.querySelector('[data-go="#frBtn"]').hidden = $('frBtn').hidden;
+  new MutationObserver(friends).observe($('frBtn'), {attributes:true}); friends();
+  window.blShow = show;
+  $('blHome').onclick = () => show(true);
+  show(!location.hash);
+
+  // one-time switch to Frost glass for people with an older saved theme
+  try { if (!localStorage.getItem('blunderland.frost')) { const t = $('optTheme'); t.value = 'frost'; t.dispatchEvent(new Event('input',{bubbles:true})); t.dispatchEvent(new Event('change',{bubbles:true})); $('accents').children[1]?.click(); localStorage.setItem('blunderland.frost','1'); } } catch (e) {}
+
+  // ----- backgrounds -----
+  const DEF = {type:'snow', amount:40, speed:35, size:40, glow:60, dim:45, blur:0};
+  let o = {...DEF}, img = '';
+  try { o = {...DEF, ...JSON.parse(localStorage.getItem('blunderland.bg') || '{}')}; img = localStorage.getItem('blunderland.bgimg') || ''; } catch (e) {}
+  const save = () => { try { localStorage.setItem('blunderland.bg', JSON.stringify(o)); } catch (e) {} };
+  const c = $('blBg'), x = c.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const pic = new Image(); if (img) pic.src = img; pic.onload = () => draw(0);
+  let W, H, P = [], bolt = null, next = 2, last = 0;
+  const R = Math.random;
+  function reset(){
+    W = c.width = innerWidth; H = c.height = innerHeight; bolt = null;
+    const n = o.type === 'aurora' ? 3 + Math.round(o.amount / 20) : 20 + o.amount * 3;
+    P = Array.from({length:n}, () => ({x:R()*W, y:R()*H, r:.4 + R(), p:R()*7}));
+    draw(0);
+  }
+  function dot(p, col, r){ x.fillStyle = col; x.shadowColor = col; x.shadowBlur = o.glow / 5; x.beginPath(); x.arc(p.x, p.y, r, 0, 7); x.fill(); }
+  function draw(dt){
+    x.clearRect(0,0,W,H); x.shadowBlur = 0; x.globalAlpha = 1;
+    const t = performance.now() / 1000, v = o.speed * dt, k = .5 + o.size / 25;
+    if (o.type === 'custom' && pic.width) {
+      const m = Math.max(W / pic.width, H / pic.height);
+      x.filter = 'blur(' + o.blur / 5 + 'px)'; x.drawImage(pic, (W - pic.width*m)/2, (H - pic.height*m)/2, pic.width*m, pic.height*m); x.filter = 'none';
+      x.fillStyle = 'rgba(0,0,0,' + o.dim / 100 + ')'; x.fillRect(0,0,W,H);
+    }
+    if (o.type === 'snow' || o.type === 'embers') for (const p of P) {
+      const up = o.type === 'embers' ? -1 : 1;
+      p.y = (p.y + up * v * p.r * 2 + H) % H; p.x = (p.x + Math.sin(t + p.p) * dt * 15 + W) % W;
+      dot(p, up > 0 ? '#eaf6ff' : '#ff9a3c', p.r * k);
+    }
+    if (o.type === 'rain') { x.strokeStyle = '#9cc4ff'; x.shadowColor = '#9cc4ff'; x.shadowBlur = o.glow / 8; x.lineWidth = k * .5; x.globalAlpha = .6;
+      for (const p of P) { p.y = (p.y + v * 14 * p.r) % (H + 40); x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x - 2, p.y - 8 * k * p.r); x.stroke(); } }
+    if (o.type === 'code') { const M = ['e4','Nf3','O-O','??','!!','Qh5','Bxf7+','#','d5','Rxe8'], fs = 9 + o.size / 6;
+      x.font = fs + 'px monospace';
+      P.slice(0, P.length >> 1).forEach((p, i) => { p.y = (p.y + v * 3 * p.r) % (H + fs * 6);
+        for (let j = 0; j < 5; j++) { const m = M[(i + j) % M.length]; x.globalAlpha = 1 - j / 5; x.fillStyle = x.shadowColor = m === '??' ? '#ff6b6b' : '#6dffb0'; x.shadowBlur = o.glow / 8; x.fillText(m, p.x, p.y - j * fs * 1.2); } }); }
+    if (o.type === 'flies') for (const p of P) { p.p += dt * (R() - .5) * 6; p.x = (p.x + Math.cos(p.p) * v * .8 + W) % W; p.y = (p.y + Math.sin(p.p) * v * .8 + H) % H;
+      x.globalAlpha = .3 + .7 * Math.abs(Math.sin(t * 1.5 + p.r * 9)); dot(p, '#e8ff7a', p.r * k); }
+    if (o.type === 'bubbles') { x.strokeStyle = '#a8e4ff'; x.shadowColor = '#a8e4ff'; x.shadowBlur = o.glow / 6; x.globalAlpha = .55; x.lineWidth = 1.2;
+      for (const p of P) { const r = p.r * k * 4; p.y -= v * p.r * 1.5; if (p.y < -r) p.y = H + r; x.beginPath(); x.arc(p.x + Math.sin(t + p.p) * 8, p.y, r, 0, 7); x.stroke(); } }
+    if (o.type === 'meteors') P.slice(0, 3 + o.amount / 8 | 0).forEach(p => { p.x -= v * 8 * p.r; p.y += v * 4 * p.r;
+      if (p.y > H + 100 || p.x < -200) { p.x = R() * W * 1.5; p.y = -R() * H; }
+      const L = 40 + o.size * 2, g = x.createLinearGradient(p.x, p.y, p.x + L, p.y - L / 2); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(120,180,255,0)');
+      x.strokeStyle = g; x.shadowColor = '#8fc4ff'; x.shadowBlur = o.glow / 4; x.lineWidth = k; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x + L, p.y - L / 2); x.stroke(); });
+    if (o.type === 'stars') for (const p of P) { x.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * o.speed / 40 + p.p)); dot(p, '#fff6d8', p.r * k * .6); }
+    if (o.type === 'aurora') P.forEach((p, i) => {
+      const cx = p.x + Math.sin(t * o.speed / 120 + p.p) * W * .2, cy = H * .25 + Math.cos(t * o.speed / 150 + p.p) * H * .2, r = 150 + o.size * 5;
+      const hue = 150 + (i * 47) % 140, g = x.createRadialGradient(cx,cy,0,cx,cy,r);
+      g.addColorStop(0, 'hsla(' + hue + ',90%,60%,' + (.08 + o.glow / 400) + ')'); g.addColorStop(1, 'hsla(' + hue + ',90%,60%,0)');
+      x.fillStyle = g; x.fillRect(cx-r, cy-r, r*2, r*2);
+    });
+    if (o.type === 'lightning' && !calm.matches) {
+      next -= dt;
+      if (next <= 0) {
+        const make = (px, py, len) => { const a = [[px,py]]; while (py < len) { px += (R() - .5) * 70; py += 15 + R() * 35; a.push([px,py]); } return a; };
+        const main = make(R() * W, 0, H * (.5 + R() * .5)), from = main[main.length >> 1];
+        bolt = {paths:[main, make(from[0], from[1], from[1] + H * .2)], life:1};
+        next = 2.5 + (100 - o.amount) / 15 + R() * 2;   // never faster than every 2.5 s
+      }
+      if (bolt) {
+        x.fillStyle = 'rgba(150,180,255,' + bolt.life * o.glow / 900 + ')'; x.fillRect(0,0,W,H);
+        x.strokeStyle = '#dbe7ff'; x.shadowColor = '#7fa8ff'; x.shadowBlur = o.glow / 3; x.globalAlpha = bolt.life;
+        bolt.paths.forEach((a, i) => { x.lineWidth = k * (i ? .6 : 1.4); x.beginPath(); a.forEach(([px,py], j) => j ? x.lineTo(px,py) : x.moveTo(px,py)); x.stroke(); });
+        bolt.life -= dt * (.6 + o.speed / 40); if (bolt.life <= 0) bolt = null;
+      }
+    }
+    x.globalAlpha = 1;
+  }
+  function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; if (!document.hidden && !calm.matches && o.type !== 'custom' && o.type !== 'none') draw(dt); requestAnimationFrame(loop); }
+  addEventListener('resize', reset);
+
+  // ----- settings controls -----
+  const box = document.createElement('div'); box.id = 'blBgSet';
+  box.innerHTML = '<h3>Background</h3><label>Effect <select data-k="type"><option value="snow">Snow</option><option value="lightning">Lightning</option><option value="aurora">Aurora</option><option value="stars">Starfield</option><option value="embers">Embers</option><option value="rain">Rain</option><option value="code">Notation rain</option><option value="flies">Fireflies</option><option value="bubbles">Bubbles</option><option value="meteors">Meteors</option><option value="custom">My own picture</option><option value="none">None</option></select></label>'
+    + [['amount','Amount'],['speed','Speed'],['size','Size'],['glow','Glow'],['dim','Darken picture'],['blur','Blur picture']].map(([k,n]) => '<label>' + n + ' <input type="range" min="0" max="100" data-k="' + k + '"></label>').join('')
+    + '<label>Upload picture <input type="file" accept="image/*"></label><p role="status"></p>';
+  document.querySelector('.setPane[data-pane="appearance"]').prepend(box);
+  const msg = box.querySelector('p');
+  function sync(){
+    box.querySelectorAll('[data-k]').forEach(e => e.value = o[e.dataset.k]);
+    box.querySelectorAll('input[type=range]').forEach(e => { const k = e.dataset.k, pick = k === 'dim' || k === 'blur'; e.parentNode.hidden = o.type === 'none' || pick !== (o.type === 'custom'); });
+    box.querySelector('[type=file]').parentNode.hidden = o.type !== 'custom';
+  }
+  box.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; e.stopPropagation(); o[k] = k === 'type' ? e.target.value : +e.target.value; save(); sync(); reset(); });
+  box.querySelector('[type=file]').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => {
+      const m = Math.min(1, 1920 / im.width), k = document.createElement('canvas'); k.width = im.width * m; k.height = im.height * m;
+      k.getContext('2d').drawImage(im, 0, 0, k.width, k.height); URL.revokeObjectURL(url);
+      pic.src = k.toDataURL('image/jpeg', .82);
+      try { localStorage.setItem('blunderland.bgimg', pic.src); msg.textContent = 'Picture saved on this device.'; }
+      catch (err) { msg.textContent = 'Picture is showing, but there is no room to save it. Try a smaller one.'; }
+    };
+    im.onerror = () => { msg.textContent = 'That file could not be read as a picture.'; };
+    im.src = url;
+  };
+  sync(); reset(); requestAnimationFrame(loop);
+
+  // ----- tap chips instead of dropdowns -----
+  const chips = [['opp', ['vs Computer','Same screen','Online']], ['tc', null], ['puzKind', null], ['diff', null]].map(([id, names]) => {
+    const sel = $(id), row = document.createElement('div'); row.className = 'blChips';
+    [...sel.options].forEach((op, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = names ? names[i] : op.text.replace(/ \(.*\)/, '').replace(/ min/g, '').replace(/ s$/, '').replace('Unlimited', '\u221E'); b.title = op.text;
+      b.onclick = e => { e.preventDefault(); sel.value = op.value; sel.dispatchEvent(new Event('input', {bubbles:true})); sel.dispatchEvent(new Event('change', {bubbles:true})); paint(); };
+      row.appendChild(b); });
+    sel.style.display = 'none'; sel.after(row);
+    sel.parentNode.addEventListener('click', e => { if (e.target === sel.parentNode) e.preventDefault(); });
+    const paint = () => [...row.children].forEach((b, i) => { b.setAttribute('aria-pressed', sel.options[i].value === sel.value); b.disabled = sel.disabled; });
+    paint(); return paint;
+  });
+  setInterval(() => chips.forEach(f => f()), 400);
+})();
+</script>
+<nav id="blTop" aria-label="Main"></nav>
+<div id="blTrain" hidden><h2>Train your brain. Allegedly.</h2><div></div></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), top = $('blTop'), train = $('blTrain'), html = document.documentElement;
+  const MODE = {play:'play', puzzles:'puz', train:'train', analysis:'ana', editor:'editor', game:'play', themes:'puzzles', variants:'play'};
+  const set = (id, v) => { const e = $(id); e.value = v; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); };
+  const tabBtn = p => [...document.querySelectorAll('#modeTabs button')][['play','puzzles','train','analysis','editor'].indexOf(MODE[p] === 'puz' ? 'puzzles' : p === 'game' ? 'play' : p)];
+  const showTrain = on => { train.hidden = !on; html.classList.toggle('bltrain', on); };
+  const wide = () => matchMedia('(min-width:961px)').matches && html.dataset.ui === 'modern';
+  const pages = () => { ['blLobby','blThemes','blVariants','blProfile'].forEach(i => { if ($(i)) $(i).hidden = true; }); html.classList.remove('blpage'); };
+  const open = id => { if (!$(id)) return; $(id).hidden = false; html.classList.add('blpage'); };
+  function go(page, push = true){
+    showTrain(false); pages(); window.blProfileClose?.();
+    if (page === 'profile' && wide()) { window.blShow(false); open('blProfile'); window.blProfileOpen?.();
+      if (push && location.hash !== '#profile') history.pushState(null, '', '#profile');
+      top.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === page)); return; }
+    if (!page) window.blShow(true);
+    else if (MODE[page]) { window.blShow(false); tabBtn(page)?.click(); if (page === 'train') showTrain(wide());
+      if (page === 'play' && wide()) open('blLobby');
+      if (page === 'themes' && wide()) open('blThemes');
+      if (page === 'variants' && wide()) open('blVariants'); }
+    else return;
+    if (push && location.hash !== '#' + page) history.pushState(null, '', page ? '#' + page : location.pathname);
+    top.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === (page === 'game' ? 'play' : page === 'themes' ? 'puzzles' : page)));
+    window.blArrange?.();
+  }
+  addEventListener('popstate', () => go(location.hash.slice(1), false));
+
+  const btn = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = () => { fn(); const m = b.closest('.blM'); if (m) { m.classList.add('shut'); b.blur(); } }; return b; };
+  const menu = (name, page, items) => {
+    const m = document.createElement('div'); m.className = 'blM';
+    const head = btn(name + ' \u25BE', () => go(page)); head.dataset.page = page;
+    const d = document.createElement('div'); d.className = 'blD'; items.forEach(([t, fn]) => d.appendChild(btn(t, fn)));
+    m.append(head, d); m.onmouseleave = head.onmouseenter = () => m.classList.remove('shut'); top.appendChild(m);
+  };
+  const logo = btn('', () => go('')); logo.className = 'blLogo'; logo.innerHTML = '<b>??</b>Blunderland'; top.appendChild(logo);
+  const opts = id => [...$(id).options];
+  menu('Play', 'play', [
+    ...['vs Computer','Same screen','Online'].map((t, i) => [t, () => { go('game'); if ($('variant').value !== opts('variant')[0].value) set('variant', opts('variant')[0].value); set('opp', opts('opp')[i].value); }]),
+    ['FPS chess', () => { location.href = 'fps.html'; }]
+  ]);
+  { const b = btn('Variants', () => go('variants')); b.dataset.page = 'variants'; top.appendChild(b); }
+  menu('Puzzles', 'puzzles', [...opts('puzKind').map(o => [o.text, () => { go('puzzles'); set('puzKind', o.value); }]), ['Puzzle themes', () => go('themes')]]);
+  const drills = () => [...document.querySelectorAll('.trGames .trCard')];
+  const DR = [['Find the square','Vision'],['Name the square','Vision'],['Square colour','Vision'],['Click the square','Aim'],['Make the move','Aim'],['Recreate the position','Memory'],['Endgames','Endgames'],['Opening trainer','Openings']];
+  const pick = i => { go('train'); showTrain(false); drills()[i]?.click(); };
+  menu('Train', 'train', DR.map(([n], i) => [n, () => pick(i)]));
+  DR.forEach(([n, cat], i) => { const b = btn(n, () => pick(i)), sp = document.createElement('span'); sp.textContent = cat; b.appendChild(sp); train.lastElementChild.appendChild(b); });
+  for (const [t, p] of [['Analysis','analysis'], ['Editor','editor']]) { const b = btn(t, () => go(p)); b.dataset.page = p; top.appendChild(b); }
+  const gap = document.createElement('span'); gap.style.flex = '1'; top.appendChild(gap);
+  for (const [t, id] of [['Flip','flipBtn'], ['Focus (Z)','focusBtn'], ['Settings','setBtn']]) {
+    const b = btn(t, () => $(id).click()); if (id === 'setBtn') { const pr = btn('Profile', () => go('profile')); pr.dataset.page = 'profile'; top.appendChild(pr); } top.appendChild(b);
+  }
+
+  // home tiles also get their own address
+  const tiles = ['play','puzzles','train','play',null,'analysis'];
+  document.querySelectorAll('#home .t').forEach((t, i) => { if (!tiles[i]) return; const old = t.onclick; t.onclick = () => { go(i === 3 ? 'variants' : tiles[i]); }; });
+  $('blHome').onclick = () => go('');
+  if (MODE[location.hash.slice(1)]) go(location.hash.slice(1), false);
+})();
+</script>
+<style>
+#blLobby,#blThemes{display:none;position:fixed;inset:0;z-index:50;overflow:auto;padding:88px 24px 30px;color:var(--ink);font-family:system-ui,sans-serif}
+#blLobby:not([hidden]),#blThemes:not([hidden]){display:block}
+html.blpage .app{visibility:hidden}
+.blWrap{max-width:1100px;margin:auto}
+#blLobby .blWrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+.blTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#blThemes .blTiles{grid-template-columns:repeat(3,1fr)}
+.blSide{display:flex;flex-direction:column;gap:12px;justify-content:center}
+:is(#blLobby,#blThemes) button{font:600 1.05rem system-ui,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--card) 75%,transparent);border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;transition:.2s}
+:is(#blLobby,#blThemes) button:hover{transform:translateY(-4px);border-color:var(--amber);box-shadow:0 0 22px color-mix(in srgb,var(--amber) 45%,transparent)}
+#blLobby .blTiles button{min-height:118px;font-size:2rem;font-weight:400}
+#blLobby .blTiles span{display:block;font-size:1rem;color:var(--muted)}
+#blThemes h2{font-size:2.2rem;margin:0 0 18px}
+#blL,#blR{display:none}
+@media (min-width:961px){
+ html[data-ui="modern"].blcols:not(.focus) body{--bd:min(calc(var(--bdmax) * var(--bscale)),calc(100vw - 720px),calc(100vh - 190px));padding:76px 20px 20px}
+ html[data-ui="modern"].blcols:not(.focus) .app{display:grid;grid-template-columns:310px var(--bd) 330px;justify-content:center;align-items:start;gap:24px}
+ html[data-ui="modern"].blcols:not(.focus) .app>#panel{display:none}
+ html[data-ui="modern"].blcols:not(.focus) .app>.stage{grid-column:2;grid-row:1}
+ html[data-ui="modern"].blcols:not(.focus) .app>:is(#blL,#blR){display:flex;position:static;width:auto;height:auto;max-height:calc(100vh - 96px);overflow:auto;grid-row:1;z-index:1;border:1px solid var(--line);border-radius:18px;padding:14px}
+ html[data-ui="modern"].blcols:not(.focus) #blL{grid-column:1}
+ html[data-ui="modern"].blcols:not(.focus) #blR{grid-column:3}
+ html[data-ui="modern"].blcols:not(.focus) #blL:not(:has(>:not([hidden])))  {visibility:hidden}
+ html.blcols:not(.focus) #blL .trGames{display:none}
+}
+#blVariants{display:none;position:fixed;inset:0;z-index:50;overflow:auto;padding:88px 24px 30px;color:var(--ink);font-family:system-ui,sans-serif}
+#blVariants:not([hidden]){display:block}
+#blVariants h2{font-size:2.2rem;margin:0}#blVariants p{color:var(--muted);margin:4px 0 20px}
+#blVariants button{min-height:130px;text-align:left;font:700 1.2rem system-ui,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--card) 60%,transparent);border:0;border-radius:18px;padding:20px;cursor:pointer;transition:.25s}
+#blVariants button span{display:block;margin-top:6px;font:400 .88rem system-ui,sans-serif;color:var(--muted)}
+#blVariants button:hover{transform:translateY(-4px);box-shadow:0 0 24px color-mix(in srgb,var(--amber) 45%,transparent)}
+@media (min-width:961px){
+ html[data-ui="modern"].blcols:not(.focus) .app>:is(#blL,#blR){border:0!important;border-radius:24px;background:radial-gradient(120% 90% at 50% 30%,color-mix(in srgb,var(--bg) 82%,transparent),transparent)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ html.blcols:not(.focus) :is(#blL,#blR) :is(#setupCard,#puzWrap,#trainWrap,#anaTop,#anaTop .engBox,#moves,#edWrap,#chatBox,.net,fieldset){border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ html.blcols:not(.focus) :is(#blL,#blR) :is(.blChips button,select,.seg){border-color:transparent}
+ html.blcols:not(.focus) :is(#blL,#blR) .blChips button[aria-pressed="true"]{border-color:var(--amber)}
+ html.blcols:not(.focus) :is(#blL,#blR) #puzWrap>div:has(>.k){background:transparent}
+ html.blcols:not(.focus) #blL :is(label:has(>#opp),label:has(>#variant),label:has(>#puzKind),label:has(>#theme),#setupToggle){display:none!important}
+ html.blcols:not(.focus) #blR #nFlip,html.blcols:not(.focus) #blL #nFlip{display:none}
+}
+</style>
+<div id="blLobby" hidden><div class="blWrap"><div class="blTiles"></div><div class="blSide"></div></div></div>
+<div id="blVariants" hidden><div class="blWrap"><h2>Variants</h2><p>Normal chess too easy to blunder? Try blundering in new ways.</p><div class="blTiles"></div></div></div>
+<div id="blThemes" hidden><div class="blWrap"><h2>Puzzle themes</h2><div class="blTiles"></div></div></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), html = document.documentElement, app = document.querySelector('.app'), panel = $('panel');
+  const top = t => [...$('blTop').querySelectorAll('button')].find(b => b.textContent === t);
+  const set = (id, v) => { const e = $(id); e.value = v; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); };
+  const btn = (box, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = label; b.onclick = fn; box.appendChild(b); };
+  const board = () => { history.pushState(null, '', '#game'); dispatchEvent(new PopStateEvent('popstate')); };
+  // lobby
+  const tiles = $('blLobby').querySelector('.blTiles'), side = $('blLobby').querySelector('.blSide');
+  const speed = v => { if (v === '0|0') return ''; if (v === 'custom' || !/^\d/.test(v)) return ''; const [m, i] = v.split('|').map(Number), t = m + (i || 0) * 2 / 3; return t < 3 ? 'Bullet' : t < 8 ? 'Blitz' : t < 25 ? 'Rapid' : 'Classical'; };
+  const start = (who, tc) => { top('vs Computer').click(); set('opp', $('opp').options[who].value); if (tc !== undefined) set('tc', tc); if (who < 2 && tc !== 'custom') $('newBtn').click(); };
+  [...$('tc').options].forEach(o => { const s = speed(o.value), label = o.value === '0|0' ? '\u221E' : s ? o.value.replace('|', '+').replace(/^(\d+)$/, '$1+0') : o.text; btn(tiles, label + '<span>' + s + '</span>', () => start(0, o.value)); });
+  btn(side, 'Play the computer', () => start(0));
+  btn(side, 'Play a friend online', () => start(2));
+  btn(side, 'Two players, one screen', () => start(1));
+  btn(side, 'Back to my board', () => board());
+  // themes
+  [...$('theme').options].forEach(o => btn($('blThemes').querySelector('.blTiles'), o.text, () => { top('Puzzle themes') && $('blTop').querySelector('.blM [data-page="puzzles"]').click(); set('theme', o.value); }));
+  // variants page
+  const HELP = [[/standard/i,'The classic. No surprises except yours.'],[/960/,'Shuffled back rank, so your opening prep is useless.'],[/hill/i,'March your king to the centre to win.'],[/three|3.?check/i,'Give three checks and it is over.'],[/anti/i,'Lose all your pieces to win. Finally, your talent.'],[/atomic/i,'Every capture explodes.'],[/horde/i,'A wall of pawns against a normal army.'],[/racing/i,'Race your king to the far side. No checks.'],[/crazy/i,'Captured pieces come back on your side.'],[/fog/i,'You only see what your pieces can see.'],[/dice/i,'Three rolls decide which pieces move.'],[/checkers/i,'Not chess at all, and proud of it.'],[/4|four/i,'Four armies, one board, zero friends.']];
+  const vb = $('blVariants').querySelector('.blTiles'), card = (name, text, fn) => btn(vb, name + '<span>' + text + '</span>', fn);
+  [...$('variant').options].slice(1).forEach(o => card(o.text, (HELP.find(h => h[0].test(o.text)) || [0,''])[1], () => { board(); set('variant', o.value); }));
+  // columns
+  const L = document.createElement('aside'), R = document.createElement('aside'); L.id = 'blL'; R.id = 'blR'; L.className = R.className = 'panel'; app.append(L, R);
+  const home = [...panel.children];
+  const LEFT = {cpu:['#setupCard','.net','#chatBox'], two:['#setupCard'], online:['#setupCard','.net','#chatBox'], puz:['#setupCard','#puzWrap'], train:['#trainWrap'], ana:['#anaBottom','#opening'], edit:['#edWrap']};
+  let busy = false;
+  window.blArrange = () => {
+    if (busy) return; busy = true;
+    const on = matchMedia('(min-width:961px)').matches && html.dataset.ui === 'modern' && !html.classList.contains('focus');
+    const want = LEFT[mode] || LEFT.cpu;
+    for (const el of home) {
+      if (el.matches('.head,#modeTabs,#drawerBtn,#mode')) continue;
+      const dest = !on ? panel : want.some(q => el.matches(q)) ? L : R;
+      dest.appendChild(el);
+    }
+    html.classList.toggle('blcols', on);
+    dispatchEvent(new Event('blmoved'));
+    busy = false;
+  };
+  new MutationObserver(() => window.blArrange()).observe($('modeTabs'), {subtree:true, attributes:true});
+  new MutationObserver(() => { if (html.classList.contains('blcols') === html.classList.contains('focus')) window.blArrange(); }).observe(html, {attributes:true});
+  addEventListener('resize', () => window.blArrange());
+  window.blArrange();
+  if (['#play','#themes','#variants','#profile'].includes(location.hash)) dispatchEvent(new PopStateEvent('popstate'));
+})();
+</script>
+<style>
+html.blcols .blDup{display:none!important}
+.blMini{position:relative;width:104px;height:104px;flex:none;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#6d819866 0 25%,#e0e4da44 0 50%) 0 0/52px 52px}
+.blMini i{position:absolute;width:26px;height:26px;font:400 22px/26px serif;text-align:center;font-style:normal;color:#fff;text-shadow:0 0 3px #000}
+.blMini i.k{color:#0b0f18;text-shadow:0 0 4px #fff}
+.blMini i.dot{width:18px;height:18px;margin:4px;border-radius:50%;font-size:0}
+#blVariants .blTiles button,#blTrain div button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;min-height:140px;padding:16px}
+#blTrain>div{grid-template-columns:repeat(2,1fr)}
+#blTrain>div>button span{display:block;margin-top:4px}
+#blThemes .blTiles button{display:flex;align-items:center;gap:12px;text-align:left}
+#blThemes b{font:400 1.7rem/1 serif;color:var(--amber);width:1.4em;text-align:center}
+</style>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, F = '\uFE0E';
+  const G = {K:'\u265A',Q:'\u265B',R:'\u265C',B:'\u265D',N:'\u265E',P:'\u265F'};
+  // each piece: [glyph, x, y, toX, toY, effect]; a lowercase glyph is a dark piece, the board is 4x4
+  function mini(list){
+    const box = document.createElement('div'); box.className = 'blMini'; box.setAttribute('aria-hidden','true');
+    for (const [g, x, y, tx = x, ty = y, fx = ''] of list) {
+      const i = document.createElement('i'), up = g.toUpperCase();
+      i.textContent = G[up] ? G[up] + F : g; i.style.left = x * 26 + 'px'; i.style.top = y * 26 + 'px';
+      if (G[up] && g !== up) i.className = 'k';
+      if (g[0] === '#') { i.className = 'dot'; i.style.background = g; }
+      box.appendChild(i);
+      const end = 'translate(' + (tx - x) * 26 + 'px,' + (ty - y) * 26 + 'px)', start = 'translate(0px,0px)';
+      const K = fx === 'boom' ? [{opacity:0},{opacity:0,offset:.45},{transform:'scale(2.4)',opacity:.9,offset:.6},{transform:'scale(3)',opacity:0}]
+        : fx === 'hide' ? [{opacity:1},{opacity:0,offset:.5},{opacity:1}]
+        : fx === 'show' ? [{opacity:0},{opacity:0,offset:.5},{opacity:1,offset:.65},{opacity:1}]
+        : fx === 'eaten' ? [{opacity:1},{opacity:1,offset:.55},{opacity:0,offset:.65},{opacity:0}]
+        : [{transform:start},{transform:start,offset:.2},{transform:end,offset:.7},{transform:end}];
+      if (!calm && (fx || tx !== x || ty !== y)) i.animate(K, {duration:2600, iterations:Infinity, easing:'ease-in-out'}).pause();
+    }
+    return box;
+  }
+  const V = [
+    [/standard/i, [['P',1,3,1,1],['p',2,0,2,2],['K',3,3],['k',0,0]]],
+    [/960/, [['R',0,3,2,3],['N',1,3,3,3],['B',2,3,0,3],['K',3,3,1,3],['p',1,0],['p',2,0]]],
+    [/hill/i, [['#e3a83b66',1.5,1.5],['K',0,3,1,2],['k',3,0]]],
+    [/three/i, [['Q',0,3,0,0],['k',3,0],['!!!',1.5,2,1.5,1.5,'show']]],
+    [/anti/i, [['Q',0,3,2,1],['p',2,1,2,1,'eaten'],['r',0,0],['P',3,3]]],
+    [/atomic/i, [['N',0,3,2,2],['p',2,2,2,2,'eaten'],['#ff7a3c',2,2,2,2,'boom']]],
+    [/horde/i, [['P',0,3,0,2],['P',1,3,1,2],['P',2,3,2,2],['P',3,3,3,2],['P',1,2,1,1],['P',2,2,2,1],['k',1,0]]],
+    [/racing/i, [['K',0,3,0,0],['k',3,3,3,1]]],
+    [/crazy/i, [['n',1,0,1,0,'eaten'],['B',3,2,1,0],['N',2,1,2,1,'show']]],
+    [/fog/i, [['N',1,2],['#0b1424ee',0,0,0,0,'hide'],['#0b1424ee',2,0,2,0,'hide'],['q',3,0,3,0,'show'],['#0b1424ee',3,1,3,1,'hide']]],
+    [/dice/i, [['\u2680',0,1,0,0],['\u2682',1.5,1,1.5,2],['\u2684',3,1,3,0],['N',1,3,2,1]]],
+    [/checkers/i, [['#e5584b',0,3,2,1],['#222b3a',1,2,1,2,'eaten'],['#222b3a',3,0]]],
+    [/4|four/i, [['#e5584b',1.5,3,1.5,2],['#4f8fe6',0,1.5,1,1.5],['#e3b23b',1.5,0,1.5,1],['#4cbf6b',3,1.5,2,1.5]]],
+    [/fps/i, [['N',0,3],['k',3,0,3,0,'eaten'],['#ffd36b',.4,2.6,3,0],['#ff7a3c',3,0,3,0,'boom']]]
+  ];
+  document.querySelectorAll('#blVariants .blTiles button').forEach(b => {
+    const name = b.childNodes[0].textContent, hit = V.find(v => v[0].test(name)), text = document.createElement('div');
+    text.append(...b.childNodes); b.append(mini(hit ? hit[1] : V[0][1]), text);
+  });
+  const T = [ // same order as the drills
+    [['#5aa9e6aa',2,1],['\u261D',0,3,2,1]],
+    [['#5aa9e6',1,1],['e4',2,2,2,2,'show']],
+    [['#e0e4da',1,1.5,1,1.5,'hide'],['#4a5a72',2,1.5,2,1.5,'show'],['?',1.5,.3]],
+    [['#e5584b',0,0,0,0,'hide'],['#e5584b',3,2,3,2,'show'],['#e5584b',1,3,1,3,'hide']],
+    [['N',1,3,2,1],['#5aa9e677',2,1]],
+    [['R',0,3,0,3,'hide'],['q',2,1,2,1,'hide'],['N',3,2,3,2,'hide']],
+    [['K',0,3,1,2],['P',2,2,2,0],['k',3,0]],
+    [['P',1,3,1,1],['p',2,0,2,2],['N',3,3,2,1]]
+  ];
+  document.querySelectorAll('#blTrain div button').forEach((b, i) => {
+    const text = document.createElement('div'); text.append(...b.childNodes); b.append(mini(T[i] || T[0]), text);
+  });
+  document.querySelectorAll('#blVariants .blTiles button,#blTrain div button').forEach(b => {
+    const run = on => b.getAnimations({subtree:true}).filter(a => a.effect.target !== b && !a.transitionProperty).forEach(a => { if (on) a.play(); else { a.pause(); a.currentTime = 0; } });
+    b.addEventListener('mouseenter', () => run(true)); b.addEventListener('focus', () => run(true));
+    b.addEventListener('mouseleave', () => run(false)); b.addEventListener('blur', () => run(false));
+  });
+  // theme icons
+  const I = [[/any/i,'\u25CE'],[/back rank/i,'\u265C'],[/smother/i,'\u265E'],[/bishop mate|boden/i,'\u265D'],[/mate/i,'#'],[/fork/i,'\u2442'],[/pin/i,'\u2316'],[/skewer/i,'\u21A3'],[/discover/i,'\u25D0'],[/double/i,'\u00D72'],[/x-ray/i,'\u29BF'],[/sacrifice/i,'\u2020'],[/promot/i,'\u265B'],[/rook/i,'\u265C'],[/bishop/i,'\u265D'],[/knight/i,'\u265E'],[/queen/i,'\u265B'],[/pawn/i,'\u265F'],[/opening/i,'\u25F4'],[/middle/i,'\u25D1'],[/end/i,'\u265A'],[/castl/i,'\u265C'],[/trap/i,'\u25BD'],[/defen/i,'\u26E8'],[/attack|expos|hanging/i,'\u2694'],[/short|one/i,'1'],[/long/i,'\u221E']];
+  document.querySelectorAll('#blThemes .blTiles button').forEach(b => {
+    const hit = I.find(x => x[0].test(b.textContent)), ic = document.createElement('b'); ic.setAttribute('aria-hidden','true'); ic.textContent = (hit ? hit[1] : '\u2726') + F; b.prepend(ic);
+  });
+  // one Start button is enough
+  const stage = document.querySelector('.stage');
+  const dedupe = () => stage.querySelectorAll('button').forEach(b => b.classList.toggle('blDup', b.textContent.trim() === 'Start'));
+  new MutationObserver(dedupe).observe(stage, {childList:true, subtree:true, characterData:true}); dedupe();
+})();
+</script>
+<style>
+#blProfile{position:fixed;left:0;right:0;top:72px;z-index:57;text-align:center;color:var(--ink);font-family:system-ui,sans-serif}
+#blProfile h2{margin:0 0 8px;font-size:1.8rem}
+#blProfile button{font:600 1rem system-ui,sans-serif;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:8px 16px;cursor:pointer}
+#blProfile button[aria-selected="true"]{color:var(--ink);border-color:var(--amber)}
+#blProfile p{color:var(--muted)}
+.modal.blInline#acctDlg{flex-direction:column;justify-content:flex-start;align-items:center!important;gap:12px}
+.modal.blInline#acctDlg .box{max-height:none!important;flex:none}
+.modal.blInline{top:172px!important;z-index:55!important;background:transparent!important;backdrop-filter:none!important;align-items:flex-start!important;overflow:auto}
+.modal.blInline .box{width:min(760px,92vw)!important;max-width:none!important;max-height:calc(100vh - 195px)!important;overflow:auto;margin:0 auto;border:0!important;box-shadow:none!important}
+.modal.blInline :is(#aClose,#histClose,.blClose){display:none!important}
+</style>
+<div id="blProfile" hidden><h2>Your profile</h2><div role="tablist"></div><p></p></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), page = $('blProfile'), note = page.querySelector('p');
+  const TABS = [['Account', () => $('acctBtn'), 'acctDlg'], ['Stats', () => $('statsBtn'), 'histDlg'], ['Friends', () => $('frBtn'), 'frDlg'],
+    ['Player lookup', () => document.querySelector('[title="Chess.com and Lichess game report"]'), 'scDlg']];
+  const shut = () => document.querySelectorAll('.modal.blInline').forEach(m => {
+    m.classList.remove('blInline');   // first, so the panel is allowed to close
+    if (!m.hidden) { const c = [...m.querySelectorAll('button')].find(b => /^(close|done)$/i.test(b.textContent.trim())); c ? c.click() : m.hidden = true; }
+  });
+  const tabs = TABS.map(([name, opener, id]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role','tab'); b.textContent = name;
+    b.onclick = () => {
+      shut(); tabs.forEach(t => t.setAttribute('aria-selected', t === b)); note.textContent = '';
+      const o = opener();
+      if (!o || (id === 'frDlg' && o.hidden)) { note.textContent = id === 'frDlg' ? 'Sign in on the Account tab to see your friends.' : 'This is still loading. Try the tab again in a moment.'; return; }
+      o.click(); const m = $(id); if (m) { m.classList.add('blInline'); [...m.querySelectorAll('button')].forEach(x => { if (/^(close|done)$/i.test(x.textContent.trim())) x.classList.add('blClose'); }); }
+    };
+    page.querySelector('[role="tablist"]').appendChild(b); return b;
+  });
+  window.blProfileClose = shut;
+  window.blProfileOpen = () => tabs[0].click();
+  if (location.hash === '#profile') dispatchEvent(new PopStateEvent('popstate'));
+})();
+</script>
+<script>
+// puzzle rating history, synced with the account. Game ratings come from the server, and bot games never count.
+(() => {
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  try {   // bring over the puzzle graph this browser already had (the old game graphs mixed in bot games, so they stay behind)
+    const old = read('blunderland.ratings');
+    if (!read('chessfile.elo') && old && Array.isArray(old.Puzzles)) localStorage.setItem('chessfile.elo', JSON.stringify({puzzles:old.Puzzles}));
+  } catch (e) {}
+  window.blPoint = (cat, value) => {
+    if (cat !== 'Puzzles') return;
+    const all = read('chessfile.elo') || {};
+    all.puzzles = (all.puzzles || []).concat(value).slice(-200);
+    lsSet('chessfile.elo', all);
+  };
+  // online checkers reports its result here (other online games are reported when the game is recorded)
+  let counted = null;
+  window.blAlt = () => {
+    const st = alt.st; if (!st.over || counted === st || !alt.net || alt.kind !== 'checkers') return; counted = st;
+    const mine = alt.human === 'w' ? 'White' : 'Black';
+    const score = /^draw/i.test(st.msg) ? .5 : (/you win/i.test(st.msg) || st.msg.startsWith(mine + ' wins')) ? 1 : 0;
+    reportOnline(score === .5 ? '1/2-1/2' : (score === 1) === (alt.human === 'w') ? '1-0' : '0-1', alt.notes.length, '');
+  };
 })();
 </script>
 </body>
