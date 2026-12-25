@@ -3,31 +3,34 @@
 // Instead each player reports the finished game, and the server only counts it
 // (and changes ratings) once BOTH players report the same result.
 
-const START = 1200;
+import { fourBeat, fourReport, fourList, fourHistory, fourRecord } from './fourplayer.js';
+
+export const START = 1200;
 const RESULTS = new Set(['1-0', '0-1', '1/2-1/2']);
-const CLASSES = ['bullet', 'blitz', 'rapid', 'classical', 'battle'];
-// online variants that get their own rating, stored as 'v_<name>' (4-player is not rated)
+const CLASSES = ['bullet', 'blitz', 'rapid', 'classical', 'battle', 'fps'];
+// online variants that get their own rating, stored as 'v_<name>' (4-player is 'v_fourp', see fourplayer.js)
 const VARIANTS = new Set(['c960', 'koth', 'three', 'anti', 'atomic', 'horde', 'race', 'crazy', 'fog', 'dice', 'checkers']);
-const isClass = c => CLASSES.includes(c) || (c.startsWith('v_') && VARIANTS.has(c.slice(2)));
+const KINDS = ['chess', 'battle', 'fps'];
+const isClass = c => CLASSES.includes(c) || c === 'v_fourp' || (c.startsWith('v_') && VARIANTS.has(c.slice(2)));
 const MAX_PGN = 20000;
-const GRACE_MS = 30000;   // how long a player has to come back before the game counts as a loss
-const graceOf = env => +(env && env.GRACE_MS) || GRACE_MS;
+export const GRACE_MS = 30000;   // how long a player has to come back before the game counts as a loss
+export const graceOf = env => +(env && env.GRACE_MS) || GRACE_MS;
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 // time control -> rating class (the usual "minutes + 40 x increment" estimate)
 export function classOf(kind, min, inc) {
-  if (kind === 'battle') return 'battle';
+  if (kind === 'battle' || kind === 'fps') return kind;
   if (!min) return 'untimed';
   const t = min * 60 + inc * 40;
   return t < 180 ? 'bullet' : t < 480 ? 'blitz' : t < 1500 ? 'rapid' : 'classical';
 }
 
-const expected = (ra, rb) => 1 / (1 + Math.pow(10, (rb - ra) / 400));
-const kFactor = n => (n < 20 ? 40 : 20);
+export const expected = (ra, rb) => 1 / (1 + Math.pow(10, (rb - ra) / 400));
+export const kFactor = n => (n < 20 ? 40 : 20);
 
-async function ratingOf(db, uid, cls) {
+export async function ratingOf(db, uid, cls) {
   const r = await db.prepare('SELECT rating, n FROM ratings WHERE user_id = ? AND cls = ?').bind(uid, cls).first();
   return r ? { rating: r.rating, n: r.n } : { rating: START, n: 0 };
 }
@@ -83,7 +86,7 @@ async function finalize(db, g, now) {
 async function report(req, env, user, body, now) {
   const db = env.DB;
   const b = body || {};
-  const gid = String(b.gid || ''), kind = b.kind === 'battle' ? 'battle' : 'chess';
+  const gid = String(b.gid || ''), kind = KINDS.includes(b.kind) ? b.kind : 'chess';
   const color = b.color === 'b' ? 'b' : b.color === 'w' ? 'w' : null;
   const res = String(b.result || '');
   const oppName = String(b.opp || '').trim().toLowerCase();
@@ -123,6 +126,30 @@ async function report(req, env, user, body, now) {
   return json({ ok: true, status, rated: !!out.rated, before: color === 'w' ? out.w_before : out.b_before, after: color === 'w' ? out.w_after : out.b_after });
 }
 
+// results between two players, from the first one's side
+export async function headToHead(db, me, other) {
+  const h = {};
+  for (const k of KINDS) h[k] = { w: 0, d: 0, l: 0 };
+  const all = await db.prepare(
+    "SELECT kind, white_id, w_res FROM games WHERE status = 'final' AND ((white_id = ? AND black_id = ?) OR (white_id = ? AND black_id = ?))"
+  ).bind(me, other, other, me).all();
+  for (const r of all.results) {
+    const white = r.white_id === me, k = h[r.kind]; if (!k) continue;
+    if (r.w_res === '1/2-1/2') k.d++; else if ((r.w_res === '1-0') === white) k.w++; else k.l++;
+  }
+  return h;
+}
+
+// how many finished online games a player has won, drawn and lost (4-player: first place counts as a win)
+export async function recordOf(db, uid) {
+  const r = await db.prepare(
+    `SELECT COUNT(*) AS n, SUM(CASE WHEN w_res = '1/2-1/2' THEN 1 ELSE 0 END) AS d,
+      SUM(CASE WHEN (white_id = ?1 AND w_res = '1-0') OR (black_id = ?1 AND w_res = '0-1') THEN 1 ELSE 0 END) AS w
+    FROM games WHERE status = 'final' AND (white_id = ?1 OR black_id = ?1)`).bind(uid).first();
+  const f = await fourRecord(db, uid), n = r.n + f.n, w = (r.w || 0) + f.w, d = r.d || 0;
+  return { n, w, d, l: n - w - d };
+}
+
 async function list(env, user, url, now) {
   const db = env.DB, me = user.id;
   const limit = Math.min(100, Math.max(1, +url.searchParams.get('limit') || 50));
@@ -142,7 +169,7 @@ async function list(env, user, url, now) {
     ' ORDER BY g.created DESC LIMIT ?';
   const args = withId ? [me, me, before, withId, withId, limit] : [me, me, before, limit];
   const rows = (await db.prepare(q).bind(...args).all()).results;
-  const games = rows.map(r => {
+  let games = rows.map(r => {
     const white = r.white_id === me, mine = white ? r.w_res : r.b_res;
     let outcome = null;
     if (r.status === 'final') outcome = mine === '1/2-1/2' ? 'draw' : (mine === '1-0') === white ? 'win' : 'loss';
@@ -153,17 +180,10 @@ async function list(env, user, url, now) {
       before: white ? r.w_before : r.b_before, after: white ? r.w_after : r.b_after
     };
   });
+  if (!withId) games = games.concat(await fourList(db, me, before, limit)).sort((a, b) => b.t - a.t).slice(0, limit);
   const out = { games, ratings: await ratingsFor(db, me) };
   if (withId) {
-    const h = { chess: { w: 0, d: 0, l: 0 }, battle: { w: 0, d: 0, l: 0 } };
-    const all = await db.prepare(
-      "SELECT kind, white_id, w_res FROM games WHERE status = 'final' AND ((white_id = ? AND black_id = ?) OR (white_id = ? AND black_id = ?))"
-    ).bind(me, withId, withId, me).all();
-    for (const r of all.results) {
-      const white = r.white_id === me, k = h[r.kind]; if (!k) continue;
-      if (r.w_res === '1/2-1/2') k.d++; else if ((r.w_res === '1-0') === white) k.w++; else k.l++;
-    }
-    out.h2h = h;
+    out.h2h = await headToHead(db, me, withId);
   }
   return json(out);
 }
@@ -180,7 +200,8 @@ async function one(env, user, gid) {
 async function beat(env, user, b, now) {
   const db = env.DB;
   b = b || {};
-  const gid = String(b.gid || ''), color = b.color === 'b' ? 'b' : b.color === 'w' ? 'w' : null;
+  const gid = String(b.gid || ''), kind = b.kind === 'fps' ? 'fps' : 'chess', color = b.color === 'b' ? 'b' : b.color === 'w' ? 'w' : null;
+  const variant = kind === 'chess' && VARIANTS.has(b.variant) ? b.variant : null;
   const oppName = String(b.opp || '').trim().toLowerCase();
   if (!/^[A-Za-z0-9._-]{6,48}$/.test(gid) || !color || !/^[a-z0-9_]{3,20}$/.test(oppName)) return json({ error: 'Bad request.' }, 400);
   const opp = await db.prepare('SELECT id FROM users WHERE username = ?').bind(oppName).first();
@@ -191,15 +212,15 @@ async function beat(env, user, b, now) {
   if (!g) {
     try {
       await db.prepare(
-        "INSERT INTO games (gid, kind, cls, white_id, black_id, pgn, tc_min, tc_inc, plies, created, status, w_beat, b_beat) VALUES (?, 'chess', ?, ?, ?, '', ?, ?, 0, ?, 'live', ?, ?)"
-      ).bind(gid, classOf('chess', min, inc), white, black, min, inc, now, color === 'w' ? now : null, color === 'b' ? now : null).run();
+        "INSERT INTO games (gid, kind, cls, white_id, black_id, pgn, tc_min, tc_inc, plies, created, status, w_beat, b_beat) VALUES (?, ?, ?, ?, ?, '', ?, ?, 0, ?, 'live', ?, ?)"
+      ).bind(gid, kind, variant ? 'v_' + variant : classOf(kind, min, inc), white, black, min, inc, now, color === 'w' ? now : null, color === 'b' ? now : null).run();
       return json({ ok: true, status: 'live' });
     } catch (e) {
       g = await db.prepare('SELECT * FROM games WHERE gid = ?').bind(gid).first();
       if (!g) return json({ error: 'Could not save the game.' }, 500);
     }
   }
-  if (g.white_id !== white || g.black_id !== black || g.kind !== 'chess') return json({ error: 'That game id is already used.' }, 409);
+  if (g.white_id !== white || g.black_id !== black || g.kind !== kind) return json({ error: 'That game id is already used.' }, 409);
   if (g.status === 'live') await db.prepare(`UPDATE games SET ${color === 'w' ? 'w_beat' : 'b_beat'} = ? WHERE gid = ? AND status = 'live'`).bind(now, gid).run();
   // tell a player who left too long that the game is already over for them
   const out = { ok: true, status: g.status };
@@ -234,7 +255,7 @@ async function claim(env, user, b, now) {
   if (age < grace) return json({ ok: false, wait: Math.ceil((grace - age) / 1000) });   // they may still come back
   const res = white ? '1-0' : '0-1';
   const plies = Math.min(1000, Math.max(0, +b.plies || 0));
-  const pgn = String(b.pgn || '').slice(0, MAX_PGN);
+  const pgn = g.kind === 'chess' && !g.cls.startsWith('v_') ? String(b.pgn || '').slice(0, MAX_PGN) : '';
   const got = await db.prepare(
     "UPDATE games SET w_res = ?, b_res = ?, status = 'pending', reason = 'abandoned', plies = MAX(plies, ?), pgn = CASE WHEN pgn = '' THEN ? ELSE pgn END WHERE gid = ? AND status = 'live' AND w_res IS NULL AND b_res IS NULL"
   ).bind(res, res, plies, pgn, gid).run();
@@ -246,18 +267,20 @@ async function claim(env, user, b, now) {
 }
 
 // rating after every rated game, oldest first, for the graphs on the account page
-async function history(env, user) {
-  const rows = (await env.DB.prepare(
+export async function historyOf(db, uid) {
+  const rows = (await db.prepare(
     "SELECT cls, white_id, w_before, b_before, w_after, b_after FROM games WHERE status = 'final' AND rated = 1 AND (white_id = ? OR black_id = ?) ORDER BY created DESC LIMIT 1000"
-  ).bind(user.id, user.id).all()).results.reverse();
+  ).bind(uid, uid).all()).results.reverse();
   const out = {};
   for (const r of rows) {
     if (!isClass(r.cls)) continue;
-    const white = r.white_id === user.id;
+    const white = r.white_id === uid;
     const h = out[r.cls] || (out[r.cls] = [white ? r.w_before : r.b_before]);
     h.push(white ? r.w_after : r.b_after);
   }
-  return json({ history: out, ratings: await ratingsFor(env.DB, user.id) });
+  const four = await fourHistory(db, uid);
+  if (four.length) out.v_fourp = four;
+  return out;
 }
 
 // returns a Response for /api/games..., or null when the path isn't ours
@@ -265,8 +288,10 @@ export async function handleGames(req, env, user, path, url, body, now) {
   if (path === '/api/games/report' && req.method === 'POST') return report(req, env, user, await body(req), now);
   if (path === '/api/games/beat' && req.method === 'POST') return beat(env, user, await body(req), now);
   if (path === '/api/games/claim' && req.method === 'POST') return claim(env, user, await body(req), now);
+  if (path === '/api/games/four/beat' && req.method === 'POST') return fourBeat(env, user, await body(req), now);
+  if (path === '/api/games/four/report' && req.method === 'POST') return fourReport(env, user, await body(req), now);
   if (path === '/api/games' && req.method === 'GET') return list(env, user, url, now);
-  if (path === '/api/games/history' && req.method === 'GET') return history(env, user);
+  if (path === '/api/games/history' && req.method === 'GET') return json({ history: await historyOf(env.DB, user.id), ratings: await ratingsFor(env.DB, user.id) });
   if (path.startsWith('/api/games/') && req.method === 'GET') return one(env, user, path.slice('/api/games/'.length));
   return null;
 }
