@@ -14,8 +14,10 @@ function cleanGame(g) {
   const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, n);
   const start = g.start ? str(g.start, 100) : '';
   if (start && !/^[prnbqkPRNBQK1-8/]+ [wb] [KQkq-]+ [a-h1-8-]+( \d+ \d+)?$/.test(start)) return null;
+  const ms = v => Math.max(0, Math.min(864e5, Math.round(+v) || 0));
+  const clk = g.clk && typeof g.clk === 'object' ? { w: ms(g.clk.w), b: ms(g.clk.b), side: ['w', 'b'].includes(g.clk.side) ? g.clk.side : '' } : null;
   return {
-    id: str(g.id, 20), start, ucis: g.ucis,
+    id: str(g.id, 20), start, ucis: g.ucis, clk,
     white: str(g.white, 24) || 'White', black: str(g.black, 24) || 'Black',
     over: !!g.over, res: str(g.res, 80), mode: ['cpu', 'net', 'two'].includes(g.mode) ? g.mode : 'net'
   };
@@ -152,7 +154,7 @@ export class Hub extends DurableObject {
     } else if (m.t === 'game') {
       if (!a.share) return;
       const g = cleanGame(m.game); if (!g) return;
-      await this.ctx.storage.put('g:' + a.uid, g);
+      await this.ctx.storage.put('g:' + a.uid, { ...g, at: Date.now() });
       if (!a.live) { a.live = true; this.save(ws, a); await this.broadcastPresence(a.uid, a.name); }
       for (const w of this.watchers(a.uid)) send(w.ws, { t: 'game', name: a.name, game: g });
     } else if (m.t === 'game_clear') {
@@ -164,7 +166,7 @@ export class Hub extends DurableObject {
       if (!target) { send(ws, { t: 'watch_err', msg: 'That friend is not online or is not sharing their games.' }); return; }
       a.watching = target.a.uid; this.save(ws, a);
       const g = await this.ctx.storage.get('g:' + target.a.uid);
-      if (g) send(ws, { t: 'game', name: target.a.name, game: g });
+      if (g) { const { at, ...game } = g; if (game.clk) game.clk = { ...game.clk, ago: Math.max(0, Date.now() - (at || Date.now())) }; send(ws, { t: 'game', name: target.a.name, game }); }   // a watcher who comes in late still sees the right clocks
       else send(ws, { t: 'waiting', name: target.a.name });
     } else if (m.t === 'unwatch') {
       a.watching = null; this.save(ws, a);

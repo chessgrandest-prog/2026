@@ -141,7 +141,7 @@
     select(id || sec);
     if (was) return;
     opener = document.activeElement;
-    settingsEl.scrollTop = 0; renderSettings(); tick();
+    settingsEl.scrollTop = 0; renderSettings(); piecesNeed(); tick();
     clearInterval(timer); timer = setInterval(tick, 500);
     $('setClose').focus({preventScroll:true});
   }

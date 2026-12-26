@@ -19,6 +19,7 @@ const MATE_RAMP = {   // where the puzzle ratings start, and how much each solve
 const armMate = () => { const n = +$('runMate').value; return n === 2 || n === 3 ? n : 1; };
 const runEndless = r => !!r && r.kind === 'rush' && r.mins === 0;
 function runMinsFor(kind, v, fallback){   // 0 means no clock, and only Puzzle Rush has that
+  if (xIs(kind)) return fallback;   // the modes in puzzle-extra.js have no time setting
   if (v == null || v === '') return fallback;
   return +v === 0 ? (kind === 'rush' ? 0 : fallback) : (+v || fallback);
 }

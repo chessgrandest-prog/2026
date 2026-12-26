@@ -1,0 +1,31 @@
+/* The bar for looking back through the moves (js/lookback.js) */
+#lbBar{display:flex;flex-direction:column;gap:6px;flex:none}
+#lbBar[hidden],#lbBar [hidden]{display:none!important}
+.lbNav{display:flex;gap:6px}
+.lbNav button{flex:1;display:grid;place-items:center;min-height:38px;padding:4px 0}
+.lbNav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lbNav button:disabled{opacity:.35}
+/* always the same height, so the move list does not jump while you click through it */
+.lbMsg{display:flex;align-items:center;gap:8px;min-height:34px;font:500 .84rem/1.3 system-ui,sans-serif;color:var(--muted)}
+.lbMsg span{flex:1;min-width:0}
+.lbMsg button{flex:none;padding:6px 10px;font-size:.8rem}
+#lbBar.away .lbMsg{color:var(--ink)}
+#lbBar.news .lbMsg span{color:var(--acc-text);font-weight:700}
+#lbBar.news .lbMsg .primary{animation:lbPulse 1.4s ease-in-out infinite}
+#lbBar.nudge{animation:lbNudge .35s ease-in-out}
+/* an old position looks a little faded, so nobody tries to move there */
+.boardWrap.lbOld #board,#altBoard.lbOld{filter:saturate(.55) brightness(.92)}
+.boardWrap.lbOld #board .sq,#altBoard.lbOld .ac{cursor:default}
+:is(body.mode-cpu,body.mode-two,body.mode-net) #moves .m:not(:empty){cursor:pointer;justify-self:start;padding:0 5px;border-radius:3px}
+:is(body.mode-cpu,body.mode-two,body.mode-net) #moves .m:not(:empty):not(.now):hover{background:var(--hover)}
+/* the old analysis buttons do the same thing from further away */
+#nFirst,#nPrev,#nNext,#nLast{display:none}
+html.focus #lbBar:not(.away){display:none}
+html.focus #lbBar{position:fixed;z-index:80;left:50%;bottom:14px;width:min(420px,92vw);transform:translateX(-50%);padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 12px 34px #0008}
+html.focus #lbBar.nudge{animation:none}
+@keyframes lbPulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--amber) 35%,transparent)}}
+@keyframes lbNudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){#lbBar.news .lbMsg .primary,#lbBar.nudge{animation:none}}
+/* the analysis move list wraps: its moves have no spaces between them, so each one has to be a place where the line may break */
+#moves.ana .mv{display:inline-block}
+#moves.ana{overflow-x:hidden}

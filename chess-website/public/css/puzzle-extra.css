@@ -1,0 +1,12 @@
+/* Borrowed Time, Daily Dozen and Puzzle Graveyard. The code is in js/puzzle-extra.js. */
+body:is(.kind-surv,.kind-daily,.kind-grave) :is(#runCfg,#runStrikeBox){display:none!important}
+body:is(.kind-daily,.kind-grave) .runScores{display:none}
+.xNote{font:700 1rem system-ui,sans-serif;color:var(--good);white-space:nowrap}
+.xNote.bad{color:var(--warn)}
+body.kind-daily .xNote,body.kind-grave .xNote{color:var(--muted)}
+.xNote:empty{display:none}
+.xBtn{margin:10px 4px 0;font:600 .85rem system-ui,sans-serif;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink);cursor:pointer}
+.xBtn:hover{border-color:var(--amber)}
+.xMarks{display:flex;justify-content:center;gap:4px;margin:4px 0 8px}
+.xMarks span{width:14px;height:14px;border-radius:4px;background:var(--warn)}
+.xMarks .ok{background:var(--good)}

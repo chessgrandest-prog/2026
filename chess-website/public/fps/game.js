@@ -168,7 +168,7 @@ function next(){
     return gameOver(won ? 1 : 0, won ? 'You win' : 'You lose', won ? 'The enemy king fell in a duel.' : 'Your king fell in a duel.');
   }
   if (!pmoves(S).length){ status('Draw'); return gameOver(.5, 'Draw', 'Nobody can move.'); }
-  refreshStatus(); saveNet();
+  refreshStatus(); saveNet(); saveBot();
   if (!net && S.turn !== HUMAN){ botSoon(); } else if (net) setTimeout(drain, 0);
 }
 let botT = 0;
@@ -182,7 +182,7 @@ function botMove(){
 }
 // the game is decided: show it, and online report it for the rating
 function gameOver(score, title, text){
-  over = true; busy = false; rateText = '';
+  over = true; busy = false; rateText = ''; if (!net) lsWrite(BOTSAVE, null);
   const show = () => showOv(title, text + (rateText ? '\n' + rateText : '') + (net && !net.c ? '\nYour opponent is gone.' : net && net.oppWants ? '\nYour opponent wants a rematch.' : ''), net && net.c ? 'Rematch' : 'New game', newGame);
   if (net){ net.showEnd = show; report(score); setTimeout(drain, 0); }
   show(); paintBar();
@@ -196,6 +196,7 @@ function newGame(remote){
     if (!net.oppWants) return showOv('Rematch', 'Waiting for your opponent to accept.', 'Leave online game', leaveGame);
   }
   if (net){ net.n++; net.gid = net.base ? net.base + '.' + net.n : ''; net.iWant = net.oppWants = net.reported = false; setTimeout(beat, 300); }
+  if (!net) lsWrite(BOTSAVE, null);
   hideOv(); S = initial(); ply = 0; over = false; busy = false; easiest = BOTS[cfg.bot].elo; select(-1); sync(); refreshStatus(); paintBar();
 }
 $('newBtn').onclick = () => newGame();
@@ -433,6 +434,37 @@ function botThink(f, p, dt){
   phys(f, dt, move.lengthSq() > 0 ? move.normalize() : move, false);
 }
 
+/* ---------- duel: dice ---------- */
+// Aiming needs a mouse. Without one the duel is a weighted roll of the dice, and online that goes for both players.
+const NO_MOUSE = !matchMedia('(any-pointer:fine)').matches && (navigator.maxTouchPoints > 0 || matchMedia('(any-pointer:coarse)').matches);
+const DICE = {p:2, n:3, b:3, r:4, q:5, k:4};   // how good each piece is in a fight. Whoever starts it gets one point extra
+const oddsAtt = m => { const a = DICE[m.piece.toLowerCase()] + 1, d = DICE[m.cap.toLowerCase()]; return Math.round(100 * a / (a + d)); };
+let oppRolled = false, earlyEnd = null;
+function rollDuel(){   // online the host rolls, so both screens agree
+  if (!duel || duel.over || duel.range || (mode !== 'intro' && mode !== 'wait')) return;
+  if (net && !net.host){ net.send({t:'roll'}); $('ovB').disabled = true; $('ovB').textContent = 'Rolling…'; return; }
+  const roll = 1 + Math.floor(Math.random() * 100), aw = roll <= oddsAtt(duel.m);
+  if (net) net.send({t:'end', aw, roll});
+  endDuel(aw, roll);
+}
+function diceText(d, roll, won){   // told from this player's side
+  const mine = d.humanAtt ? oddsAtt(d.m) : 100 - oddsAtt(d.m), r = d.humanAtt ? roll : 101 - roll;
+  return (NO_MOUSE ? '' : 'Your opponent has no mouse, so the dice decided. ') + 'You rolled ' + r + ' and needed ' + mine + ' or less. ' + (won ? 'You won the duel. ' : 'You lost the duel. ');
+}
+
+/* ---------- bot games are kept, so a closed tab doesn't end them ---------- */
+const BOTSAVE = 'chessfile.fpsbot';
+function saveBot(m, aw){   // m: a duel that is going on, aw: how it ended
+  if (net || over || (!ply && !m)) return;
+  lsWrite(BOTSAVE, {S, ply, easiest, pend:m ? {from:m.from, to:m.to, promo:m.promo || '', aw} : null, t:Date.now()});
+}
+function resumeBot(sv){
+  HUMAN = 'w'; S = sv.S; ply = +sv.ply || 0; easiest = +sv.easiest || easiest; over = false; busy = false; hideOv(); select(-1); sync(); paintBar();
+  const q = sv.pend, m = q && pmoves(S).find(x => x.from === q.from && x.to === q.to && (x.promo || '') === q.promo);
+  if (!m) return next();
+  if (typeof q.aw === 'boolean'){ applyDuel(m, q.aw); next(); } else play(m);   // a duel that was decided stays decided
+}
+
 /* ---------- duel: flow ---------- */
 function mountGun(){
   gunMesh = gunModel(player.t);
@@ -450,9 +482,15 @@ function startDuel(m){
   $('pName').textContent = 'You · ' + NAMES[player.t]; $('eName').textContent = (net ? (net.opp || 'Opponent') + ' · ' : '') + NAMES[bot.t];
   $('abN').textContent = ABN[player.st.ab] + ' (E or right click)';
   status(NAMES[m.piece.toLowerCase()] + ' takes ' + NAMES[m.cap.toLowerCase()]);
-  showOv(NAMES[m.piece.toLowerCase()] + ' takes ' + NAMES[m.cap.toLowerCase()],
+  if (NO_MOUSE) showOv(NAMES[m.piece.toLowerCase()] + ' takes ' + NAMES[m.cap.toLowerCase()],
+    (humanAtt ? 'You are attacking with the ' : 'You are defending with the ') + NAMES[player.t].toLowerCase() + '. Aiming needs a mouse, so here the dice do the shooting.\nYour odds: ' + (humanAtt ? oddsAtt(m) : 100 - oddsAtt(m)) + '%. Win and the piece lives. Lose and it is gone.', 'Roll the dice', rollDuel);
+  else showOv(NAMES[m.piece.toLowerCase()] + ' takes ' + NAMES[m.cap.toLowerCase()],
     A.name + ' arena. ' + (humanAtt ? 'You are attacking.' : 'You are defending.') + ' You play the ' + NAMES[player.t] + ': ' + player.st.gun + ', ' + ABN[player.st.ab] + '.\nWASD move, mouse aim, click fire, E ability, Space jump.\nWin and the piece lives. Lose and it is gone.', 'Fight', beginDuel);
   $('hint').hidden = true;
+  if (!net) saveBot(m);
+  else if (earlyEnd){ const e = earlyEnd; earlyEnd = null; endDuel(e.aw, e.roll); }
+  else if (oppRolled && net.host) rollDuel();
+  oppRolled = false;
 }
 
 /* ---------- practice: targets that never shoot back ---------- */
@@ -550,7 +588,7 @@ function duelUpdate(dt){
   $('abC').style.width = (1 - clamp(player.abT / player.st.cd, 0, 1)) * 100 + '%';
   $('hurt').style.opacity = hurtT * 1.6; $('xh').classList.toggle('hit', hitT > 0);
 }
-function endDuel(aw){   // aw: does the attacker win? (given by the host online, worked out here otherwise)
+function endDuel(aw, roll){   // aw: does the attacker win? (given by the host online, worked out here otherwise) roll: the dice, when they decided it
   if (duel.over) return;
   if (aw === undefined){
     const pf = player.hp / player.max, bf = bot.hp / bot.max;
@@ -558,22 +596,26 @@ function endDuel(aw){   // aw: does the attacker win? (given by the host online,
     aw = duel.humanAtt ? pw : !pw;
     if (net) net.send({t:'end', aw});
   }
-  const d = duel; duel.over = true; duel.aw = aw; mode = 'result'; firing = false;
+  const d = duel; duel.over = true; duel.aw = aw; mode = 'result'; firing = false; if (!net) saveBot(d.m, aw);
   const attWins = aw, playerWins = duel.humanAtt ? aw : !aw, m = duel.m;
-  (playerWins ? sfx.win : sfx.lose)();
+  if (roll) setTimeout(playerWins ? sfx.win : sfx.lose, 1100); else (playerWins ? sfx.win : sfx.lose)();
   if (document.pointerLockElement) document.exitPointerLock();
   const an = NAMES[m.piece.toLowerCase()], dn = NAMES[m.cap.toLowerCase()];
-  setTimeout(() => duel === d && mode === 'result' && showOv(attWins ? an + ' takes ' + dn : an + ' falls', (playerWins ? 'You won the duel. ' : 'You lost the duel. ') + (attWins ? 'The capture goes through.' : 'The ' + dn + ' holds its square.'), 'Continue', () => finishDuel(attWins)), 1200);
+  if (roll){ sfx.move(); showOv('Rolling the dice…', '', '…', () => {}); $('ovB').disabled = true; $('ovS').hidden = true; }
+  setTimeout(() => duel === d && mode === 'result' && showOv(attWins ? an + ' takes ' + dn : an + ' falls', (roll ? diceText(d, roll, playerWins) : playerWins ? 'You won the duel. ' : 'You lost the duel. ') + (attWins ? 'The capture goes through.' : 'The ' + dn + ' holds its square.'), 'Continue', () => finishDuel(attWins)), 1200);
 }
 function finishDuel(attWins){
-  const m = duel.m; ply++; if (net) net.pend = null;
+  const m = duel.m; if (net) net.pend = null;
   cam.remove(gunMesh); A.sc.remove(cam); A = null; mode = 'board'; $('duel').hidden = true; $('hint').hidden = false; hideOv();
+  applyDuel(m, attWins); next();
+}
+function applyDuel(m, attWins){
+  ply++;
   if (attWins){ S = makeMove(S, m); sync(m); }
   else {
     const ns = Object.assign({}, S, {b:S.b.slice(), turn:S.turn === 'w' ? 'b' : 'w', ep:-1});
     ns.b[m.from] = ''; if (S.turn === 'b') ns.full = (S.full || 1) + 1; S = ns; sync();
   }
-  next();
 }
 
 /* ---------- online (PeerJS, room code) ---------- */
@@ -731,7 +773,7 @@ function resumeWith(m){   // both sides compare notes: whoever is further along 
   graceEnd(); net.back = false; oppReady = false; hideOv();
   if (m.ply > ply && m.S && Array.isArray(m.S.b) && m.S.b.length === 64){ S = m.S; ply = m.ply; net.pend = null; }
   const pend = m.ply === ply ? net.pend || m.pend : net.pend;
-  net.pend = null; net.q = []; sync(); busy = false; next();
+  net.pend = null; net.q = []; oppRolled = false; earlyEnd = null; sync(); busy = false; next();
   if (over) return;
   status('Back in the game'); setTimeout(() => { if (net && mode === 'board') refreshStatus(); }, 1500);
   const mv = pend && pmoves(S).find(x => x.from === pend.from && x.to === pend.to && (x.promo || '') === (pend.promo || ''));
@@ -813,7 +855,11 @@ function onNet(m){
     case 'shot': if (A && duel){ const a = V3(...m.a); sfx.shot(m.k, false); bot.mf.visible = true; bot.mfT = .06; for (const e of m.e) tracer(a, V3(...e), 0xff8a7a); } break;
     case 'wall': if (A) A.addBox(m.x, m.z, m.hx, m.hz, 2.2, 0x5a6270).exp = T + 6; break;
     case 'dead': if (A && duel && net.host) bot.hp = 0; break;
-    case 'end': if (A && duel && !duel.over) endDuel(m.aw); break;
+    case 'end':
+      if (A && duel && !duel.over) endDuel(m.aw, +m.roll || 0);
+      else if (!A && m.roll && net.q.length) earlyEnd = {aw:!!m.aw, roll:+m.roll};   // the capture itself is still waiting for its turn here
+      break;
+    case 'roll': if (net.host){ if (A && duel && (mode === 'intro' || mode === 'wait')) rollDuel(); else if (!A) oppRolled = true; } break;
   }
 }
 $('onlineBtn').onclick = () => { if (mode === 'board'){ nv.hidden = false; frLoad(); } };
@@ -970,7 +1016,7 @@ addEventListener('keydown', e => { if (e.code === 'Escape' && !setP.hidden) clos
 paintSet();
 
 /* ---------- overlay ---------- */
-function showOv(t, p, b, cb){ $('ovT').textContent = t; $('ovP').textContent = p; $('ovB').textContent = b; $('ovB').onclick = cb; $('ovX').hidden = !(duel && duel.range); $('ovS').hidden = (over && $('ovX').hidden) || mode === 'result'; $('ov').hidden = false; if (setP.hidden) $('ovB').focus(); else setBack = $('ovB'); }
+function showOv(t, p, b, cb, alt){ $('ovB').disabled = false; $('ovN').hidden = !alt; if (alt){ $('ovN').textContent = alt.text; $('ovN').onclick = alt.fn; } $('ovT').textContent = t; $('ovP').textContent = p; $('ovB').textContent = b; $('ovB').onclick = cb; $('ovX').hidden = !(duel && duel.range); $('ovS').hidden = (over && $('ovX').hidden) || mode === 'result'; $('ov').hidden = false; if (setP.hidden) $('ovB').focus(); else setBack = $('ovB'); }
 function hideOv(){ $('ov').hidden = true; }
 
 /* ---------- main loop ---------- */
@@ -983,12 +1029,15 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 sync(); refreshStatus(); requestAnimationFrame(loop);
-showOv('FPS Chess', 'You play White on a 3D board. Play normal chess until someone captures: then the two pieces fight it out in first person.\nWin the duel and you take the piece. Lose it and your piece is gone while theirs stays put.\nThere is no check. Win by beating the king in a duel.\n\nModels by Quaternius and Kenney (CC0), chess pieces by smartchessguiapp (MIT).' + (matchMedia('(pointer:coarse)').matches ? '\n\nDuels need a keyboard and mouse.' : ''), 'Play', hideOv);
+showOv('FPS Chess', 'You play White on a 3D board. Play normal chess until someone captures: then the two pieces fight it out in first person.\nWin the duel and you take the piece. Lose it and your piece is gone while theirs stays put.\nThere is no check. Win by beating the king in a duel.\n\nModels by Quaternius and Kenney (CC0), chess pieces by smartchessguiapp (MIT).' + (NO_MOUSE ? '\n\nWithout a mouse, duels are settled by dice. Bigger pieces get better odds.' : ''), 'Play', hideOv);
+if (NO_MOUSE){ document.body.classList.add('noMouse'); $('hint').textContent = 'Tap a piece, then a square. Drag to turn the board.'; }
 
 {
-  const ps = new URLSearchParams(location.search), q = ps.get('room'), who = ps.get('invite'), sv = lsRead(SAVE, null);
+  const ps = new URLSearchParams(location.search), q = ps.get('room'), who = ps.get('invite'), sv = lsRead(SAVE, null), bs = lsRead(BOTSAVE, null);
   if (sv && sv.gid && sv.S && myName() && Date.now() - sv.t < 36000 && (!q || q.toUpperCase() === sv.code)) resumeSaved(sv);   // the page was reloaded during a game
   else if (q){ hideOv(); nv.hidden = false; $('nvCode').value = q; joinRoom(q); }
   else if (who){ hideOv(); nv.hidden = false; createRoom(who); }   // sent from the Friends list on the main site
+  else if (bs && bs.S && Array.isArray(bs.S.b) && bs.S.b.length === 64)
+    showOv('Unfinished business', 'You have a game against the bot, ' + Math.max(1, Math.ceil(bs.ply / 2)) + (bs.ply > 2 ? ' moves' : ' move') + ' in.', 'Resume', () => resumeBot(bs), {text:'New game', fn:() => newGame()});
   frLoad();
 }
