@@ -1,0 +1,219 @@
+// The Puzzles, Endgames and Openings pages. They lie over the board like the Variants page and leave a running game alone
+// until something is picked. go() in index.html opens them: #puzzles, #endgames, #openings. The boards behind them are #puzzle and #drill.
+(() => {
+  'use strict';
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text !== undefined) x.textContent = text; return x; };
+  const button = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
+  const many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+  const set = (id, v) => { const e = $(id); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
+  const html = document.documentElement, home = () => ({ puz: 'puzzle', train: 'drill', ana: 'analysis', edit: 'editor' })[mode] || 'game';
+
+  // ----- shared parts -----
+  function page(id, title, line) {
+    const root = el('div', 'pgPage'), wrap = el('div', 'pgWrap'), head = el('header', 'pgTitle'), words = el('div'), body = el('div', 'pgBody');
+    root.id = id; root.hidden = true; root.append(wrap); wrap.append(head, body);
+    words.append(el('h2', '', title), el('p', '', line));
+    head.append(words, button('pgBack', 'Back to the board', () => window.blGo(home())));
+    document.body.append(root);
+    return { root, head, body };
+  }
+  const show = p => { closeDrawer(); p.root.hidden = false; html.classList.add('blpage'); };
+  // Goes to the board in the wanted mode, then runs the pick. A game in progress asks first; "Keep playing" puts the address back.
+  function enter(where, want, then) {
+    window.blGo(where);
+    if (mode === want) return then();
+    const t = setInterval(() => {
+      if (mode === want) { clearInterval(t); then(); }
+      else if (cfmDlg.hidden) { clearInterval(t); history.replaceState(null, '', '#' + home()); window.blGo(home(), false); }
+    }, 60);
+  }
+  function board(b, flip) {   // a small still board, with the player's own pieces and colours
+    const box = el('div', 'pgBoard'); box.setAttribute('aria-hidden', 'true');
+    b.forEach((p, i) => {
+      if (!p) return;
+      const at = flip ? 63 - i : i, s = el('span'); s.style.left = (at & 7) * 12.5 + '%'; s.style.top = (at >> 3) * 12.5 + '%';
+      s.append(pieceEl(p)); box.append(s);
+    });
+    return box;
+  }
+  function meter(done, all) {
+    const m = el('div', 'pgMeter'), i = el('i'); i.style.width = (all ? 100 * done / all : 0) + '%'; m.append(i); m.setAttribute('aria-hidden', 'true'); return m;
+  }
+  function segment(label, options, value, pick) {   // two or three buttons, one of them pressed
+    const s = el('div', 'pgSeg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', label);
+    for (const [v, text] of options) { const b = button('', text, () => pick(v)); b.setAttribute('aria-pressed', v === value); s.append(b); }
+    return s;
+  }
+  const resume = games => TR.parked && games === TR.parked.game ? button('pgCont', 'Continue ' + TR.parked.name, () => { window.blGo('drill'); trResume(); }) : '';
+
+  // ----- Puzzles -----
+  const P = page('pgPuzzles', 'Puzzles', 'Find the move. It is always there, unlike in your own games.');
+  const CARDS = [   // kind, name, words, small board (see mini in index.html)
+    ['classic', 'Classic', 'One puzzle at a time, no clock. This is the one that moves your rating.', [['Q', 0, 3, 2, 1], ['p', 2, 1, 2, 1, 'eaten'], ['k', 3, 0]]],
+    ['rush', 'Puzzle Rush', 'As many as you can before the clock or your third mistake.', [['\u23F1', 1.5, .2], ['N', 0, 3, 1, 1], ['r', 3, 2]]],
+    ['arm', 'Checkmate Armageddon', 'Nothing but checkmates, in one, two or three moves.', [['R', 0, 3, 0, 0], ['k', 3, 0], ['#', 2, 2, 2, 2, 'show']]],
+    ['surv', 'Borrowed Time', 'Solving buys seconds, mistakes cost them. The clock always wins.', [['+4', .3, 2.4, .3, .6], ['\u221210', 2, .6, 2, 2.4]]],
+    ['grave', 'Puzzle Graveyard', 'Every puzzle you got wrong comes back for you.', [['\u2020', 1.5, 1.2], ['p', 0, 3, 0, 3, 'show'], ['n', 3, 3, 3, 3, 'show']]],
+    ['battle', 'Puzzle Battle', 'Race a friend through the same puzzles.', [['N', 0, 3, 0, 0], ['n', 3, 3, 3, 1]]],
+    ['themes', 'Puzzle themes', 'Pick one thing you are bad at. Forks, pins, back rank, all of it.', [['N', 1, 3, 2, 1], ['q', 3, 0], ['r', 1, 0]]],
+    ['puzzle-openings', 'By opening', 'Traps and tactics from the openings you play. Or lose to.', [['P', 1, 3, 1, 1], ['p', 2, 0, 2, 2], ['B', 3, 3, 0, 0]]],
+    ['puzzle-stats', 'Your stats', 'What you are good at, what beats you, and by how much.', [['#e3a83b', 0, 3, 0, 2], ['#e3a83b', 1, 3, 1, 1], ['#e3a83b', 2, 3, 2, 2], ['#e3a83b', 3, 3, 3, 0]]]
+  ];
+  let digging = false;
+  $('puzKind').addEventListener('change', () => { if (!digging) graveOnly = null; }, true);
+  function dig(theme) {   // the graveyard, for one theme or for everything
+    digging = true; graveOnly = theme ? { name: themeLabel(theme), theme } : null;
+    if (mode === 'puz') window.blGo('puzzle');
+    set('puzKind', 'grave'); digging = false;
+    if (mode !== 'puz') enter('puzzle', 'puz', () => {});
+  }
+  function practice(theme) {
+    if ($('puzKind').value !== 'classic') openPuzzles('classic'); else if (mode === 'puz') window.blGo('puzzle');
+    set('theme', theme);
+    if (mode !== 'puz') enter('puzzle', 'puz', () => {});
+  }
+  function openPuzzles(kind) {
+    if (kind === 'themes' || kind.startsWith('puzzle-')) return window.blGo(kind);
+    if (mode === 'puz') {
+      window.blGo('puzzle');
+      if (kind !== puzKind) set('puzKind', kind);
+      else if (run && run.state === 'over' && kind !== 'battle') puzEnter();
+      return;
+    }
+    if (kind !== puzKind) set('puzKind', kind);   // before the board opens, so it does not load a puzzle of the old kind first
+    enter('puzzle', 'puz', () => {});
+  }
+  function bestOf(kind) {
+    if (kind === 'classic') return 'Your rating: ' + puzStats.rating;
+    if (xIs(kind)) return XRUNS[kind].best();
+    if (kind !== 'rush' && kind !== 'arm') return '';
+    const top = Object.entries(runBestMap).filter(([k]) => (kind === 'rush' ? /^rush(Endless)?\|/ : /^arm[23]?\|/).test(k)).sort((a, b) => b[1] - a[1])[0];
+    if (!top) return 'Not played yet';
+    const [name, mins] = top[0].split('|'), mate = /^arm[23]/.test(name) ? ', mate in ' + name[3] : '';
+    return 'Your best: ' + top[1] + ' (' + (mins === '0' ? 'endless' : mins + ' min') + mate + ')';
+  }
+  // Play, Stats, History and By opening. Each has its own address, so the browser's Back button works. js/puzzle-stats.js draws the last three.
+  const tabs = el('div', 'pgTabs'); tabs.setAttribute('role', 'tablist'); P.body.before(tabs);
+  for (const [name, text] of [['puzzles', 'Play'], ['puzzle-stats', 'Stats'], ['puzzle-history', 'History'], ['puzzle-openings', 'By opening']]) {
+    const b = button('', text, () => window.blGo(name)); b.dataset.p = name; b.setAttribute('role', 'tab'); tabs.append(b);
+  }
+  function puzzleTab(name, draw) {
+    for (const b of tabs.children) { const on = b.dataset.p === name; b.setAttribute('aria-selected', on); }
+    draw(P.body);
+  }
+  function drawPuzzles() {
+    const top = el('div', 'pgStats'), stat = (label, value, note) => { const s = el('div', 'pgStat'); s.append(el('span', '', label), el('b', '', value), el('small', '', note)); top.append(s); };
+    stat('Rating', puzStats.rating, puzStats.solved ? many(puzStats.solved, 'puzzle') + ' solved' : 'Everybody starts somewhere');
+    stat('Streak', puzStats.streak, puzStats.best ? 'Best: ' + puzStats.best : 'Solve one with no mistakes to start');
+    const d = dailyLog()[dayName(new Date())], n = dailyStreak(), daily = el('div', 'pgStat pgDaily');
+    daily.append(el('span', '', 'Daily Dozen'), el('b', '', d ? xClock(d.ms) : 'Today is open'),
+      el('small', '', (d ? (d.miss ? many(d.miss, 'mistake') : 'No mistakes') + '. New ones at midnight.' : 'The same twelve puzzles for everybody.') + (n ? ' ' + many(n, 'day') + ' in a row.' : '')),
+      button(d ? '' : 'primary', d ? 'Play again' : 'Play today\u2019s twelve', () => openPuzzles('daily')));
+    top.append(daily);
+    const grid = el('div', 'pgCards');
+    for (const [kind, name, words, art] of CARDS) {
+      const b = button('pgCard', undefined, () => openPuzzles(kind)), t = el('div'), best = bestOf(kind);
+      t.append(el('strong', '', name), el('span', '', words)); if (best) t.append(el('em', '', best));
+      b.append(window.blMini(art), t); window.blMiniPlay(b); grid.append(b);
+    }
+    const on = mode === 'puz' && runBusyState();
+    P.body.replaceChildren(...(on ? [button('pgCont', 'Back to your run. The clock did not stop.', () => window.blGo('puzzle'))] : []), top, grid);
+  }
+
+  // ----- Endgames -----
+  const E2 = page('pgEndgames', 'Endgames', 'Few pieces, no excuses. Every position was checked, so the result is the real theory.');
+  let filter = 'all';
+  const goal = p => p.goal === 'draw' ? 'Hold the draw' : p.goal === 'mate' ? 'Checkmate' : 'Promote a pawn', solved = p => !!(trSave.end[p.id] || {}).solved;
+  function playEndgame(id) {
+    Object.assign(trSave.cfg, { game: 'end', endId: id }); trStore();
+    enter('drill', 'train', () => trEndStart(id));
+  }
+  function drawEndgames() {
+    const done = TR_END.filter(solved).length, bar = el('div', 'pgTools'), parts = [];
+    bar.append(button('primary', 'Surprise me', () => playEndgame('random')), segment('Show', [['all', 'All'], ['open', 'Not solved yet']], filter, v => { filter = v; drawEndgames(); }),
+      el('span', 'pgCount', done + ' of ' + TR_END.length + ' solved'), meter(done, TR_END.length));
+    for (const lvl of TR_LEVELS) {
+      const all = TR_END.filter(p => p.lvl === lvl), list = filter === 'open' ? all.filter(p => !solved(p)) : all;
+      if (!list.length) continue;
+      const sec = el('section', 'pgSec'), head = el('div', 'pgSecHead'), grid = el('div', 'pgEnds');
+      head.append(el('h3', '', lvl), el('span', 'pgCount', all.filter(solved).length + ' of ' + all.length), button('', 'Random ' + lvl.toLowerCase(), () => playEndgame('random:' + lvl)));
+      for (const p of list) {
+        const b = button('pgEnd' + (solved(p) ? ' done' : ''), undefined, () => playEndgame(p.id)), t = el('div'), s = trSave.end[p.id];
+        t.append(el('strong', '', p.name), el('span', '', goal(p) + ' as ' + (p.side === 'w' ? 'White' : 'Black')),
+          el('em', '', solved(p) ? '\u2713 Solved in ' + many(s.best, 'move') : s && s.tries ? many(s.tries, 'try').replace('trys', 'tries') + ', not solved yet' : ''));
+        b.append(board(fromFen(p.fen).b, p.side === 'b'), t); grid.append(b);
+      }
+      sec.append(head, grid); parts.push(sec);
+    }
+    if (!parts.length) parts.push(el('p', 'pgEmpty', 'You solved all of them. Go outside, or press All and do it again.'));
+    E2.body.replaceChildren(resume('end'), bar, ...parts);
+  }
+
+  // ----- Openings -----
+  const O = page('pgOpenings', 'Openings', 'Learn the book moves, so you can be lost on move 12 instead of move 4.');
+  let openName = '', asking = 0;
+  const pictures = new Map();
+  function picture(name, list) {   // the position most lines of the study pass through
+    if (pictures.has(name)) return pictures.get(name);
+    let st = initial(), at = list.filter(x => !x.fen).map(x => x.root);
+    for (let k = 0; k < 10; k++) {
+      const by = new Map();
+      for (const n of at) if (n.n[0]) { const s = trOpnClean(n.n[0].s); by.set(s, (by.get(s) || []).concat(n.n[0])); }
+      const best = [...by.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+      if (!best || k > 1 && best[1].length < at.length * .55) break;
+      const m = sanMove(st, best[0], genLegal(st)); if (!m) break;
+      st = makeMove(st, m); at = best[1];
+    }
+    pictures.set(name, st.b); return st.b;
+  }
+  function playOpening(name, key) {
+    Object.assign(trSave.cfg, { game: 'opn', opnGroup: name, opnLine: key }); trStore();
+    enter('drill', 'train', () => { TR.game = 'opn'; trOpnStart(false, trOpnPick()); });
+  }
+  const clean = x => !!(trSave.opn[x.key] || {}).c;
+  function lineButton(name, x) {
+    const s = trSave.opn[x.key], b = button('pgLine' + (clean(x) ? ' done' : ''), undefined, () => playOpening(name, x.key));
+    b.append(el('span', '', x.title), el('small', '', clean(x) ? '\u2713 clean' : s && s.t ? many(s.m, 'miss').replace('misss', 'misses') : many(trOpnLen(x), 'move')));
+    return b;
+  }
+  function drawOpenings() {
+    const all = trOpnAll();
+    if (!all.length) {
+      if (OPN_FAIL && !OPN_JOB) return O.body.replaceChildren(el('p', 'pgEmpty', 'The opening studies did not load. Check your connection.'), button('primary', 'Try again', load));
+      return O.body.replaceChildren(el('p', 'pgEmpty', 'Loading the opening studies\u2026'));
+    }
+    const bar = el('div', 'pgTools'), done = all.filter(clean).length, rows = el('div', 'pgOpens');
+    bar.append(button('primary', 'Surprise me', () => playOpening('all', 'random')),
+      segment('How to practise', [['learn', 'Learn, with hints'], ['drill', 'Drill, from memory']], trSave.cfg.opnMode, v => { trSave.cfg.opnMode = v; trStore(); drawOpenings(); }),
+      el('span', 'pgCount', done + ' of ' + all.length + ' lines clean'), meter(done, all.length));
+    for (const name of trOpnGroupNames()) {
+      const list = all.filter(x => x.r.name === name), ok = list.filter(clean).length, black = list.filter(x => x.side === 'b').length > list.length / 2, on = name === openName;
+      const row = el('section', 'pgOpen' + (on ? ' on' : '')), head = el('div', 'pgOpenHead'), t = el('div', 'pgOpenText'), acts = el('div', 'pgActs'), lines = el('div', 'pgLines');
+      lines.id = 'pgLines' + rows.childElementCount;
+      t.append(el('strong', '', name), el('span', '', (black ? 'Mostly as Black' : 'Mostly as White') + ', ' + many(list.length, 'line')), meter(ok, list.length), el('em', '', ok ? ok + ' clean' : 'Not started'));
+      const more = button('', on ? 'Hide lines' : 'Choose a line', () => { openName = on ? '' : name; drawOpenings(); [...O.body.querySelectorAll('[aria-controls]')].find(b => b.dataset.name === name).focus({ preventScroll: true }); });
+      more.dataset.name = name; more.setAttribute('aria-expanded', on); more.setAttribute('aria-controls', lines.id); more.setAttribute('aria-label', more.textContent + ', ' + name);
+      const start = button(on ? '' : 'primary', 'Start', () => playOpening(name, 'random')); start.setAttribute('aria-label', 'Start a random line, ' + name); start.title = 'A random line. The ones you miss come up more often.';
+      acts.append(start, more);
+      head.append(board(picture(name, list), black), t, acts); row.append(head, lines);
+      if (on) lines.append(...list.map(x => lineButton(name, x))); else lines.hidden = true;
+      rows.append(row);
+    }
+    O.body.replaceChildren(resume('opn'), bar, rows);
+  }
+  function load() {
+    const mine = ++asking; trOpnLoad().then(() => { if (mine === asking && !O.root.hidden) drawOpenings(); }); drawOpenings();
+  }
+
+  // ----- called by go() -----
+  const parkDrill = () => { if (mode === 'train' && TR.view !== 'menu') trPark(); };   // the same as the Train page: Continue brings it back
+  const PAGES = { puzzles: [P, () => puzzleTab('puzzles', drawPuzzles)], endgames: [E2, () => { parkDrill(); drawEndgames(); }], openings: [O, () => { parkDrill(); if (OPN_DATA) drawOpenings(); else load(); }] };
+  window.blPages = {};
+  window.blPuzzlePage = { el, button, many, segment, meter, board, enter, dig, practice, openPuzzles, add: (name, draw) => { window.blPages[name] = () => { puzzleTab(name, draw); P.root.scrollTop = 0; show(P); }; if (location.hash === '#' + name) dispatchEvent(new PopStateEvent('popstate')); } };
+  for (const [name, [p, draw]] of Object.entries(PAGES)) window.blPages[name] = () => { draw(); if (p.root.hidden) p.root.scrollTop = 0; show(p); };
+
+  // the panel's way to the Puzzles page, for phones and the classic style, where there is no top menu
+  $('puzKind').closest('label').after(button('puzOpt wide pgAll', 'All puzzle modes', () => window.blGo('puzzles')));
+
+  if (window.blPages[location.hash.slice(1)]) dispatchEvent(new PopStateEvent('popstate'));   // a reload, or a link straight to one of them
+})();

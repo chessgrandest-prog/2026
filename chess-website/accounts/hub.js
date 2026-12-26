@@ -99,6 +99,18 @@ export class Hub extends DurableObject {
       return new Response('ok');
     }
 
+    // a new username or password: friends stop seeing the old name, and this player's pages connect again (see liveSync in index.html)
+    if (url.pathname === '/account' && request.method === 'POST') {
+      const { uid, name } = await request.json(), mine = this.socks().filter(x => x.a.uid === uid), set = await this.friendsOf(uid, true);
+      const before = new Set(mine.map(x => x.a.name).filter(n => n !== name));
+      for (const { ws, a } of this.socks()) if (a.uid !== uid && set.has(a.uid)) {
+        for (const n of before) send(ws, { t: 'presence', name: n, online: false });
+        send(ws, { t: 'poke', what: 'friends' });
+      }
+      for (const { ws, a } of mine) { a.name = name; this.save(ws, a); try { ws.close(4001, 'account changed'); } catch (e) {} }
+      return new Response('ok');
+    }
+
     // announcements and haunted boards (see admin.js). Browsers cannot reach this address: only /api/live is passed on from outside.
     if (url.pathname === '/admin/online' && request.method === 'POST') {
       const by = new Map();

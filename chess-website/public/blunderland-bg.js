@@ -16,6 +16,7 @@
     draw(0);
   }
   function dot(p, col, r){ x.fillStyle = col; x.shadowColor = col; x.shadowBlur = o.glow / 5; x.beginPath(); x.arc(p.x, p.y, r, 0, 7); x.fill(); }
+  const tint = (k, d) => (window.blTint && blTint[k]) || d;
   function draw(dt){
     x.clearRect(0,0,W,H); x.shadowBlur = 0; x.globalAlpha = 1;
     const t = performance.now() / 1000, v = o.speed * dt, k = .5 + o.size / 25;
@@ -44,6 +45,16 @@
       const L = 40 + o.size * 2, g = x.createLinearGradient(p.x, p.y, p.x + L, p.y - L / 2); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(120,180,255,0)');
       x.strokeStyle = g; x.shadowColor = '#8fc4ff'; x.shadowBlur = o.glow / 4; x.lineWidth = k; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x + L, p.y - L / 2); x.stroke(); });
     if (o.type === 'stars') for (const p of P) { x.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * o.speed / 40 + p.p)); dot(p, '#fff6d8', p.r * k * .6); }
+    if (o.type === 'ghosts') P.slice(0, 4 + o.amount / 5 | 0).forEach(p => {   // slow, see-through, and judging your endgame
+      const r = (8 + p.r * 9) * k * .7, w = Math.sin(t * .8 + p.p);
+      p.y -= v * p.r * .5; p.x = (p.x + w * dt * 12 + W) % W; if (p.y < -r * 3) p.y = H + r * 3;
+      x.globalAlpha = .1 + .16 * Math.abs(Math.sin(t * .4 + p.p)); x.fillStyle = x.shadowColor = tint('ghost', '#dcefe0'); x.shadowBlur = o.glow / 3;
+      x.beginPath(); x.arc(p.x, p.y, r, Math.PI, 0); x.lineTo(p.x + r, p.y + r * 1.5);
+      for (let i = 0; i < 3; i++){ const q = p.x + r - (i + .5) * r * 2 / 3; x.quadraticCurveTo(q + r / 6, p.y + r * (1.15 + w * .1), q, p.y + r * 1.15); x.quadraticCurveTo(q - r / 6, p.y + r * (1.15 - w * .1), q - r / 3, p.y + r * 1.5); }
+      x.closePath(); x.moveTo(p.x - r * .15, p.y); x.arc(p.x - r * .35, p.y, r * .2, 0, 7); x.moveTo(p.x + r * .55, p.y); x.arc(p.x + r * .35, p.y, r * .2, 0, 7); x.fill('evenodd'); });
+    if (o.type === 'petals') for (const p of P) { p.y = (p.y + v * p.r * 1.4 + 20) % (H + 40) - 20; p.x = (p.x + (Math.sin(t + p.p) * 18 + 8) * dt + W) % W;
+      x.globalAlpha = .75; x.fillStyle = x.shadowColor = tint('petal', p.r > .9 ? '#f59ac0' : '#ffb9d3'); x.shadowBlur = o.glow / 12;
+      x.beginPath(); x.ellipse(p.x, p.y, p.r * k * 2.6, p.r * k * 1.4 * (.35 + .65 * Math.abs(Math.sin(t * .9 + p.p * 2))), t * .5 + p.p, 0, 7); x.fill(); }
     if (o.type === 'aurora') P.forEach((p, i) => {
       const cx = p.x + Math.sin(t * o.speed / 120 + p.p) * W * .2, cy = H * .25 + Math.cos(t * o.speed / 150 + p.p) * H * .2, r = 150 + o.size * 5;
       const hue = 150 + (i * 47) % 140, g = x.createRadialGradient(cx,cy,0,cx,cy,r);

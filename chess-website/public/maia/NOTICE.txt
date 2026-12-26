@@ -25,10 +25,17 @@ What was changed, 2026-12-20:
       huggingface.co/UofTCSSLab/Maia3-23M revision
       51a0145a8178046f7de23119160b136672deeb2b), converted the same way.
 
+  maia3-23m-int8.onnx  (added for Blunderland, 2026-12-26)
+      maia3-23m-fp16.onnx with its matrix weights stored in 8 bits, to halve
+      the download. Made by make-int8.py, which is in this folder.
+
   maia3-worker.js
       The board and move encoding of maia3/dataset.py and maia3/utils.py
       rewritten in JavaScript, with a UCI interface and a choice of the two
       model sizes.
+
+      Changed again for Blunderland, 2026-12-26: it also answers questions about
+      many positions at once (function "many"), and gives the winning chances.
 
 Complete source: https://github.com/Lorenchess/maia3-uci
 

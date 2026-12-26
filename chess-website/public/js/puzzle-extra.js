@@ -35,6 +35,8 @@ function graves(){   // read fresh each time, because signing in can replace it
   return Array.isArray(a) ? a.filter(g => g && g.p && g.p.id && typeof g.p.fen === 'string' && Array.isArray(g.p.moves) && Array.isArray(g.p.themes)) : [];
 }
 const gravesDue = () => { const now = Date.now(); return graves().filter(g => !(g.due > now)).sort((a, b) => (a.due || 0) - (b.due || 0)); };
+let graveOnly = null;   // {name, theme}: dig up one theme only, from the Stats tab. Picking the Graveyard itself clears it.
+const graveQueue = theme => { const t = theme || graveOnly && graveOnly.theme; return gravesDue().filter(g => !t || g.p.themes.includes(t)); };
 function graveBury(p){   // called for every puzzle missed in any mode. Missing it again starts its count over.
   if (!p || !p.id) return;
   const list = graves().filter(g => g.p.id !== p.id), now = Date.now();
@@ -202,14 +204,15 @@ const XRUNS = {
     name:'Puzzle Graveyard', mins:0, step:0, own:true, hold:1800, start:'Start digging', skip:'Show me the move',
     quit:'Puzzles you already solved this visit stay solved.',
     blurb(){
-      const all = graves().length, due = gravesDue().length;
+      const all = graves().length, due = graveQueue().length;
+      if (graveOnly && all) return due ? graveOnly.name + ' only: ' + xMany(due, 'puzzle') + ' to dig up. Pick Puzzle Graveyard again for all of them.' : 'No ' + graveOnly.name.toLowerCase() + ' puzzles left to dig up. Pick Puzzle Graveyard again for the rest.';
       if (!all) return 'Nobody is buried here yet. Puzzles you get wrong in any mode end up in this graveyard, and come back until you have beaten them on three separate visits.';
       if (!due) return 'All quiet. ' + xMany(all, 'puzzle') + ' resting, and the next one rises ' + graveNext() + '.';
       return xMany(due, 'puzzle') + ' you got wrong ' + (due === 1 ? 'wants' : 'want') + ' a rematch. No clock. Beat a puzzle on three separate visits and it stays dead.';
     },
-    ready:() => gravesDue().length > 0,
+    ready:() => graveQueue().length > 0,
     dur:() => Infinity,
-    prepare(r){ r.list = gravesDue().slice(0, GRAVE_VISIT).map(g => g.p); r.total0 = r.list.length; r.dirty = new Set(); r.rest = 0; r.clean = 0; },
+    prepare(r){ r.list = graveQueue().slice(0, GRAVE_VISIT).map(g => g.p); r.total0 = r.list.length; r.dirty = new Set(); r.rest = 0; r.clean = 0; },
     solved(r){
       const id = puz.p.id, clean = !r.dirty.has(id);
       if (clean) r.clean++;

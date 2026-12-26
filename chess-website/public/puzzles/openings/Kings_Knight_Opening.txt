@@ -1,0 +1,146 @@
+499Pw|r1b1k2r/1ppp1pp1/p1nb4/3Np3/4P1pq/3PB3/PPP1BPPN/R2Q1RK1 w kq - 2 12|h2g4 h4h1|882|mate mateIn1 oneMove opening|0
+2JLQg|rn1qr1k1/1pp2p2/pb2bP1p/3p1B2/1P1P4/P4N2/3Q1PPP/RN3RK1 b - - 0 17|e6f5 d2h6 d8f6 h6f6|961|crushing middlegame short|
+1j9xk|r2q1rQk/ppp3pp/1b6/1P3bN1/2B5/P1P5/5PPP/R1B2RK1 b - - 2 18|f8g8 g5f7|666|mate mateIn1 middlegame oneMove smotheredMate|0
+2E36V|r2qr1k1/ppp2ppp/2n5/2b5/3P4/PPP2p1P/5PP1/R1BQ1K1R w - - 0 14|d4c5 d8d1|672|hangingPiece mate mateIn1 middlegame oneMove|0
+1tbNJ|r1b1kb1r/ppppq1pp/5n2/5P2/2Qn4/P7/1PPP1pPP/RNBK1BNR w kq - 0 10|c4d4 e7e1|837|mate mateIn1 oneMove opening|0
+2k3Yn|r4rk1/ppB2ppp/8/3q4/3b4/P2Q3P/1PP2PP1/R3R1K1 w - - 0 18|c2c3 d4f2 g1f2 d5d3|980|crushing discoveredAttack kingsideAttack middlegame short|0
+1LPpk|r1b1k1nr/ppppqpp1/2n5/3QP1B1/2B5/2N5/PPP2PPP/R3K2R b KQkq - 0 11|e7g5 d5f7 e8d8 f7f8|770|attackingF2F7 mate mateIn2 middlegame short|
+0B1aF|r2q1rk1/2pn1ppb/2np3p/4p1PP/1p2P3/2NPPN2/1PPQB3/2K3RR w - - 0 18|c3d5 a8a1|867|backRankMate mate mateIn1 middlegame oneMove|0
+3782P|r3k2r/ppp2pp1/2n5/2p1p2p/2P1P1n1/2NP1B1q/PP3P1N/R2Q1RK1 w kq - 2 14|f3g2 h3h2|752|kingsideAttack mate mateIn1 middlegame oneMove|0
+0ciNM|r2q1rk1/ppp2ppp/3p2b1/2bBp3/3nP1P1/P2P1N1P/1PP2P2/R1BQ1RK1 w - - 1 12|c1g5 d4f3 d1f3 d8g5|955|crushing kingsideAttack middlegame short|0
+4jYSc|rnb1kb2/1pp3p1/p4qNp/3Pp3/2B3n1/3P4/PPP2PPP/RNBQK2R w KQq - 3 10|g6f8 f6f2|699|attackingF2F7 mate mateIn1 oneMove opening|
+3cHSt|r5k1/pppq1ppp/3p3r/2b1n1Q1/4P3/PP6/1BPN1PPP/4RRK1 b - - 6 15|e5g4 g5g7|751|kingsideAttack mate mateIn1 middlegame oneMove|0
+4Kz1V|rn1q2r1/p4k2/1b2bn1p/1p1p2p1/1P6/P2P1Q1P/BBP2PP1/RN3RK1 w - - 0 15|f3f6 d8f6 b2f6 f7f6|787|advantage middlegame short|
+1Hrkb|r1b3kr/ppPp1ppp/2n2n2/2B3N1/2B1Q3/7q/PPP2P1P/RN2K1R1 b Q - 6 13|f6e4 c4f7|946|kingsideAttack mate mateIn1 middlegame oneMove|
+2IXSH|r3kb1r/1pp2ppp/p1b5/4N1q1/P7/2P5/2PP1PPP/R1BQ1RK1 w kq - 1 11|d2d4 g5g2|664|kingsideAttack mate mateIn1 middlegame oneMove|0
+4u1Ky|rbb2rk1/1p2qppp/p4n2/P1p1N3/2B2P2/1QP5/1P4PP/R1B1K2R w KQ - 2 18|c4f7 f8f7 b3f7 e7f7 e5f7 g8f7|910|advantage long middlegame pin|0
+2mJRl|r1b1k2r/pppp1p1p/1b5q/4P1p1/3n2n1/2N2NP1/PP3PBP/R1BQ1RK1 w kq - 0 12|f3d4 h6h2|891|kingsideAttack mate mateIn1 oneMove opening|
+4W1Dw|r4rk1/p1p3pp/2n5/1p1q4/8/PPb2N2/2P1NpbP/1RBQ1R1K w - - 0 18|h1g2 d5f3|752|mate mateIn1 middlegame oneMove|0
+0AuBt|r1Nq1knr/pp3p1p/2B3p1/2p5/8/2P5/P2B1PPP/3Q1RK1 b - - 0 18|b7c6 d2h6 g8h6 d1d8|856|advantage discoveredAttack middlegame short|
+0rhXq|r2q1rk1/pp3ppp/2p2nb1/4p3/4P1P1/1PBB1P1P/P1PKQ3/R6R b - - 0 17|f6e4 f3e4|976|advantage middlegame oneMove|0
+0W0nV|1k3r1r/pppqbppp/3P1n2/4p3/8/1Q4Pb/PP1N1P1P/R1B1R1KB b - - 0 17|e7d6 b3b7|636|mate mateIn1 middlegame oneMove queensideAttack|
+0vKly|r7/p3kpp1/2p4p/2b1P3/4n3/8/PPP3PP/R1B2R1K w - - 0 18|h2h3 e4g3 h1h2 g3f1|884|crushing endgame fork short|
+2jxig|r3k1nr/2pq1pp1/p2p3p/3Pn3/Qb2P3/2N2N2/PP3PPP/R1B1K2R w KQkq - 0 12|a4b4 e5d3 e1d2 d3b4|969|advantage fork middlegame short|
+1XCc0|r3k1nr/pbpp1pb1/1p5p/4n1pP/P3q3/1PB2N2/2P1BPP1/RN1Q1RK1 w kq - 0 13|f3e5 e4g2|603|kingsideAttack mate mateIn1 oneMove opening|0
+1WJ5Z|r1b2rk1/ppp2pp1/2n4p/4p1q1/5n2/2PP3P/PP1NBPPN/R2Q1RK1 w - - 4 14|d2e4 g5g2|852|kingsideAttack mate mateIn1 oneMove opening|0
+13BKs|r4rk1/ppp2ppp/3p1q2/2b1p3/2Q3P1/1n5P/PBbP1PBN/R3K2R w KQ - 0 15|a2b3 f6f2|838|attackingF2F7 mate mateIn1 middlegame oneMove|0
+42tTA|r1b2rk1/1pp3pp/1pn5/3qp3/P2P1p2/1P3N1P/2P1BPP1/R2Q1RK1 b - - 0 14|e5e4 e2c4 d5c4 b3c4|921|advantage middlegame pin short|0
+4oDKv|2k4r/ppp2pp1/2n4p/7q/1PP3b1/P4NP1/5NBP/1RBr1RK1 w - - 0 16|f1d1 g4f3 g2f3 h5f3|907|advantage middlegame short|
+0zGob|r1b2rk1/bpp2ppp/p1np2q1/4p3/P2PPn2/1PP2N1P/1B1NBPP1/R2Q1RK1 w - - 5 13|g1h2 g6g2|695|master mate mateIn1 middlegame oneMove|0
+3FYXF|r4rk1/ppp2ppp/8/4N3/3P1bBq/2P4P/PP4b1/R2Q1R1K w - - 0 18|h1g2 h4g3 g2h1 g3h2|929|mate mateIn2 middlegame short|0
+0tQZX|rnb2rk1/pp1p2pp/2p5/4qpB1/4P1n1/2NB4/PPP1QPPP/R4RK1 w - - 4 11|e4f5 e5h2|804|kingsideAttack mate mateIn1 middlegame oneMove|
+3dirX|rn2q2k/ppp2p1p/1b3p2/3p1B2/3P2Q1/2P5/PP3PPP/RN4K1 w - - 2 17|g4h5 e8e1|508|mate mateIn1 middlegame oneMove|
+1jWwu|r1b1k1nr/1pp2ppp/p2p1q2/4p3/2B1P3/P1PPP2P/1P4P1/RN1Q1RK1 b kq - 0 11|f6g6 c4f7 g6f7 f1f7|849|attackingF2F7 crushing fork middlegame short|0
+4cj2X|r4rk1/ppp1nppp/3b4/8/3p4/3P1B1q/PPP1QP2/RNB2RK1 w - - 0 14|f3g2 h3h2|896|mate mateIn1 middlegame oneMove|0
+177ai|r1bq1rk1/pp3pp1/5n1p/8/3B4/P2B3P/2P2PP1/R2Q1RK1 b - - 0 17|d8d4 d3h7 g8h7 d1d4|870|advantage discoveredAttack middlegame short|0
+014KA|r4rk1/5ppp/p3b3/1p2P3/3n1PP1/N6P/PP6/R1B1R1K1 w - - 0 19|c1e3 d4f3 g1f2 f3e1|883|advantage fork middlegame short|
+2zbI0|1r2r1k1/p1p2ppp/2p2n2/5bB1/1P1P4/P2P4/5PPP/RN3K1R w - - 1 18|g5f6 f5d3 f1g1 e8e1|867|backRankMate mate mateIn2 middlegame short|0
+2P7QH|r1bqkb2/1pp2pQ1/2n5/4p1N1/2BpP3/3P4/PpP2PPP/RNB1K2R b KQq - 1 11|b2a1q g7f7|914|attackingF2F7 mate mateIn1 middlegame oneMove|0
+1sNSK|1r1qr1k1/p1p2ppp/1p6/8/1PPp4/P2P1Q1P/4nPP1/RN3R1K w - - 4 19|f1e1 e2g3 h1h2 e8e1|896|crushing discoveredAttack kingsideAttack middlegame short|0
+4jxbh|r1bq1rk1/1pp3p1/p2p3p/2b1pn2/2P2P2/2NP3P/PP2n1PN/R1BQ1R1K w - - 0 13|d1e2 f5g3|750|mate mateIn1 middlegame oneMove|0
+3c31Y|r3k2r/p1p1qpp1/2P1b1p1/2p1N3/8/7P/PP3PP1/R2QK2R b KQkq - 0 17|e6c4 d1d7 e8f8 d7e7 f8e7 e5c4|961|crushing long middlegame|
+1IQ9V|r2qkbnr/ppp2p1p/2np2p1/3Np3/4P3/3P1B1P/PPP2PP1/R1BQK2R b KQkq - 1 8|g8e7 d5f6|979|mate mateIn1 oneMove opening|0
+1slOH|rn2k2r/pp3pp1/2pQ3p/2B5/5P2/5b2/PPq3PP/4R2K b kq - 1 18|f3e4 d6e7|1016|mate mateIn1 middlegame oneMove|
+060Tk|rnb1k1nr/pppp3p/5pN1/b6Q/3Pq3/2P5/PP3PPP/RNB1KB1R w KQkq - 0 8|h5e2 e4e2 f1e2 h7g6 b2b4 a5b6|1468|advantage long opening|
+3GLpK|r1bq1rk1/1pp1bpp1/p4n1p/3pp3/4P3/2PPBQP1/PP1N1PBP/R4RK1 w - - 0 12|e4d5 c8g4 d5d6 g4f3 d6e7 d8e7|1496|crushing long middlegame trappedPiece|
+14DJE|r1b1k1nr/pppp1ppp/5q2/8/1b1pP3/1P1P4/PBP2PPP/RN1QKB1R w KQkq - 1 7|c2c3 d4c3 b2c3 b4c3 b1c3 f6c3|1106|crushing fork long opening|0
+00Pr6|r1b2rk1/p4ppp/2p5/6q1/2p3P1/3P1Q1P/PPP5/1K2RR2 b - - 0 17|c4d3 f3f7 f8f7 e1e8 f7f8 f1f8|1496|kingsideAttack long mate mateIn3 middlegame sacrifice|0
+03rQC|r2q1rk1/p1pnbppp/3p4/1p2P3/4P1b1/1PP2NP1/P4PBP/R1BRQ1K1 b - - 0 15|d7e5 f3e5 d6e5 d1d8|1132|crushing opening short|
+41Ao1|r3k2r/ppp1nppp/2np1q2/2b1p3/4P1b1/2PP1N2/PPB2PPP/RNBQ1RK1 w kq - 1 8|c1g5 g4f3 g5f6 f3d1 c2d1 g7f6|1388|crushing long middlegame|0
+50OPU|rn3rk1/1pb2ppp/p7/6B1/3Pp3/1B3Q2/PP3PPq/R3RK2 w - - 0 17|f3e4 h2h1 f1e2 h1h5 e2d3 h5g5|1489|crushing fork long middlegame|
+0zR7J|r2qr1k1/3b1ppp/1pn5/1p6/3p4/PQP2N1P/4BPP1/R4RK1 w - - 0 18|f3d4 c6d4 c3d4 e8e2|1087|advantage capturingDefender middlegame short|0
+14BEq|r2q1k1r/1p3pbp/1n1p2p1/1B6/3pQ3/1P3P2/P1PP1P1P/2K1R2R b - - 3 18|a8a2 e4e8 d8e8 e1e8|1013|mate mateIn2 middlegame operaMate short|
+4bZve|1r3rk1/pN4pp/2p1bp2/q2np3/2Q5/2P3P1/P1P2PBP/1R1R2K1 b - - 0 18|a5c7 g2d5 e6d5 d1d5|1417|advantage middlegame short|
+2vw7N|3r1rk1/ppp2ppp/8/6q1/1b2P3/1Pn2QP1/P1P2P1P/RNB2B1K b - - 4 18|g5e7 b1c3 b4c3 f3c3|1321|advantage middlegame short|
+3irAv|r4k1r/ppN2pp1/3p3p/8/3pP1n1/P2P2Pq/1PP2P2/R2QR1K1 w - - 1 17|c7a8 h3h2 g1f1 h2f2|1015|kingsideAttack mate mateIn2 middlegame short|
+2eslI|r3k1nr/ppp2ppp/3p4/P3p3/1P2P1bq/3P1P2/2PB1K1P/RN1Q1B1R w kq - 1 11|f2e2 g4f3 e2f3 h4h5 f3e3 h5d1|1342|attraction crushing long opening sacrifice skewer|0
+29TNQ|r1bqr1k1/pp4pp/2p2p2/2Q1p3/8/PP1P2P1/2P2PBP/2K1R3 b - - 1 17|d8d4 c5d4 e5d4 e1e8|1424|advantage kingsideAttack middlegame short|0
+0EoCI|r2k3r/b1p2ppp/2pp1P2/p2b4/8/P6q/1PB2P1N/RNBQR1K1 w - - 3 17|d1g4 a7f2 g1f2 h3h2|1327|advantage attraction deflection kingsideAttack middlegame short|0
+1eEqO|1rbq1rk1/p1p1b1p1/2P4p/3n4/4p3/1P2B2P/P4PP1/RN1QKB1R w KQ - 0 14|d1d5 d8d5 f1c4 d5c4|1456|crushing hangingPiece opening short|0
+33sIx|r1b2qk1/ppp4p/2np2p1/3Np3/4P1n1/1P1P3P/PBP2bP1/R2Q1R1K w - - 0 15|h3g4 f8h6|1181|mate mateIn1 middlegame oneMove|
+0XW6R|rn2R1k1/pbpq1ppp/1p3n2/3p2N1/3P1b2/2NB1Q2/PPP2PPP/R5K1 b - - 0 17|f6e8 d3h7 g8f8 f3f4|1158|crushing kingsideAttack middlegame short|
+4TkGG|2kr3r/pppq1pp1/3p1n2/4p3/2N1P1Pp/1PbP1B2/P4P1P/1R1Q1RK1 b - - 0 16|c3d4 g4g5 c8b8 g5f6|1487|advantage middlegame short|
+3W4V8|r3r1k1/pbp2ppp/1p1p4/2n5/4q3/1P2B2P/P1P1BPP1/R2QR1K1 w - - 4 16|e3c5 e4g2|1033|kingsideAttack mate mateIn1 middlegame oneMove|0
+3sOPv|r2q2k1/ppp3pp/2n5/2b1p3/6QN/2P3P1/PP1N1r1P/R1B2BK1 w - - 0 15|d2e4 f2f4 e4c5 f4g4|1275|advantage discoveredAttack discoveredCheck kingsideAttack middlegame short|0
+4ylli|3rk2r/ppp1nppp/2nq4/7b/2P1P3/5N1P/P1PBBPP1/1R1Q1RK1 w k - 3 15|b1b7 h5f3 e2f3 d6d2 d1d2 d8d2|1492|advantage long middlegame|0
+3fo9R|r3k2r/pppq1pp1/3pbn1p/3Np3/3bP1P1/P2P3P/1PP1QPB1/R1B1K2R b KQkq - 1 11|f6d5 e4d5 e6d5 g2d5|1047|crushing middlegame short trappedPiece|0
+05ox7|rnb1k1nr/ppppqppp/8/b3N3/4P3/P7/1PPP1PPP/RNBQKB1R w KQkq - 1 5|b2b4 e7e5 d2d4 e5e4 c1e3 a5b6|1494|advantage hangingPiece long opening|
+0CIYx|r1bq1rk1/ppp3pp/2np4/2b1p3/8/2PP2nP/PP2BPPN/RNBQ1RK1 w - - 2 10|f1e1 c5f2|1058|kingsideAttack mate mateIn1 oneMove opening|0
+3harp|r5k1/ppp3pp/5r2/3q1p2/3p2Q1/1P1P4/P1P2PPP/R4RK1 w - - 0 17|g4g5 f6g6 g5g6 h7g6|1189|advantage endgame short|0
+1vhOw|r2qr1k1/pQp2ppp/8/6b1/6N1/2nP2P1/PP3PBP/R1B2K1R w - - 0 15|b2c3 d8d3 f1g1 e8e1 g2f1 d3f1|1473|long mate mateIn3 middlegame|
+3Dnro|r5k1/2p1b1pp/2n1p3/1p1qp3/2N2nP1/1P1P4/1BPQ1P1P/4NRK1 w - - 0 18|c4e3 f4h3|1202|mate mateIn1 middlegame oneMove|0
+2DsqH|rnb2rk1/pp4pp/5q2/6N1/PP2QB2/8/4KPPP/b4B1R b - - 2 16|b8c6 e4h7|1037|kingsideAttack mate mateIn1 middlegame oneMove|
+3ILlq|rn2kbnr/ppp4p/3p4/4R1B1/2B1P1b1/5N1q/2P2PpP/3QK1R1 b kq - 3 14|d6e5 d1d8|1203|mate mateIn1 middlegame oneMove|
+43KGC|r2qk2r/1pp2ppp/pb1p4/3P2NQ/4n3/2N5/PP4B1/R1B2RK1 w kq - 0 16|g1h1 e4g3 h1h2 g3h5|1136|crushing fork opening short|
+4Wild|r3r1k1/1ppq1p2/1p1p1nnQ/8/4P1b1/P2P1N2/1PP1B1PP/R4RK1 b - - 0 17|d7e6 f3g5 g4e2 g5e6|1232|advantage middlegame short|0
+4Yh5u|r5k1/2p1q1pp/p2p1nn1/1p1Pp3/4P3/2N4Q/PPP1B1PP/5RK1 w - - 4 18|e2h5 g6f4 f1f4 e5f4|1410|crushing middlegame short|
+1lO6X|rnb1k2r/ppp2pp1/3p1n1p/4q3/2B1P3/2N5/PPP2PPP/R1BQ1RK1 w kq - 0 9|f2f4 e5c5 g1h1 c5c4|1295|advantage fork opening short|
+2ICZF|2k4r/p1p1bpp1/1p3n2/1P1qp2p/4r3/P4QP1/1BPPNPKP/R4R2 w - - 6 18|d2d3 e4e2 f3d5 f6d5|1004|crushing middlegame pin short|
+35oKQ|r1b1k2r/ppppqppp/2nb4/8/4n3/2Q1BN2/PPPN1PPP/R3KB1R w KQkq - 0 8|d2e4 d6b4 e1c1 b4c3|1025|advantage opening pin short|
+0YxH5|3r1rk1/1pp2ppp/2n4q/p2Pp3/P7/2PP1RP1/1P2Q1BP/5R1K b - - 0 18|d8d5 f3f7 f8f7 g2d5|1345|crushing discoveredAttack middlegame pin short|
+3rp2c|r4rk1/pp4p1/2p4p/2p1np2/2P1BP2/1P4PP/P1P5/R2R2K1 w - - 0 18|e4f3 e5f3 g1f2 f3d4|1286|crushing endgame hangingPiece kingsideAttack short|
+1Kf84|rnb1k2r/pppp1pp1/5n1p/3Nq1B1/4P3/8/PPP2PPP/R2QKB1R w KQkq - 0 9|g5f4 e5e4 d1e2 e4e2 f1e2 f6d5|1419|advantage long opening|
+1ZURD|2kr3r/pppqb1pp/2np1p2/4p2b/4P3/P2PBN1P/1PP1BPP1/R2QK2R w KQ - 3 11|f3e5 h5e2 e5d7 e2d1|1410|advantage middlegame short|0
+1yZYc|r2qk2r/1p2n3/p3pbpp/2ppp3/3nP1Q1/P1NP3P/BPPB1PP1/2R2RK1 w kq - 6 18|c3e2 h6h5 e2d4 h5g4|1478|crushing middlegame short|0
+1epRy|rnbk1b1r/pppnq1p1/6Bp/4P3/8/8/PPP2PPP/RNBQ1RK1 b - - 2 10|e7e5 f1e1 f8d6 e1e5|1273|advantage opening short|
+2aVBK|r1bqr1k1/ppp5/3b2np/4pp2/8/2P1RNP1/PP2QPBP/R4NK1 b - - 1 16|d6c5 e2c4 c8e6 c4c5|1050|advantage fork middlegame short|
+0lTqE|r2qk1nr/ppp2ppp/2np4/1Bb5/3BP3/1P3b2/P1P2PPP/RN1QK2R w KQkq - 0 8|d1f3 c5d4 b5c6 b7c6|1130|crushing hangingPiece opening short|0
+0L6ro|2k1rb1r/pppq4/5p2/P5pp/3pQ3/3P4/1PPN1PPP/R4RK1 w - - 1 17|e4g6 h8h6 g6e8 d7e8|1661|advantage master middlegame short|0
+3BOWw|r1b1r1k1/ppp2pp1/7p/3p2q1/3pP3/P2P1Q2/1PP2NPP/4RRK1 b - - 1 16|d5e4 f2e4 g5g6 e4f6 g7f6 e1e8|1603|crushing discoveredAttack kingsideAttack long middlegame|0
+2ktTg|r1bqk2r/ppp2pp1/3p1n1p/2b1p1B1/4P3/3P1QP1/PPP2PBP/RN3RK1 w kq - 0 9|g5e3 c8g4 f3g4 f6g4|1554|crushing opening short trappedPiece|
+4N0hj|r4rk1/ppp1q1pp/8/3P1p2/4p1b1/2PP1N2/PP3PB1/R2QR1K1 w - - 0 17|d1c2 g4f3 g2f3 e7g5 f3g2 f5f4|1878|advantage defensiveMove kingsideAttack long middlegame pin|0
+1yTdG|r1b3k1/ppp2ppp/8/8/1nP2B2/3P2PP/PP3bBK/R2Qr3 w - - 2 19|d1f3 f2g1 h2h1 e1a1|1645|crushing middlegame short|
+4Zvm9|r1b1k1nr/ppp2ppp/2n5/q3p1bQ/2B5/1PN5/P1PP1PPP/R1B1K2R b KQkq - 1 8|g8f6 h5f7 e8d8 f7g7 h8g8 c4g8|1694|attackingF2F7 crushing fork long opening|0
+0YfiP|r1b2r2/pppp1pk1/3q2pp/3Np3/1b1nP2N/3P2Q1/PP3PPP/R2K1B1R b - - 5 15|d6c6 g3e5 f7f6 e5d4|1981|advantage fork middlegame short|0
+49Wcz|r2q1rk1/b1p2pp1/2np3p/1p2p3/1P2P1b1/2PP1NP1/5PBP/R1BQ1RK1 w - - 0 15|h2h3 g4f3 g2f3 a7f2 f1f2 a8a1|1925|advantage discoveredAttack kingsideAttack long middlegame|
+3iMmE|1rb2r1k/p1p3pp/1p6/3Bpn2/8/1PP5/P4PPP/RN3RK1 w - - 2 18|b1d2 f8d8 c3c4 c7c6 d2f3 c6d5|1736|advantage long middlegame|0
+0THxn|r4rk1/2pbqppp/2n2n2/1Qb1p1B1/1p2P3/1N3NP1/PP3PBP/3R1RK1 b - - 1 18|c6d4 b5c5 d4f3 g2f3 e7c5 b3c5|1818|advantage long middlegame|0
+1ZZaT|r2qk2r/ppp2ppp/3p1n2/4p3/1b1nP1b1/2NP1NP1/PPP2PBP/R1BQ1RK1 w kq - 4 8|c3d5 f6d5 e4d5 d8f6|1817|clearance crushing opening short|
+4zEC8|r3r1k1/pp1b1ppp/2p1q3/2b5/4B3/P1P2Q1P/1P3PP1/R1B2RK1 w - - 1 16|f1e1 f7f5 e4d5 e6d5 f3d5 c6d5|1842|crushing long middlegame|0
+4tlzR|r1b1k2r/ppQ2ppp/8/4P3/3b4/3P4/q2BB1PP/5R1K b kq - 0 17|a2d2 c7f7 e8d8 f7d5|1593|attackingF2F7 crushing middlegame short|
+3a25C|1r3rk1/1pp2ppp/2n3n1/p3P3/8/P4NP1/1P2bPBP/R1BR2K1 w - - 1 17|d1d7 e2f3 g2f3 c6e5 d7c7 e5f3|1913|capturingDefender crushing fork long middlegame|
+0ygKg|r1bq2k1/ppp2ppp/1b1p4/8/2B1rP1n/1PP2NQP/PB4P1/R4R1K b - - 1 17|e4e3 g3h4 d8h4 f3h4|1869|advantage middlegame short|0
+0IExV|r1b1k2r/pppp1ppp/2n2q2/2b1N3/3Pn3/1P6/PBP1QPPP/RN2KB1R b KQkq - 2 7|c5d4 b2d4 c6d4 e2e4|1673|advantage opening short|0
+2EClw|rnbq1rk1/4bppp/8/p2pp3/1p1P4/1B3N1P/PPP2PP1/R1BQ1RK1 w - - 0 14|f3e5 a5a4 b3a4 a8a4|1770|advantage opening short trappedPiece|
+1cg4F|r2k2n1/1b1pq1p1/5p1r/p4Q1p/3pP3/1B1P4/PPP2PPP/R3R1K1 b - - 5 19|g7g6 f5b5 e7b4 b5b4 a5b4 b3g8|1598|advantage long middlegame|
+43R3Y|2kr2r1/pp3p1p/2p2p1b/4p3/4P3/P1NB4/1PK2P1P/R5R1 w - - 0 18|c2b3 g8g1 a1g1 d8d3|1701|advantage middlegame short|0
+48tkU|r1b1k2r/1pp2pp1/p6p/3P4/1PBp1b2/P2Pn1Pq/2P1QP1P/R1B2RK1 w kq - 2 15|c1e3 c8g4 e2g4 h3g4|1720|advantage middlegame pin short|
+3y9M5|r1b1k2r/ppp1nq2/2pb4/6pp/4Np2/3B1Q2/PPP3PP/R1B1R1K1 b kq - 1 14|g5g4 e4d6 c7d6 f3f4 f7f4 c1f4|1824|advantage long opening|
+4QnnN|r3k2r/ppp2ppp/3p4/2b1n3/4q1b1/1PP2N2/P2PBPPP/RN1Q1RK1 w kq - 0 11|f3e5 g4e2 f1e1 e2d1|1872|advantage fork middlegame short|0
+0mre0|r3kb1r/ppp2pp1/5n2/7p/4N3/1P3P2/P3Q1PP/qN2RK2 b kq - 0 17|a1e5 e4f6 g7f6 e2b5|1681|advantage middlegame pin short|0
+3Drnv|r4rk1/ppp1qppp/3p4/2bPn3/8/1PQ5/PB1N1PPP/R4RK1 b - - 4 16|e7g5 d2e4 g5f4 e4c5 d6c5 c3e5 f4e5 b2e5|1673|advantage middlegame veryLong|0
+3rJiV|3rk2r/ppp2ppp/8/3P1b2/8/1PP1bB2/P2N2PP/R2K3R b k - 4 16|c7c6 h1e1 e8g8 e1e3|1570|advantage middlegame pin short|0
+4I6vQ|r2q1rk1/ppp2p2/3p2p1/2b3Nb/3nP1nP/1P3N2/PB2QP2/R3KB1R w KQ - 0 17|f3d4 c5b4 e1d1 g4f2 d1c2 h5e2|1961|crushing deflection discoveredAttack long middlegame pin|0
+358vM|1r2k2r/ppp2pp1/2nbq2p/1Q1np3/4N3/3P2PP/PP3PB1/R1B2RK1 b k - 3 16|a7a6 e4d6 e6d6 b5d5 d6d5 g2d5|1554|crushing long middlegame|
+04kFZ|r2qr1k1/ppp2p1p/5pPB/8/6Q1/2Pp4/P1B3PP/bN3K1R b - - 0 19|d3c2 g6h7 g8h7 g4g7|1597|advancedPawn attraction discoveredCheck doubleCheck kingsideAttack mate mateIn2 middlegame short|
+3n8sS|r1b1k1nr/ppp2ppp/1q6/3Np3/3P1P2/1P6/P1P2K1P/R2Q1B1R b kq - 1 12|b6c6 f1b5 c6b5 d5c7 e8e7 c7b5|1510|attraction crushing deflection fork long middlegame pin sacrifice|
+43uDU|2kr3r/ppp3p1/5n2/7p/2P5/3P1qP1/P1PQ1P1P/1RB2RK1 w - - 0 18|d2b4 h5h4 b4b7 f3b7 b1b7 c8b7|1797|advantage long middlegame|0
+45Qa7|3r1qk1/ppp2pBp/2n1b3/6Q1/1b2N3/1P3N2/P1P2rPP/R1K4R b - - 0 17|b4d2 f3d2 f8g7 g5g7 g8g7 e4f2|1983|crushing long middlegame|0
+1zhRD|rn2r1k1/p2p1ppp/1p1b4/2p1PR2/2B5/PP6/1BPP2qP/R2QK3 b Q - 0 14|e8e5 b2e5 g2e4 d1e2 e4f5 e5d6|1777|advantage long middlegame|
+2z919|r2qr1k1/5ppp/pb1Pb3/1ppn4/1P1p4/P5PP/1BPPQPB1/1NKR3R b - - 0 16|e6h3 e2h5 d5f6 h5h3|1861|advantage fork opening short|0
+1Ov6Z|r1b1k3/ppp2pp1/2np4/4p3/4P2q/3P3P/PPP3B1/RNBQ2K1 w q - 0 13|d1f3 c6d4 f3f1 d4c2|1932|advantage middlegame short|0
+2a99v|r4bkr/ppN1q3/3p1n2/4n3/3QP3/2N4P/PPP2PP1/R4RK1 w - - 1 16|c7d5 e5f3 g2f3 e7g7|1944|advantage middlegame sacrifice short|
+07ldo|r1bqk2r/ppp1b1p1/2np1n1p/4p3/4Pp1N/2NP4/PPPBBPPP/R2Q1RK1 b kq - 3 9|f6e4 e2h5 e8f8 h4g6|1779|crushing opening short|0
+2HYeu|r4rk1/bpp1npp1/5n1p/pP1qp3/P5b1/2PP1NP1/3N1PBP/R1BQR1K1 w - - 0 14|e1e5 d5e5 f3e5 g4d1|1877|advantage middlegame short|
+0R4Nt|1r1qkb1r/p1p3pp/Bn3p2/4p3/2P5/3P2Pb/PP3P2/RNBQR1K1 b k - 2 13|f8c5 d1h5 g7g6 h5h3|1530|advantage fork middlegame short|
+2YCz4|2kr3r/pbpqbpp1/1p1p1n1p/8/2B1P2B/P1NP1Q2/1PP2PPP/R3R1K1 w - - 3 14|c3d5 f6d5 c4d5 e7h4 d5b7 c8b7|1721|advantage discoveredAttack long middlegame|
+3iIFw|rnb4N/ppppk1pp/8/2bB3Q/4P3/8/P1KP2PP/5q2 b - - 3 18|f1a6 h5f7 e7d8 f7g8|1598|crushing middlegame short|
+3kytl|r3k2r/pbpn1pp1/1p3q1p/2b1p2Q/2B5/2NP4/PPP2PPP/R1B1R1K1 w kq - 5 13|c3e4 b7e4 h5f7 f6f7|1568|crushing middlegame short|
+4RGaX|1r3rk1/1p1b1pp1/p1p4p/4P3/2B3n1/2N3P1/PPP2P1P/4RRK1 w - - 2 17|c3e4 g4e5 e4c5 e5f3 g1g2 f3e1|1972|advantage fork long middlegame|
+4uMSv|r1b2rk1/ppp2ppp/3p4/2b1q3/2B1PBn1/2N5/PPPQ1PPP/R3R1K1 b - - 5 13|c5f2 d2f2 g4f2 f4e5|1583|advantage middlegame short|
+3AV8r|r1bq2k1/1pp3pp/p1n1p3/2b3N1/1P1p1Q2/P6P/2P2PP1/R4RK1 b - - 0 16|c5d6 f4f7 g8h8 f7h5 d8g8 g5f7 g8f7 h5f7|1753|advantage kingsideAttack middlegame veryLong|0
+2NSj1|5rk1/ppp2ppp/2n5/2q1p2b/4P3/1QPr1NPP/PP1N2K1/R3R3 b - - 1 18|c6d4 c3d4 h5f3 d2f3 d3b3 d4c5|1633|advantage long master middlegame|
+4oW2f|N5k1/pp4bp/2np2r1/4p3/7q/2PP3P/PP3PK1/R1BQ1R2 w - - 1 19|g2h2 e5e4 d3d4 c6e5|2034|advantage middlegame short|0
+0KAlP|r1k4r/pppn2p1/3pBn1p/8/3P1Nb1/4Q3/PPP2P1q/RNB1KR2 w Q - 2 15|e6d7 c8d7 e3d3 a8e8|2337|advantage middlegame short|
+3iBop|rnbqr1k1/pp3p1p/6p1/2p5/4B3/1N2BP2/P1P3PP/Q4RK1 b - - 0 14|f7f5 e3h6 e8e7 f1d1 d8d1 a1d1|2213|crushing long middlegame quietMove|
+4WpTh|r3k1nr/1pp2ppp/3p1q2/pPb5/2NnP1b1/P1N2P2/3P2PP/R1BQKB1R w KQkq - 1 12|c3d5 d4f3 d1f3 f6a1 f3c3 a1c3|2077|crushing discoveredAttack long middlegame pin|0
+0upJs|rnb1r1k1/pp3pp1/2pp3p/2q2N2/3bnP2/2N3P1/PPPBB1KP/R2QR3 w - - 0 19|f5d4 c8h3 g2h3 e4f2 h3g2 f2d1 a1d1 c5d4|2063|attraction crushing fork middlegame sacrifice veryLong|
+0iGl0|r2q1rk1/2pp1pp1/bpn4p/p3p3/4N1Qb/P2PB2P/BPP2PP1/R3K2R b KQ - 1 12|d7d5 e3h6 h4f6 a2d5|2080|advantage middlegame pin short|0
+0sTna|r3kb1r/ppp2ppp/2n5/3q1b2/4p3/3B1N2/PPPPQPPP/R1B2RK1 w kq - 2 9|d3e4 d5e4 e2e4 f5e4 f1e1 f7f5 d2d3 c6b4|2454|advantage opening quietMove veryLong|0
+0ApJ8|r4rk1/pp3pp1/4b2p/3pb1q1/8/PBNP1Q1P/1PP3P1/R4R1K w - - 0 19|b3d5 e5c3 d5b7 a8b8 b2c3 b8b7|2221|crushing long middlegame|0
+2p68f|q4b1r/pp2k1pp/2np1pn1/3Q4/4P1bB/5N2/PPP2PPP/2KR3R b - - 3 16|g4f3 d5d6 e7f7 d6d5 f7e8 d5d7|2095|long mate mateIn3 middlegame|
+2iVSU|r1bqk2r/ppp2ppp/8/2b1p3/3n1n2/P2P1N1P/1PP1BPP1/RNBQ1RK1 w kq - 1 9|b1c3 f4e2 c3e2 d4f3|2080|crushing kingsideAttack opening short|0
+0irv6|r1bk1r2/pppp2Qp/3b4/4p3/2n1n3/5P2/PPP3PP/RN3RK1 w - - 0 13|f3e4 d6c5 f1f2 f8f2 g7g5 d8e8|2211|crushing defensiveMove long middlegame|
+1cxmH|2k4r/ppp2p2/6qp/2b1B1pn/4P3/P1P5/1P3PPP/RN1Q2K1 b - - 0 17|g6e4 e5h8 h5f4 d1f1 f4e2 g1h1 e4d3 b1d2|2578|crushing defensiveMove hangingPiece middlegame quietMove veryLong|0
+2c33j|r1q2rk1/ppp3p1/3p2B1/2b1p1B1/4P1nP/2PPN1Pb/PP2QP2/R3R1K1 w - - 5 19|e3g4 h3g4 g6f5 g4e2 f5c8 c5f2|2149|advantage kingsideAttack long middlegame|0
+4zSww|r1b2rk1/5ppp/p2p1n2/qBp5/4P3/1PN1Q3/P1P2PPP/R3K2R w KQ - 0 14|b5c4 f6e4 c4d5 e4c3|2124|advantage middlegame pin short|0
