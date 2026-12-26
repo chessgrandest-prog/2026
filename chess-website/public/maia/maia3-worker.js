@@ -18,6 +18,10 @@
 //   go searchmoves g1f3 f1c4 d1h5         -> info string policy g1f3:0.41 …
 //                                            bestmove g1f3
 //
+// Many positions at once, for learning (added for Blunderland, 2026-12-26):
+//   {id, elo, items:[{fens:[oldest … newest], moves:[uci …]}]}
+//                                         -> {id, odds:[[…] …], win:[0 … 1]}
+//
 // Two model sizes: the 5M one unless the worker is started with `?model=23m`.
 'use strict';
 
@@ -30,9 +34,9 @@ const MODELS = {
   },
   '23m': {
     name: 'Maia3 23M',
-    file: 'maia3-23m-fp16.onnx',
-    bytes: 45856158,
-    sha256: '2fe46e15b0f62598cdea38fb387b88ca603870b562416c6874ec5413522fd915',
+    file: 'maia3-23m-int8.onnx',
+    bytes: 25486472,
+    sha256: 'b62221ae6c6c137980f253b26cdc59c05fc754a3fbfbc1c6df6ff9a0ed7fc30f',
   },
 };
 const MODEL =
@@ -244,6 +248,43 @@ async function go(words) {
   say(`bestmove ${moves[scores.indexOf(top)]}`);
 }
 
+/** Odds of the given moves in many positions, and the mover's chances. */
+async function many({ id, elo: rating, items }) {
+  await load();
+  const count = items.length;
+  const size = 64 * 12 * HISTORY;
+  const tokens = new Float32Array(count * size);
+  const boards = items.map((item, i) => {
+    const line = item.fens.map((fen) => fromFen(fen.split(' ')));
+    tokens.set(encode(line), i * size);
+    return line[line.length - 1];
+  });
+  const ratings = new BigInt64Array(count).fill(elo(rating)[0]);
+  const out = await session.run({
+    tokens: new ort.Tensor('float32', tokens, [count, 64, 12 * HISTORY]),
+    self_elo: new ort.Tensor('int64', ratings, [count]),
+    oppo_elo: new ort.Tensor('int64', ratings, [count]),
+  }, ['policy', 'value']);
+  const wide = out.policy.dims[1];
+  const soft = (scores) => {
+    const top = Math.max(...scores);
+    const weights = scores.map((s) => Math.exp(s - top));
+    const sum = weights.reduce((a, b) => a + b, 0);
+    return weights.map((w) => w / sum);
+  };
+  say({
+    id,
+    odds: items.map((item, i) => soft(item.moves.map(
+      (m) => out.policy.data[i * wide + moveIndex(m, boards[i].white)]))),
+    // The model's three results are loss, draw and win for the side to move.
+    win: items.map((item, i) => {
+      const [, draw, won] =
+        soft(Array.from(out.value.data.slice(i * 3, i * 3 + 3)));
+      return won + draw / 2;
+    }),
+  });
+}
+
 async function command(line) {
   const words = line.split(/\s+/);
   switch (words[0]) {
@@ -280,6 +321,11 @@ async function command(line) {
 
 let queue = Promise.resolve();
 onmessage = (event) => {
+  if (typeof event.data === 'object') {
+    queue = queue.then(() => many(event.data))
+      .catch((error) => say({ id: event.data.id, error: String(error) }));
+    return;
+  }
   const line = String(event.data).trim();
   if (line === 'quit') {
     close();

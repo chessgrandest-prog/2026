@@ -6,6 +6,7 @@
 import { gameFinished } from './progress.js';
 import { fourBeat, fourReport, fourList, fourHistory, fourRecord } from './fourplayer.js';
 import { haunted } from './admin.js';
+import { playerNamed } from './logins.js';
 
 export const START = 1200;
 const RESULTS = new Set(['1-0', '0-1', '1/2-1/2']);
@@ -95,7 +96,7 @@ async function report(req, env, user, body, now) {
   const oppName = String(b.opp || '').trim().toLowerCase();
   if (!/^[A-Za-z0-9._-]{6,48}$/.test(gid) || !color || !RESULTS.has(res) || !/^[a-z0-9_]{3,20}$/.test(oppName))
     return json({ error: 'Bad request.' }, 400);
-  const opp = await db.prepare('SELECT id, display FROM users WHERE username = ?').bind(oppName).first();
+  const opp = await playerNamed(db, oppName, gid, user.id);
   if (!opp || opp.id === user.id) return json({ error: 'Opponent not found.' }, 404);
   const white = color === 'w' ? user.id : opp.id, black = color === 'w' ? opp.id : user.id;
   const min = Math.min(180, Math.max(0, +(b.tc && b.tc.min) || 0)), inc = Math.min(60, Math.max(0, +(b.tc && b.tc.inc) || 0));
@@ -207,7 +208,7 @@ async function beat(env, user, b, now) {
   const variant = kind === 'chess' && VARIANTS.has(b.variant) ? b.variant : null;
   const oppName = String(b.opp || '').trim().toLowerCase();
   if (!/^[A-Za-z0-9._-]{6,48}$/.test(gid) || !color || !/^[a-z0-9_]{3,20}$/.test(oppName)) return json({ error: 'Bad request.' }, 400);
-  const opp = await db.prepare('SELECT id FROM users WHERE username = ?').bind(oppName).first();
+  const opp = await playerNamed(db, oppName, gid, user.id);
   if (!opp || opp.id === user.id) return json({ error: 'Opponent not found.' }, 404);
   const white = color === 'w' ? user.id : opp.id, black = color === 'w' ? opp.id : user.id;
   const min = Math.min(180, Math.max(0, +(b.tc && b.tc.min) || 0)), inc = Math.min(60, Math.max(0, +(b.tc && b.tc.inc) || 0));

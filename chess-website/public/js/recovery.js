@@ -34,6 +34,7 @@
     f.onsubmit = async e => {
       e.preventDefault(); if (go.disabled) return;
       if (!u.value.trim() || !c.value.trim() || !p.value) { err.textContent = 'Fill in all three.'; return; }
+      const no = await window.__acct.leaving(); if (no) { err.textContent = no; return; }
       go.disabled = true; err.textContent = '';
       try { const r = await api('/api/recover', { username:u.value.trim(), code:c.value, password:p.value }); close(); await window.__acct.signedIn(r); }
       catch (x) { err.textContent = x.status ? x.message : 'Could not reach the server. Check your connection.'; go.disabled = false; }

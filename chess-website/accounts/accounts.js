@@ -6,7 +6,9 @@
 import { handleGames, ratingsFor, historyOf, recordOf, headToHead, cleanupForDelete } from './games.js';
 import { fourForget } from './fourplayer.js';
 import { handleProgress, progressOf, progressForget } from './progress.js';
+import { handleLookup, lookupForget, statsShown } from './lookup.js';
 import { newCode, hasCode, recover, recoveryForget } from './recovery.js';
+import { handleAccounts, handleLogin, signIn, signOut, heldName, formerNames, loginsForget } from './logins.js';
 import { handleAdmin, isAdmin, adminForget, reservedName, hauntLookup, ownerNames } from './admin.js';
 
 const ITERS = 100000;                 // the most Workers allow for PBKDF2
@@ -15,7 +17,7 @@ const MAX_VALUE = 900 * 1024;         // per synced key
 const KEYS = new Set([
   'chessfile.settings', 'chessfile.bot', 'chessfile.games', 'chessfile.puz',
   'chessfile.puz.kind', 'chessfile.puz.theme', 'chessfile.runs', 'chessfile.run.cfg', 'chessfile.ui', 'chessfile.live',
-  'chessfile.train', 'chessfile.elo', 'chessfile.puz.graves', 'chessfile.puz.daily'
+  'chessfile.train', 'chessfile.elo', 'chessfile.puz.graves', 'chessfile.puz.daily', 'chessfile.puz.log'
 ]);
 const enc = new TextEncoder();
 
@@ -90,7 +92,7 @@ async function verifyGoogle(credential, env) {
     if (payload.aud !== env.GOOGLE_CLIENT_ID) return null;
     if (!(payload.exp > Date.now() / 1000)) return null;
     if (!payload.sub) return null;
-    return { sub: String(payload.sub), email: String(payload.email || '') };
+    return { sub: String(payload.sub), email: String(payload.email || ''), iat: +payload.iat || 0 };
   } catch (e) { return null; }
 }
 const suggestName = email => {
@@ -130,6 +132,22 @@ async function countFail(env, name, f, now) {
     .bind(name, n >= 8 ? 0 : n, n >= 8 ? now + 5 * 60e3 : 0).run();
 }
 
+// is this the password of a signed-in player's account? null when it is, otherwise the answer to send
+async function checkPassword(env, acc, password, now) {
+  const f = await env.DB.prepare('SELECT n, until FROM fails WHERE username = ?').bind(acc.username).first();
+  if (f && f.until > now) return json({ error: 'Too many tries. Wait a few minutes and try again.' }, 429);
+  if (safeEqual(b64(await pbkdf2(String(password || '').slice(0, 200), unb64(acc.salt), acc.iters)), acc.hash)) return null;
+  await countFail(env, acc.username, f, now);
+  return json({ error: 'Wrong password.' }, 403);
+}
+
+// after a new username or password: this player's open pages connect again, and friends' pages load the new name
+async function accountChanged(env, uid, name) {
+  if (!env.HUB) return;
+  try { await env.HUB.get(env.HUB.idFromName('hub')).fetch('https://hub/account', { method: 'POST', body: JSON.stringify({ uid, name }) }); } catch (e) {}
+}
+const site = { sha256, getCookie, startSession, hashPassword, verifyGoogle, checkPassword, accountChanged };
+
 async function body(req) {
   if (!(req.headers.get('content-type') || '').includes('application/json')) return null;
   try { return await req.json(); } catch (e) { return null; }
@@ -142,7 +160,7 @@ export async function handleApi(req, env) {
   try {
     if (path === '/api/me' && req.method === 'GET') {
       const u = await currentUser(req, env);
-      return json({ user: u ? u.display : null, google: u ? u.google : false, av: u ? u.av : 0, ...(u && await isAdmin(env, u.id) ? { admin: true } : {}) });
+      return json({ user: u ? u.display : null, id: u ? u.id : null, google: u ? u.google : false, av: u ? u.av : 0, ...(u && await isAdmin(env, u.id) ? { admin: true } : {}) });
     }
 
     if (path === '/api/config' && req.method === 'GET') {
@@ -155,11 +173,11 @@ export async function handleApi(req, env) {
       const g = await verifyGoogle(b.credential, env);
       if (!g) return json({ error: 'Google sign-in failed. Try again.' }, 401);
       const existing = await env.DB.prepare('SELECT id, display FROM users WHERE google_sub = ?').bind(g.sub).first();
-      if (existing) return json({ user: existing.display, google: true }, 200, { 'set-cookie': await startSession(env, existing.id) });
+      if (existing) return await signIn(req, env, existing.id, { user: existing.display, google: true }, site, now);
       if (b.username == null) return json({ needUsername: true, suggested: suggestName(g.email) });
       const name = String(b.username).trim();
       if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return json({ error: 'Username must be 3 to 20 letters, numbers or underscores.' }, 400);
-      if (reservedName(name)) return json({ error: 'That username is taken.' }, 409);
+      if (reservedName(name) || await heldName(env.DB, name, now)) return json({ error: 'That username is taken.' }, 409);
       let id;
       try {
         const r = await env.DB.prepare("INSERT INTO users (username, display, salt, hash, iters, created, google_sub) VALUES (?, ?, '', '', 0, ?, ?)")
@@ -168,7 +186,7 @@ export async function handleApi(req, env) {
       } catch (e) {
         return json({ error: 'That username is taken.' }, 409);
       }
-      return json({ user: name, google: true }, 200, { 'set-cookie': await startSession(env, id) });
+      return await signIn(req, env, id, { user: name, google: true }, site, now);
     }
 
     if (path === '/api/register' && req.method === 'POST') {
@@ -176,7 +194,7 @@ export async function handleApi(req, env) {
       if (!b) return json({ error: 'Bad request.' }, 400);
       const name = String(b.username || '').trim(), pw = String(b.password || '');
       if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return json({ error: 'Username must be 3 to 20 letters, numbers or underscores.' }, 400);
-      if (reservedName(name)) return json({ error: 'That username is taken.' }, 409);
+      if (reservedName(name) || await heldName(env.DB, name, now)) return json({ error: 'That username is taken.' }, 409);
       if (pw.length < 8 || pw.length > 200) return json({ error: 'Password must be at least 8 characters.' }, 400);
       const { salt, hash, iters } = await hashPassword(pw);
       let id;
@@ -187,7 +205,7 @@ export async function handleApi(req, env) {
       } catch (e) {
         return json({ error: 'That username is taken.' }, 409);
       }
-      return json({ user: name, recovery: await newCode(env, id, now, sha256) }, 200, { 'set-cookie': await startSession(env, id) });
+      return await signIn(req, env, id, { user: name, recovery: await newCode(env, id, now, sha256) }, site, now);
     }
 
     // forgot the password: a recovery code sets a new one
@@ -196,7 +214,7 @@ export async function handleApi(req, env) {
       if (!b) return json({ error: 'Bad request.' }, 400);
       const r = await recover(env, b, now, { sha256, hashPassword });
       if (r.error) return json({ error: r.error }, r.status);
-      return json({ user: r.display, recovery: r.code }, 200, { 'set-cookie': await startSession(env, r.id) });
+      return await signIn(req, env, r.id, { user: r.display, recovery: r.code }, site, now);
     }
 
     if (path === '/api/login' && req.method === 'POST') {
@@ -205,7 +223,7 @@ export async function handleApi(req, env) {
       const name = String(b.username || '').trim().toLowerCase(), pw = String(b.password || '');
       const f = await env.DB.prepare('SELECT n, until FROM fails WHERE username = ?').bind(name).first();
       if (f && f.until > now) return json({ error: 'Too many tries. Wait a few minutes and try again.' }, 429);
-      const u = await env.DB.prepare('SELECT id, display, salt, hash, iters FROM users WHERE username = ?').bind(name).first();
+      const u = await env.DB.prepare('SELECT id, display, salt, hash, iters, google_sub FROM users WHERE username = ?').bind(name).first();
       // always do the hashing work so a missing user takes as long as a wrong password
       const usable = !!(u && u.hash);   // accounts made with Google have no password
       const calc = b64(await pbkdf2(pw.slice(0, 200), usable ? unb64(u.salt) : new Uint8Array(16), usable ? u.iters : ITERS));
@@ -214,14 +232,16 @@ export async function handleApi(req, env) {
         return json({ error: 'Wrong username or password.' }, 401);
       }
       await env.DB.prepare('DELETE FROM fails WHERE username = ?').bind(name).run();
-      return json({ user: u.display }, 200, { 'set-cookie': await startSession(env, u.id) });
+      return await signIn(req, env, u.id, { user: u.display, google: !!u.google_sub }, site, now);
     }
 
     if (path === '/api/logout' && req.method === 'POST') {
-      const raw = getCookie(req, 'cf_session');
-      if (raw) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(raw)).run();
-      return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
+      const b = await body(req);
+      return await signOut(req, env, !!(b && b.all), site, now);
     }
+
+    // the accounts signed in on this device
+    if (path === '/api/accounts' || path.startsWith('/api/accounts/')) return await handleAccounts(req, env, path, body, site, now) || json({ error: 'Not found.' }, 404);
 
     // a player's page checks that a change to its board really came from the server (guests need this too)
     if (path === '/api/haunt' && req.method === 'GET') return await hauntLookup(env, url);
@@ -251,15 +271,14 @@ export async function handleApi(req, env) {
       const b = await body(req);
       if (!b) return json({ error: 'Bad request.' }, 400);
       if (!acc.hash) return json({ error: 'This account signs in with Google, so it has no password to forget.' }, 400);
-      const f = await env.DB.prepare('SELECT n, until FROM fails WHERE username = ?').bind(acc.username).first();
-      if (f && f.until > now) return json({ error: 'Too many tries. Wait a few minutes and try again.' }, 429);
-      if (!safeEqual(b64(await pbkdf2(String(b.password || '').slice(0, 200), unb64(acc.salt), acc.iters)), acc.hash)) {
-        await countFail(env, acc.username, f, now);
-        return json({ error: 'Wrong password.' }, 403);
-      }
+      const no = await checkPassword(env, acc, b.password, now);
+      if (no) return no;
       const code = await newCode(env, user.id, now, sha256);
       return code ? json({ recovery: code }) : json({ error: 'Recovery codes are not set up yet.' }, 503);
     }
+
+    // a new username or password
+    if (path === '/api/account' || path.startsWith('/api/account/')) return await handleLogin(req, env, user, path, body, site, now) || json({ error: 'Not found.' }, 404);
 
     if (path === '/api/google/link' && req.method === 'POST') {
       const b = await body(req);
@@ -276,12 +295,14 @@ export async function handleApi(req, env) {
       const rows = await env.DB.prepare('SELECT k, v, updated FROM kv WHERE user_id = ?').bind(user.id).all();
       const data = {};
       for (const r of rows.results) data[r.k] = { v: r.v, t: r.updated };
-      return json({ data });
+      return json({ data, id: user.id });
     }
 
     if (path === '/api/sync' && req.method === 'PUT') {
       const b = await body(req);
       if (!b || typeof b.data !== 'object' || !b.data) return json({ error: 'Bad request.' }, 400);
+      // a page that was still open when the device switched accounts must not save one player's progress under the other
+      if (b.for != null && b.for !== user.id) return json({ error: 'This device switched to another account.' }, 409);
       const stmts = [];
       for (const [k, item] of Object.entries(b.data)) {
         if (!KEYS.has(k) || !item || typeof item.v !== 'string') continue;
@@ -312,6 +333,8 @@ export async function handleApi(req, env) {
       await progressForget(env.DB, user.id);
       await adminForget(env.DB, user.id);
       await recoveryForget(env.DB, user.id);
+      await lookupForget(env.DB, user.id);
+      await loginsForget(env.DB, user.id);
       return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
     }
 
@@ -328,6 +351,12 @@ export async function handleApi(req, env) {
     // ----- achievements, XP and leaderboards -----
     if (path === '/api/leaderboard' || path === '/api/progress' || path.startsWith('/api/progress/')) {
       const r = await handleProgress(req, env, user, path, url, body, now);
+      return r || json({ error: 'Not found.' }, 404);
+    }
+
+    // ----- looking up other Blunderland players, unless they turned that off -----
+    if (path === '/api/lookup' || path.startsWith('/api/lookup/')) {
+      const r = await handleLookup(req, env, user, path, url, body, now);
       return r || json({ error: 'Not found.' }, 404);
     }
 
@@ -359,11 +388,12 @@ export async function handleApi(req, env) {
           db.prepare("SELECT k, v FROM kv WHERE user_id = ? AND k IN ('chessfile.puz', 'chessfile.runs', 'chessfile.elo')").bind(u.id).all()
         ]);
         const out = { name: u.display, self: u.id === me, bio: p ? p.bio : '', av: p ? p.avatar_v : 0, joined: u.created };
+        const was = await formerNames(db, u.id, now); if (was.length) out.formerly = was;
         out.ratings = await ratingsFor(db, u.id);
         out.progress = await progressOf(db, u.id);
         const full = url.searchParams.get('full') === '1';   // the whole profile page: graphs, totals and your score against them
         if (full) {
-          [out.history, out.record] = await Promise.all([historyOf(db, u.id), recordOf(db, u.id)]);
+          [out.history, out.record, out.stats] = await Promise.all([historyOf(db, u.id), recordOf(db, u.id), statsShown(db, u.id)]);
           if (u.id !== me) out.h2h = await headToHead(db, me, u.id);
         }
         for (const r of rows.results) {

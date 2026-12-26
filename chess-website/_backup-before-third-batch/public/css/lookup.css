@@ -1,0 +1,196 @@
+/* the full-page player lookup */
+#lookup{position:fixed;inset:0;z-index:57;overflow:auto;overscroll-behavior:contain;padding:24px clamp(14px,3vw,40px) 70px;color:var(--ink);background:color-mix(in srgb,var(--bg) 80%,transparent);font-family:var(--font,system-ui,sans-serif);font-size:.95rem;line-height:1.45;text-align:left;outline:0}
+#lookup [hidden]{display:none!important}
+/* whatever is underneath keeps running, out of sight */
+html.bllookup :is(.app,#home,#blTrain,#blLobby,#blThemes,#blVariants,#blProfile,.modal.blInline){visibility:hidden!important}
+html.blsettings #lookup{visibility:hidden}
+html.bllookup #blTop [data-page].on:not(:hover){background:none}
+.luWrap{max-width:1120px;margin:auto}
+:where(#lookup) :is(h1,h2,p){margin:0}
+#lookup :is(button,select,input){font-family:inherit}
+#lookup :is(button,select,input,a,summary):focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#lookup a{color:var(--acc-text)}
+.luHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.luHead h1{font-size:1.9rem;font-weight:800}
+.luPlayer:not([hidden]){display:block}
+.luClose{padding:10px 20px;border-radius:10px}
+.luLive{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--amber) 16%,var(--panel));border:1px solid var(--amber)}
+.luCard{min-width:0;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel) 90%,transparent)}
+.luCard>h2{margin-bottom:10px!important;font-size:1.08rem;font-weight:700}
+.luCard+.luCard,.luBody>*+*{margin-top:16px}
+.luTwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.luTwo>.luCard{margin-top:0}
+.luTwo.wideL{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.luNote,.luKey{color:var(--muted);font-size:.86rem}
+.luCard .luNote+*{margin-top:10px}
+.luLead{font-size:1.05rem}
+.luRow{display:flex;gap:8px;flex-wrap:wrap}
+.luRow input{flex:1;min-width:0}
+#lookup :is(input:not([type=checkbox]):not([type=file]),select){min-height:42px;padding:8px 12px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;font-size:.95rem}
+#lookup button{border-radius:10px;min-height:40px}
+/* front */
+.luFront>*+*{margin-top:16px}
+.luForm{display:flex;flex-direction:column;gap:10px;max-width:640px}
+.luForm .luRow{flex-wrap:nowrap}
+#luUser{min-height:50px!important;font-size:1.1rem!important}
+.luForm .primary{padding:0 26px}
+.luFile{display:block;color:var(--muted);font-size:.88rem}
+.luFile input{max-width:100%;color:var(--muted)}
+.luSeg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.luForm .luSeg{margin:0}
+.luSeg:empty{display:none}
+#lookup .luSeg button{padding:7px 14px;background:var(--field)}
+#lookup .luSeg button[aria-pressed=true]{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 20%,var(--btn))}
+.luChips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.luChip{display:inline-flex;border:1px solid var(--line);border-radius:10px;background:var(--btn);max-width:100%}
+#lookup .luChip button{border:0;background:none;overflow-wrap:anywhere;text-align:left}
+.luChip small{color:var(--muted)}
+#lookup .luDel{color:var(--muted);padding:0 12px 0 4px;font-size:1.1rem}
+.luSwitch{display:flex;gap:12px;align-items:flex-start;margin-top:14px;cursor:pointer}
+.luSwitch input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--amber)}
+.luSwitch small{display:block;margin-top:2px;color:var(--muted);font-size:.83rem}
+.luBusy{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:0;margin:10px 0}
+.luBusy .luMsg:empty{display:none}
+.luBar{flex:1 1 200px;height:8px;border-radius:4px;background:var(--field);overflow:hidden}
+.luBar i{display:block;height:100%;width:0;border-radius:4px;background:var(--amber);transition:width .2s}
+.luBar.luWait i{width:30%;animation:luWait 1.3s ease-in-out infinite alternate}
+@keyframes luWait{to{transform:translateX(233%)}}
+@media (prefers-reduced-motion:reduce){.luBar.luWait i{animation:none;width:100%;opacity:.5}}
+/* the top of a player */
+.luTop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;padding:20px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--panel) 90%,transparent)}
+.luId{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.luId>div:nth-child(2){flex:1;min-width:180px}
+.luPic{flex:none;display:grid;place-items:center;width:76px;height:76px;border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--amber) 30%,var(--btn));font-size:2.1rem;font-weight:800}
+.luPic img{width:100%;height:100%;object-fit:cover}
+.luId h1{font-size:1.8rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.luTitle{color:var(--acc-text)}
+.luSub{color:var(--muted);font-size:.9rem}
+.luSmall{display:flex;flex-wrap:wrap;gap:8px}
+#lookup .luSmall button{font-size:.85rem;padding:6px 12px}
+.luRatings{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.luRatings:empty{display:none}
+.luRatings>div{display:flex;flex-direction:column;min-width:96px;padding:8px 14px;border-radius:12px;background:var(--field)}
+.luRatings :is(span,small){color:var(--muted);font-size:.78rem}
+.luRatings b{font-size:1.35rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.luRecord p{margin-bottom:6px!important}
+.luActs{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#lookup .luActs button{padding:12px 20px}
+#lookup .luStar,#lookup .luBig{font-size:1.05rem;padding:14px 24px;box-shadow:0 0 24px color-mix(in srgb,var(--amber) 40%,transparent)}
+/* results bars: gaps between the parts, and the numbers are always written out too */
+.luWdl{display:flex;gap:2px;height:24px}
+.luWdl i{flex:0 1 0;min-width:2px;display:grid;place-items:center;overflow:hidden;font:650 .78rem/1 var(--font,system-ui,sans-serif);color:#14171c}
+.luWdl i:first-child{border-radius:4px 0 0 4px}.luWdl i:last-child{border-radius:0 4px 4px 0}.luWdl i:only-child{border-radius:4px}
+.luWdl.thin{height:8px}
+:is(.luWdl,.luKey) i.w{background:var(--good)}:is(.luWdl,.luKey) i.d{background:var(--muted)}:is(.luWdl,.luKey) i.l{background:var(--warn)}
+.luKey i{display:inline-block;width:10px;height:10px;margin:0 5px 0 8px;border-radius:3px}
+.luKey i:first-child{margin-left:0}
+/* tabs and filters */
+.luTabs{position:sticky;top:-24px;z-index:3;display:flex;gap:4px;margin-top:16px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-bottom:1px solid var(--line)}
+.luTabs::-webkit-scrollbar{display:none}
+#lookup .luTabs button{flex:none;padding:12px 14px;border:0;border-radius:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font-weight:650}
+#lookup .luTabs button:hover{color:var(--ink)}
+#lookup .luTabs button[aria-selected=true]{color:var(--ink);border-color:var(--amber)}
+#lookup .luTabs button:focus-visible{outline-offset:-3px}
+.luFilters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.luGap{flex:1}
+.luSpan{color:var(--muted);font-size:.85rem}
+.luDate{display:flex;align-items:center;gap:8px;color:var(--muted)}
+#lookup .luFilters button{font-size:.86rem;padding:7px 12px}
+.luBody{outline:0;margin-top:16px}
+/* findings */
+.luFind{padding:12px 14px;border-radius:12px;background:var(--field);border-left:4px solid var(--line)}
+.luFind.good{border-left-color:var(--good)}.luFind.bad{border-left-color:var(--warn)}
+.luFind+.luFind{margin-top:10px}.luTwo>.luFind{margin:0}
+.luFind p{margin-top:3px!important;color:var(--muted);font-size:.88rem}
+.luFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.luFoot:empty{display:none}
+.luSure{color:var(--muted)}
+#lookup .luLink{min-height:32px;padding:4px 0;border:0;background:none;color:var(--acc-text);font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+.luFacts{margin:0;padding-left:20px}
+.luFacts li+li{margin-top:7px}
+/* rows of results */
+.luRows{display:flex;flex-direction:column;gap:2px}
+#lookup .luR{display:grid;grid-template-columns:minmax(0,1fr) 3.4em minmax(60px,34%) 3em;gap:10px;align-items:center;width:100%;min-height:38px;padding:5px 8px;border:0;border-radius:8px;background:none;color:var(--ink);text-align:left;font-size:.92rem;font-variant-numeric:tabular-nums}
+#lookup .luR:hover{background:color-mix(in srgb,var(--btn) 70%,transparent)}
+.luR .n{overflow-wrap:anywhere}
+.luR .c{color:var(--muted);text-align:right}.luR .s{text-align:right;font-weight:650}
+#lookup .luMore{align-self:flex-start;margin-top:6px;font-size:.86rem;padding:6px 14px}
+.luTable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.luTable :is(td,th){padding:7px 6px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);text-align:right;font-weight:400}
+.luTable th{color:var(--muted);font-size:.8rem}
+.luTable tr:first-child :is(td,th){border-top:0}
+.luTable :is(td,th):first-child{text-align:left}
+/* rating graph */
+.luGraph{position:relative;min-height:240px;margin:8px 0;touch-action:pan-y}
+.luGraph svg{display:block;max-width:100%}
+.luGraph path{fill:none;stroke:var(--amber);stroke-width:2;stroke-linejoin:round}
+.luGraph .grid{stroke:var(--line);stroke-width:1}
+.luGraph .cross{stroke:var(--muted);stroke-width:1}
+.luGraph circle{fill:var(--amber);stroke:var(--panel);stroke-width:2}
+.luGraph text{fill:var(--muted);font:12px var(--font,system-ui,sans-serif)}
+.luTip{position:absolute;top:0;width:150px;padding:5px 9px;border-radius:8px;background:var(--toast);border:1px solid var(--line);font-size:.82rem;text-align:center;pointer-events:none}
+#lookup summary{cursor:pointer;color:var(--muted);font-size:.86rem}
+/* move by move */
+.luTree{display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:18px;align-items:start}
+.pvBoard.luBoard{--bd:280px;width:100%;height:auto;aspect-ratio:1;grid-auto-rows:1fr;grid-template-rows:repeat(8,1fr)}
+.luBoard .pc:not(.svg){font-size:26px}
+.luLine{font-weight:650}
+.luAsk{margin:8px 0 4px!important;color:var(--muted);font-size:.88rem}
+.luNav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#lookup .luNav button{font-size:.86rem;padding:6px 12px}
+/* games */
+.luGames{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.luRow+.luNote{margin-top:12px}
+.luG{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--field) 90%,transparent)}
+.luG>div{min-width:0}
+.luG .r{font-size:.9rem}.luG.w .r{color:var(--good)}.luG.l .r{color:var(--warn)}.luG.d .r{color:var(--muted)}
+.luG .o{display:block;overflow-wrap:anywhere}
+.luG small{color:var(--muted);font-size:.82rem}
+#lookup .luG button{font-size:.86rem;padding:6px 12px}
+.luPick{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;border:1px solid var(--amber);background:color-mix(in srgb,var(--amber) 12%,var(--panel))}
+/* bot and battle plan */
+.luHero{padding:26px 28px}
+.luHero>*+*{margin-top:16px!important}
+#lookup .luHero>h2{font-size:1.6rem;font-weight:800}
+.luOpts{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end}
+.luOpts>*{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:.86rem}
+.luOpts .luSeg{margin:0}
+.luHero .luBar{flex:none}
+.luJob{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.luJob .luBar{flex:none;width:100%}
+.luJob:empty{display:none}
+.luIntro>*+*{margin-top:12px}
+@media (min-width:961px){
+  html[data-ui="modern"]:not(.focus) #lookup{padding-top:88px}
+  html[data-ui="modern"]:not(.focus) .luTabs{top:-24px}
+}
+@media (max-width:900px){
+  .luTwo,.luTwo.wideL{grid-template-columns:minmax(0,1fr)}
+  .luTop{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  #lookup{padding:14px 12px 80px}
+  .luHead h1{font-size:1.5rem}
+  .luTabs{top:-14px;margin-left:-12px;margin-right:-12px;padding:0 6px}
+  .luTop,.luCard{padding:14px}
+  .luPic{width:58px;height:58px;font-size:1.6rem}
+  .luId h1{font-size:1.4rem}
+  .luActs button{width:100%}
+  .luRatings>div{flex:1;min-width:84px;padding:7px 10px}
+  .luGap{display:none}.luSpan{width:100%}
+  .luFilters select{flex:1 1 40%}
+  .luTree{grid-template-columns:minmax(0,1fr)}
+  .luBoard{max-width:320px;margin:auto}
+  #lookup .luR{grid-template-columns:minmax(0,1fr) 2.8em 22% 2.8em;gap:8px}
+}
+/* small windows: the top menu has to hold one more button */
+@media (min-width:961px) and (max-width:1120px){
+  #blTop button{padding:9px 6px;font-size:.84rem}
+  #blTop .blLogo{font-size:1.05rem}
+}
+.luSeg button small{opacity:.75;font-weight:500;margin-left:3px}
+.luClock[hidden]{display:none}
+#luNotice .box{width:min(92vw,460px);text-align:left}
+#luNotice h2{margin:0 0 10px}
+#luNotice p{margin:0 0 10px;line-height:1.5}
+html.bllookup #blTop{background:var(--bg)}   /* the page scrolls under the menu */

@@ -19,8 +19,8 @@ export function reservedName(name) {
   return RESERVED.has(fold(n)) || RESERVED.has(fold(n.replace(/\d+$/, '')));
 }
 
-export async function isAdmin(env, uid) {
-  try { return !!(await env.DB.prepare('SELECT 1 AS x FROM admins WHERE user_id = ?').bind(uid).first()); }
+export async function isAdmin(env, uid, glowing) {   // glowing = only the owner everybody can see, not a secret admin
+  try { return !!(await env.DB.prepare('SELECT 1 AS x FROM admins WHERE user_id = ?' + (glowing ? ' AND secret = 0' : '')).bind(uid).first()); }
   catch (e) { if (noTable(e)) return false; throw e; }   // admin.sql has not been run: nobody is an admin
 }
 
@@ -83,7 +83,9 @@ const PARTS = [
   ['games3.sql', 'SELECT 1 FROM fp_seats LIMIT 0'],
   ['progress.sql', 'SELECT 1 FROM progress, achievements, run_open, run_best LIMIT 0'],
   ['admin.sql', 'SELECT admins.secret FROM admins, admin_log, test_players, haunts LIMIT 0'],
-  ['recovery.sql', 'SELECT 1 FROM recovery LIMIT 0']
+  ['recovery.sql', 'SELECT 1 FROM recovery LIMIT 0'],
+  ['lookup.sql', 'SELECT hidden FROM lookup_choice LIMIT 0'],
+  ['logins.sql', 'SELECT 1 FROM old_names LIMIT 0']
 ];
 
 // site is { handleApi, sha256 } from accounts.js. Test players go through the site's own sign-up and delete, so they behave like real ones.
