@@ -1,0 +1,108 @@
+diff --git a/src/nnue.h b/src/nnue.h
+index 1ef42c1..4374ba5 100644
+--- a/src/nnue.h
++++ b/src/nnue.h
+@@ -197,9 +197,21 @@ struct alignas(64) NNUE_Params {
+   int16_t output_bias;
+ };
+ 
++#ifdef __EMSCRIPTEN__ // .incbin has no WebAssembly form
++alignas(64) inline constexpr unsigned char g_nnueData[] = {
++#embed "../nets/fingolfin.nnue"
++};
++alignas(64) inline constexpr unsigned char g_nnue2Data[] = {
++#embed "../nets/finarfin.nnue"
++};
++alignas(64) inline constexpr unsigned char g_nnue3Data[] = {
++#embed "../nets/feanor.nnue"
++};
++#else
+ INCBIN(nnue, "nets/fingolfin.nnue");
+ INCBIN(nnue2, "nets/finarfin.nnue");
+ INCBIN(nnue3, "nets/feanor.nnue");
++#endif
+ 
+ [[nodiscard]] NNUE_INLINE const NNUE_Params &get_nnue(size_t index) noexcept {
+   PATRICIA_NNUE_ASSERT(index < NUM_NETS);
+diff --git a/src/patricia.cpp b/src/patricia.cpp
+index e9fa9ce..ddaefdd 100644
+--- a/src/patricia.cpp
++++ b/src/patricia.cpp
+@@ -3,6 +3,34 @@
+ #include <memory>
+ #include <stdio.h>
+ 
++#ifdef __EMSCRIPTEN__
++// Browser build: the page's worker calls these two functions instead of main.
++#include <emscripten/emscripten.h>
++#include <iostream>
++#include <sstream>
++
++static Position web_position;
++static std::unique_ptr<ThreadInfo> web_info;
++
++extern "C" EMSCRIPTEN_KEEPALIVE void patricia_init() {
++  web_info = std::make_unique<ThreadInfo>();
++  init_LMR();
++  init_bbs();
++  new_game(*web_info, TT);
++  set_board(web_position, *web_info,
++            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
++}
++
++// Runs UCI commands, one per line, and returns when they are done.
++extern "C" EMSCRIPTEN_KEEPALIVE void patricia_command(const char *text) {
++  std::istringstream lines(text);
++  auto *old = std::cin.rdbuf(lines.rdbuf());
++  std::cin.clear();
++  uci(*web_info, web_position);
++  std::cin.rdbuf(old);
++  fflush(stdout);
++}
++#else
+ int main(int argc, char *argv[]) {
+   Position position;
+   std::unique_ptr<ThreadInfo> thread_info = std::make_unique<ThreadInfo>();
+@@ -24,4 +52,5 @@ int main(int argc, char *argv[]) {
+ 
+   uci(*thread_info, position);
+   return 0;
+-}
+\ No newline at end of file
++}
++#endif
+diff --git a/src/uci.h b/src/uci.h
+index 2c9e334..64f6cf1 100644
+--- a/src/uci.h
++++ b/src/uci.h
+@@ -12,6 +12,14 @@ void run_thread(Position &position, ThreadInfo &thread_info, std::thread &s) {
+ 
+   // This wrapper function allows the user to call the "stop" command to stop
+   // the search immediately.
++#ifdef __EMSCRIPTEN__
++  // Browser build: no threads. The search runs to its end before returning.
++  if (thread_info.is_human)
++    search_human(position, thread_info);
++  else
++    search_position(position, thread_info, TT);
++  return;
++#endif
+   if (thread_info.is_human) {
+     s = std::thread(search_human, std::ref(position), std::ref(thread_info));
+   }
+@@ -160,6 +168,7 @@ Move uci_to_internal(const Position &position, std::string uci) {
+ }
+ 
+ void uci(ThreadInfo &thread_info, Position &position) {
++#ifndef __EMSCRIPTEN__ // the browser build does this once, in patricia.cpp
+   setvbuf(stdin, NULL, _IONBF, 0);
+   setvbuf(stdout, NULL, _IONBF, 0);
+ 
+@@ -168,6 +177,7 @@ void uci(ThreadInfo &thread_info, Position &position) {
+   new_game(thread_info, TT);
+   set_board(position, thread_info,
+             "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
++#endif
+ 
+   std::string input;
+ 

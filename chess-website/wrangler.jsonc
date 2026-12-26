@@ -20,8 +20,7 @@
 		{
 			"binding": "chess_accounts",
 			"database_name": "chess-accounts",
-			"database_id": "b4ed649d-d823-40a7-a1b8-9a049918c522",
-			"remote": true
+			"database_id": "b4ed649d-d823-40a7-a1b8-9a049918c522"
 		}
 	]
 }

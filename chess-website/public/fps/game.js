@@ -15,6 +15,29 @@ cam.rotation.order = 'YXZ';
 function resize(){ renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
+/* ---------- settings (kept in this browser) ---------- */
+const SETKEY = 'chessfile.fpsset', BOARD_FOV = 60, LOOK = .0022;   // LOOK: radians per mouse count at sensitivity 1
+const SET_DEF = {sens:1, invert:false, fov:60, vol:100, muted:false, xs:18, xc:'white', bot:'normal'};
+const SET_LIM = {sens:[.1, 4], fov:[50, 90], vol:[0, 100], xs:[8, 48]};
+const XCOL = {white:'#ffffff', green:'#5dff7a', cyan:'#4de8ff', yellow:'#ffe94d', pink:'#ff7ae0'};
+// lv: chess strength, spr: extra aim error, see: seconds before it shoots, rate: multiplies the gap between shots, strafe: sideways speed, elo: used for the unofficial rating
+const BOTS = {
+  easy:{name:'Easy', lv:LEVELS[0], spr:.08, see:.8, rate:1.5, strafe:.5, elo:900},
+  normal:{name:'Normal', lv:LEVELS[1], spr:.035, see:.35, rate:1, strafe:.8, elo:1200},
+  hard:{name:'Hard', lv:{depth:3, q:4, noise:0}, spr:.02, see:.22, rate:.82, strafe:.95, elo:1500},
+  nightmare:{name:'Nightmare', lv:{depth:4, q:3, noise:0}, spr:.007, see:.1, rate:.65, strafe:1.1, elo:1800}
+};
+function cleanSet(o){   // anything missing or damaged goes back to its default
+  const r = Object.assign({}, SET_DEF); if (!o || typeof o !== 'object') return r;
+  for (const k in SET_LIM) if (typeof o[k] === 'number' && isFinite(o[k])) r[k] = clamp(o[k], ...SET_LIM[k]);
+  for (const k of ['invert', 'muted']) if (typeof o[k] === 'boolean') r[k] = o[k];
+  if (Object.hasOwn(XCOL, o.xc)) r.xc = o.xc;
+  if (Object.hasOwn(BOTS, o.bot)) r.bot = o.bot;
+  return r;
+}
+let cfg = cleanSet((() => { try { return JSON.parse(localStorage.getItem(SETKEY)); } catch (e){ return null; } })());
+let easiest = BOTS[cfg.bot].elo;   // the weakest bot faced in this game, so turning it down for the last duel does not pay
+
 /* ---------- piece models (lathe profiles, no model files) ---------- */
 const PROF = {
   p:[[0,0],[.34,0],[.34,.08],[.2,.16],[.13,.4],[.22,.46],[.22,.52],[.14,.58],[.2,.66],[.18,.76],[.1,.82],[0,.84]],
@@ -140,19 +163,21 @@ function next(){
   busy = false;
   const hasK = S.b.includes('K'), hask = S.b.includes('k');
   if (!hasK || !hask){
-    const won = HUMAN === 'w' ? !hask : !hasK; window.blResult?.('FPS chess', won ? 1 : 0, net ? 1500 : 1200);
+    const won = HUMAN === 'w' ? !hask : !hasK; window.blResult?.('FPS chess', won ? 1 : 0, net ? 1500 : easiest);
     status(won ? 'You captured the king' : 'Your king was captured');
     return gameOver(won ? 1 : 0, won ? 'You win' : 'You lose', won ? 'The enemy king fell in a duel.' : 'Your king fell in a duel.');
   }
   if (!pmoves(S).length){ status('Draw'); return gameOver(.5, 'Draw', 'Nobody can move.'); }
   refreshStatus(); saveNet();
-  if (!net && S.turn !== HUMAN){ busy = true; setTimeout(botMove, 450); } else if (net) setTimeout(drain, 0);
+  if (!net && S.turn !== HUMAN){ botSoon(); } else if (net) setTimeout(drain, 0);
 }
+let botT = 0;
+function botSoon(){ busy = true; clearTimeout(botT); botT = setTimeout(botMove, 450); }
 function botMove(){
-  if (over || net) return;
+  if (over || net || mode !== 'board' || S.turn === HUMAN) return;   // practice asks again when it ends
   const ms = pmoves(S);
   let m = ms.find(x => x.cap && x.cap.toLowerCase() === 'k');
-  if (!m) m = genLegal(S).length ? pickMove(S, LEVELS[1]) : ms[Math.floor(Math.random() * ms.length)];
+  if (!m) m = genLegal(S).length ? pickMove(S, BOTS[cfg.bot].lv) : ms[Math.floor(Math.random() * ms.length)];
   play(m);
 }
 // the game is decided: show it, and online report it for the rating
@@ -171,10 +196,10 @@ function newGame(remote){
     if (!net.oppWants) return showOv('Rematch', 'Waiting for your opponent to accept.', 'Leave online game', leaveGame);
   }
   if (net){ net.n++; net.gid = net.base ? net.base + '.' + net.n : ''; net.iWant = net.oppWants = net.reported = false; setTimeout(beat, 300); }
-  hideOv(); S = initial(); ply = 0; over = false; busy = false; select(-1); sync(); refreshStatus(); paintBar();
+  hideOv(); S = initial(); ply = 0; over = false; busy = false; easiest = BOTS[cfg.bot].elo; select(-1); sync(); refreshStatus(); paintBar();
 }
 $('newBtn').onclick = () => newGame();
-const paintBar = () => { $('newBtn').textContent = !net ? 'New game' : !over ? 'Resign' : net.c ? 'Rematch' : 'New game'; };
+const paintBar = () => { $('rangeBtn').hidden = !!net; $('newBtn').textContent = !net ? 'New game' : !over ? 'Resign' : net.c ? 'Rematch' : 'New game'; };
 function resign(){
   if (!net || over || mode !== 'board' || !confirm('Resign this game?')) return;
   net.send({t:'resign'}); status('You resigned'); gameOver(0, 'You lose', 'You resigned.');
@@ -203,10 +228,10 @@ addEventListener('pointerup', e => {
 canvas.addEventListener('wheel', e => { if (mode === 'board'){ orb.dist = clamp(orb.dist + e.deltaY * .01, 7, 18); e.preventDefault(); } }, {passive:false});
 
 /* ---------- sound (made in the browser, no files) ---------- */
-let ac = null, muted = false;
-function ctx(){ if (muted) return null; if (!ac){ try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e){ return null; } } if (ac.state === 'suspended') ac.resume(); return ac; }
-function tone(f, d, type, vol, to){ const c = ctx(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d); }
-function puff(d, vol, fc){ const c = ctx(); if (!c) return; const n = Math.floor(c.sampleRate * d), buf = c.createBuffer(1, n, c.sampleRate), a = buf.getChannelData(0); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); fl.type = 'lowpass'; fl.frequency.value = fc; g.gain.value = vol; s.buffer = buf; s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(); }
+let ac = null, master = null;
+function ctx(){ if (cfg.muted) return null; if (!ac){ try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = cfg.vol / 100; master.connect(ac.destination); } catch (e){ return null; } } if (ac.state === 'suspended') ac.resume(); return ac; }
+function tone(f, d, type, vol, to){ const c = ctx(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d); }
+function puff(d, vol, fc){ const c = ctx(); if (!c) return; const n = Math.floor(c.sampleRate * d), buf = c.createBuffer(1, n, c.sampleRate), a = buf.getChannelData(0); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); fl.type = 'lowpass'; fl.frequency.value = fc; g.gain.value = vol; s.buffer = buf; s.connect(fl); fl.connect(g); g.connect(master); s.start(); }
 const SHOT = {p:[.12,.2,2600], n:[.06,.12,3200], b:[.35,.4,900], r:[.05,.14,1800], q:[.07,.15,2400], k:[.25,.35,1200]};
 const sfx = {
   shot:(t, near) => { const [d, v, fc] = SHOT[t]; puff(d, v * (near ? 1 : .45), fc); },
@@ -215,7 +240,7 @@ const sfx = {
   cap:() => { puff(.12, .3, 1500); tone(140, .15, 'square', .08, 80); },
   win:() => { tone(523, .15, 'triangle', .12); setTimeout(() => tone(784, .3, 'triangle', .12), 140); }, lose:() => tone(300, .5, 'sawtooth', .1, 80)
 };
-$('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = 'Sound: ' + (muted ? 'off' : 'on'); };
+$('muteBtn').onclick = () => setCfg({muted:!cfg.muted});
 
 /* ---------- duel: loadouts ---------- */
 // hp, speed, damage per shot, seconds between shots, pellets per shot, spread, ability, ability cooldown, gun size
@@ -231,7 +256,7 @@ const ABN = {sprint:'Sprint', leap:'Leap', dash:'Dash', wall:'Wall', blink:'Blin
 
 /* ---------- duel: arena ---------- */
 function seeded(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function makeArena(rnd = Math.random){
+function makeArena(rnd = Math.random, range = false){
   const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0f1318); sc.fog = new THREE.Fog(0x0f1318, 12, 38);
   sc.add(new THREE.HemisphereLight(0xfff1d6, 0x202830, 2.4));
   const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(5, 12, 3); sc.add(d);
@@ -272,6 +297,7 @@ function makeArena(rnd = Math.random){
     m.position.set(bx, h / 2, bz); sc.add(m);
     const b = {x:bx, z:bz, hx, hz, h, mesh:m, box:new THREE.Box3(V3(bx - hx, 0, bz - hz), V3(bx + hx, h, bz + hz))}; boxes.push(b); if (kind) skin(b, kind); return b;
   };
+  if (range){ addBox(-7, 3, 1.1, 1.1, 1.1, 0x8a6a4a, 'crate'); addBox(7, 3, 1.1, 1.1, 2.2, 0x8a6a4a, 'crate'); return {sc, boxes, addBox, name:'Practice'}; }
   const name = ['Scatter', 'Pillars', 'Broken wall', 'Cross'][Math.floor(rnd() * 4)], cr = 0x8a6a4a, sn = 0x6a717c;
   if (name === 'Pillars') for (const px of [-6, -2, 2, 6]) for (const pz of [-3.5, 3.5]) addBox(px, pz, .45, .45, 3, sn, 'column');
   else if (name === 'Broken wall'){ addBox(-5.5, 0, 3, .5, 2.4, sn, 'wall'); addBox(5.5, 0, 3, .5, 2.4, sn, 'wall'); addBox(0, -3.5, 1, 1, 1.6, cr, 'crate'); addBox(0, 3.5, 1, 1, 1.6, cr, 'crate'); }
@@ -338,27 +364,30 @@ function spark(p, col){
   for (let i = 0; i < 5; i++){ const m = new THREE.Mesh(SPG, SPM[col]); m.position.copy(p); A.sc.add(m); sparks.push({m, v:V3((Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4), ttl:.3}); }
 }
 function hurt(tgt, dmg){
+  if (duel.range){ tgt.hp -= dmg; hitT = .12; sfx.hit(); if (tgt.hp <= 0 && !tgt.down){ tgt.down = .9; duel.kills++; } return; }
   tgt.hp -= tgt.shieldT > 0 ? dmg * .4 : dmg;
   if (tgt.isPlayer){ hurtT = Math.min(.25, hurtT + .08); sfx.hurt(); } else { hitT = .12; sfx.hit(); }
 }
 function fire(f, tgt){
-  if (f.cd > 0 || duel.over) return; f.cd = f.st.rate; sfx.shot(f.t, f.isPlayer);
+  if (f.cd > 0 || duel.over) return; f.cd = f.st.rate * (f.isPlayer || net ? 1 : BOTS[cfg.bot].rate); sfx.shot(f.t, f.isPlayer);
   if (!f.isPlayer){ f.mf.visible = true; f.mfT = .06; }
   const o = f.isPlayer ? V3(f.pos.x, f.pos.y + 1.6, f.pos.z) : V3(f.pos.x, f.pos.y + 1.2, f.pos.z);
   let base, from;
   if (f.isPlayer){ base = V3(0, 0, -1).applyEuler(new THREE.Euler(f.pitch, f.yaw, 0, 'YXZ')); cam.updateMatrixWorld(); from = cam.localToWorld(V3(.22, -.18, -.9)); kick = 1; }
   else { base = V3(tgt.pos.x, tgt.pos.y + .9, tgt.pos.z).sub(o).normalize(); from = o.clone().addScaledVector(base, .9); }
-  const spr = f.st.spr + (f.isPlayer ? 0 : .035);
-  const ends = [];
+  const spr = f.st.spr + (f.isPlayer ? 0 : BOTS[cfg.bot].spr);
+  const ends = []; let landed = false, head = false;
   for (let i = 0; i < f.st.pel; i++){
     const d = base.clone(); d.x += (Math.random() - .5) * spr * 2; d.y += (Math.random() - .5) * spr * 2; d.z += (Math.random() - .5) * spr * 2; d.normalize();
-    const r = rayHit(o, d, tgt); let len = r.wall;
-    if (r.hit){ len = r.hit.d; const dm = f.st.dmg * (r.hit.head ? 1.5 : 1); if (net && f.isPlayer){ net.send({t:'dmg', d:dm}); hitT = .12; sfx.hit(); } else hurt(tgt, dm); }
+    const r = duel.range ? rangeHit(o, d) : rayHit(o, d, tgt); let len = r.wall;
+    if (r.tgt) tgt = r.tgt;
+    if (r.hit){ len = r.hit.d; landed = true; head = head || r.hit.head; const dm = f.st.dmg * (r.hit.head ? 1.5 : 1); if (net && f.isPlayer){ net.send({t:'dmg', d:dm}); hitT = .12; sfx.hit(); } else hurt(tgt, dm); }
     const end = o.clone().addScaledVector(d, len);
     if (r.hit) spark(end, 0xff5a4a); else if (r.wall < 60) spark(end, 0xffd27a);
     if (!f.isPlayer || f.st.rate > .2 || (f.shots = (f.shots || 0) + 1) % 3 === 0) tracer(from, end, f.isPlayer ? 0xffd27a : 0xff8a7a);
     ends.push([end.x, end.y, end.z]);
   }
+  if (duel.range){ duel.shots++; if (landed) duel.hits++; if (head) duel.heads++; paintRange(); }
   if (net && f.isPlayer) net.send({t:'shot', k:f.t, a:[from.x, from.y, from.z], e:ends});
 }
 function useAbility(f, dirMove){
@@ -392,10 +421,10 @@ function botThink(f, p, dt){
   ai.t -= dt; if (ai.t <= 0){ ai.t = .7 + Math.random() * 1.1; ai.s = Math.random() < .5 ? -1 : 1; }
   const o = V3(f.pos.x, 1.2, f.pos.z), dir = V3(p.pos.x, p.pos.y + .9, p.pos.z).sub(o).normalize();
   const los = !!rayHit(o, dir, p).hit;
-  const move = V3(-to.z, 0, to.x).multiplyScalar(.8 * ai.s);
+  const move = V3(-to.z, 0, to.x).multiplyScalar(BOTS[cfg.bot].strafe * ai.s);
   move.addScaledVector(to, !los || dist > want + 2 ? 1 : dist < want - 2 ? -.7 : 0);
   ai.seen = los ? ai.seen + dt : 0;
-  if (los && ai.seen > .35) fire(f, p);
+  if (los && ai.seen > BOTS[cfg.bot].see) fire(f, p);
   if (f.abT <= 0){
     const a = f.st.ab;
     if ((a === 'sprint' && dist > 9) || (a === 'blink' && dist > 10) || (a === 'shield' && los && f.hp < f.max * .7) || (a === 'wall' && los && f.hp < f.max * .6)
@@ -405,14 +434,17 @@ function botThink(f, p, dt){
 }
 
 /* ---------- duel: flow ---------- */
+function mountGun(){
+  gunMesh = gunModel(player.t);
+  gunMesh.position.set(.22, -.2, -.45 - player.st.g[2] / 2); flash = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 8), new THREE.MeshBasicMaterial({color:0xffd27a, depthTest:false})); flash.renderOrder = 10; flash.visible = false; flash.position.set(0, 0, -player.st.g[2] / 2 - .03); gunMesh.add(flash); cam.add(gunMesh); A.sc.add(cam);
+}
 function startDuel(m){
   const humanAtt = colorOf(m.piece) === HUMAN, pc = humanAtt ? m.piece : m.cap, bc = humanAtt ? m.cap : m.piece;
   sfx.cap(); A = makeArena(net ? seeded(S.full * 4099 + m.from * 64 + m.to + (S.turn === 'w' ? 1 : 2)) : Math.random); mode = 'intro'; paused = false; firing = false; wantAb = false; T = 0; tracers.length = 0; sparks.length = 0;
   const pz = net && !humanAtt ? -9 : 9, pyaw = pz > 0 ? 0 : Math.PI;   // online: the attacker starts at +9, the defender at -9
   player = mkFighter(pc, true, 0, pz, pyaw); bot = mkFighter(bc, false, 0, -pz, pyaw + Math.PI);
   if (net){ bot.net = {pos:bot.pos.clone(), yaw:bot.yaw, sh:0}; net.pend = {from:m.from, to:m.to, promo:m.promo || ''}; saveNet(); }
-  gunMesh = gunModel(player.t);
-  gunMesh.position.set(.22, -.2, -.45 - player.st.g[2] / 2); flash = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 8), new THREE.MeshBasicMaterial({color:0xffd27a, depthTest:false})); flash.renderOrder = 10; flash.visible = false; flash.position.set(0, 0, -player.st.g[2] / 2 - .03); gunMesh.add(flash); cam.add(gunMesh); A.sc.add(cam);
+  mountGun();
   cam.position.set(0, 1.6, pz); cam.rotation.set(0, pyaw, 0, 'YXZ');
   duel = {m, humanAtt, t:75, over:false};
   $('pName').textContent = 'You · ' + NAMES[player.t]; $('eName').textContent = (net ? (net.opp || 'Opponent') + ' · ' : '') + NAMES[bot.t];
@@ -421,6 +453,53 @@ function startDuel(m){
   showOv(NAMES[m.piece.toLowerCase()] + ' takes ' + NAMES[m.cap.toLowerCase()],
     A.name + ' arena. ' + (humanAtt ? 'You are attacking.' : 'You are defending.') + ' You play the ' + NAMES[player.t] + ': ' + player.st.gun + ', ' + ABN[player.st.ab] + '.\nWASD move, mouse aim, click fire, E ability, Space jump.\nWin and the piece lives. Lose and it is gone.', 'Fight', beginDuel);
   $('hint').hidden = true;
+}
+
+/* ---------- practice: targets that never shoot back ---------- */
+let targets = [], statusWas = '';
+function startRange(){
+  if (mode !== 'board' || net) return;
+  setP.hidden = true; nv.hidden = true; hideOv(); select(-1); drag = null; statusWas = $('status').textContent; status('');
+  A = makeArena(Math.random, true); T = 0; tracers.length = 0; sparks.length = 0; firing = false; wantAb = false; paused = false; hurtT = hitT = kick = 0; bot = null;
+  duel = {range:true, t:0, over:false, shots:0, hits:0, heads:0, kills:0};
+  player = null; rangePiece('p');
+  targets = [...'pnrq'].map((t, i) => { const f = mkFighter(HUMAN === 'w' ? t : t.toUpperCase(), false, 0, 0, Math.PI); f.strafe = i % 2 ? 1.6 + i * .5 : 0; return f; });
+  targets.forEach(placeTarget);
+  $('duel').classList.add('range'); $('duel').hidden = false; $('hint').hidden = true; mode = 'duel'; lockPointer();
+}
+function rangePiece(t){   // swap piece, and with it the gun, speed and ability
+  const o = player; if (o){ cam.remove(gunMesh); A.sc.remove(o.bub); }
+  player = mkFighter(HUMAN === 'w' ? t.toUpperCase() : t, true, 0, 9, 0);
+  if (o){ player.pos.copy(o.pos); player.yaw = o.yaw; player.pitch = o.pitch; }
+  mountGun(); kick = 0; $('abN').textContent = ABN[player.st.ab] + ' (E or right click)'; paintRange();
+}
+function placeTarget(f){
+  for (let i = 0; i < 30; i++){
+    f.pos.set((Math.random() * 2 - 1) * 9, 0, -10 + Math.random() * 11);
+    if (f.pos.distanceTo(player.pos) > 5 && targets.every(o => o === f || Math.abs(o.pos.z - f.pos.z) > 1.4 || Math.abs(o.pos.x - f.pos.x) > 3)) break;
+  }
+  f.hp = f.max; f.down = 0; f.dir = Math.random() < .5 ? -1 : 1; f.mesh.rotation.z = 0; f.mesh.visible = true;
+}
+function rangeUpdate(dt){
+  for (const f of targets){
+    if (f.down){ f.down -= dt; f.mesh.rotation.z = Math.min(1.5, f.mesh.rotation.z + dt * 6); if (f.down <= 0) placeTarget(f); }
+    else if (f.strafe){ f.pos.x += f.dir * f.strafe * dt; if (Math.abs(f.pos.x) > 9.5) f.dir = -Math.sign(f.pos.x); resolve(f); }
+    f.mesh.position.copy(f.pos); f.mesh.rotation.y = Math.atan2(f.pos.x - player.pos.x, f.pos.z - player.pos.z);
+  }
+}
+function rangeHit(o, d){   // the nearest standing target on this line
+  let r = {wall:60, hit:null}, first = true;
+  for (const f of targets){ if (f.down) continue; const q = rayHit(o, d, f); if (first || (q.hit && (!r.hit || q.hit.d < r.hit.d))){ r = q; r.tgt = f; first = false; } }
+  if (first) for (const b of A.boxes){ const p = new THREE.Ray(o, d).intersectBox(b.box, V3()); if (p) r.wall = Math.min(r.wall, p.distanceTo(o)); }
+  return r;
+}
+function paintRange(){
+  const d = duel;
+  $('rgS').textContent = NAMES[player.t] + ', ' + player.st.gun.toLowerCase() + '. Hits ' + d.hits + ' of ' + d.shots + (d.shots ? ' (' + Math.round(d.hits / d.shots * 100) + '%)' : '') + ', headshots ' + d.heads + ', knocked down ' + d.kills;
+}
+function leaveRange(){
+  if (!duel || !duel.range) return;
+  abortDuel(); status(statusWas); if (!net && !over && S.turn !== HUMAN) botSoon();
 }
 let skipMove = 0;
 function lockPointer(){   // raw mouse input where the browser allows it, plain pointer lock otherwise
@@ -439,21 +518,24 @@ function tryStart(fresh){
 }
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === canvas) skipMove = 3;   // the first events after locking can be huge
-  if (mode === 'duel' && !duel.over && document.pointerLockElement !== canvas){
-    paused = true; firing = false;
-    showOv('Paused', 'Click Resume to jump back in.', 'Resume', () => { hideOv(); paused = false; lockPointer(); });
-  }
+  if (document.pointerLockElement === canvas && mode !== 'duel' && mode !== 'wait') return document.exitPointerLock();   // granted too late, the duel is already over
+  if (mode === 'duel' && !duel.over && document.pointerLockElement !== canvas) pauseDuel();
 });
+function pauseDuel(){
+  paused = true; firing = false;
+  showOv('Paused', duel.range ? 'Nothing here shoots back. Enjoy it while it lasts.' : 'Click Resume to jump back in.', 'Resume', () => { hideOv(); paused = false; lockPointer(); });
+}
 function duelUpdate(dt){
   if (!paused && !duel.over && mode !== 'wait'){
     T += dt; duel.t -= dt;
     playerUpdate(player, dt);
-    if (net){
+    if (duel.range) rangeUpdate(dt);
+    else if (net){
       remoteUpdate(bot, dt);
       sendT -= dt; if (sendT <= 0){ sendT = .05; net.send({t:'st', x:player.pos.x, y:player.pos.y, z:player.pos.z, yaw:player.yaw, hp:player.hp, sh:player.shieldT > 0 ? 1 : 0}); }
     } else botThink(bot, player, dt);
     for (let i = A.boxes.length - 1; i >= 0; i--) if (A.boxes[i].exp && T > A.boxes[i].exp){ A.sc.remove(A.boxes[i].mesh); A.boxes.splice(i, 1); }
-    if (player.hp <= 0 || bot.hp <= 0 || duel.t <= 0){   // online, the host decides the result
+    if (!duel.range && (player.hp <= 0 || bot.hp <= 0 || duel.t <= 0)){   // online, the host decides the result
       if (!net || net.host) endDuel(); else if (player.hp <= 0 && !duel.dead){ duel.dead = true; net.send({t:'dead'}); }
     }
   }
@@ -463,8 +545,8 @@ function duelUpdate(dt){
   kick = Math.max(0, kick - dt * 8); flash.visible = kick > .65; hurtT = Math.max(0, hurtT - dt); hitT = Math.max(0, hitT - dt);
   gunMesh.position.z = -.45 - player.st.g[2] / 2 + kick * .08;
   $('pHp').style.width = Math.max(0, player.hp / player.max * 100) + '%';
-  $('eHp').style.width = Math.max(0, bot.hp / bot.max * 100) + '%';
-  $('tm').textContent = mode === 'wait' ? 'Waiting for opponent…' : Math.max(0, Math.ceil(duel.t));
+  if (bot) $('eHp').style.width = Math.max(0, bot.hp / bot.max * 100) + '%';
+  $('tm').textContent = duel.range ? 'Practice' : mode === 'wait' ? 'Waiting for opponent…' : Math.max(0, Math.ceil(duel.t));
   $('abC').style.width = (1 - clamp(player.abT / player.st.cd, 0, 1)) * 100 + '%';
   $('hurt').style.opacity = hurtT * 1.6; $('xh').classList.toggle('hit', hitT > 0);
 }
@@ -512,7 +594,7 @@ function leaveNet(){
 }
 function abortDuel(){
   if (A){ cam.remove(gunMesh); A.sc.remove(cam); A = null; }
-  duel = null; mode = 'board'; $('duel').hidden = true; $('hint').hidden = false; hideOv(); busy = false;
+  duel = null; targets = []; mode = 'board'; $('duel').hidden = true; $('duel').classList.remove('range'); $('hint').hidden = false; hideOv(); busy = false;
   if (document.pointerLockElement) document.exitPointerLock();
 }
 const cleanName = v => /^[A-Za-z0-9_]{3,20}$/.test(String(v || '')) ? String(v) : '';
@@ -819,26 +901,83 @@ function liveStatus(){
 setInterval(liveStatus, 2000); setInterval(() => { if (!document.hidden) frLoad(); }, 10000);
 
 /* ---------- duel input ---------- */
-addEventListener('keydown', e => { K[e.code] = true; if (e.code === 'KeyE' && mode === 'duel') wantAb = true; if (e.code === 'Space' && mode === 'duel') e.preventDefault(); });
+addEventListener('keydown', e => { K[e.code] = true;
+  if (mode !== 'duel' || paused) return;   // on a menu, Space and the rest belong to its buttons
+  if (e.code === 'Escape' && document.pointerLockElement !== canvas) return pauseDuel();   // the browser never gave us the mouse, so it will not report Esc either
+  if (duel.range && !e.repeat && /^Digit[1-6]$/.test(e.code)) return rangePiece('pnbrqk'[e.code[5] - 1]);
+  if (e.code === 'KeyE') wantAb = true;
+  if (e.code === 'Space') e.preventDefault();
+  if (e.code === 'BracketLeft' || e.code === 'BracketRight') nudgeSens(e.code === 'BracketRight' ? .05 : -.05);
+});
 addEventListener('keyup', e => { K[e.code] = false; });
 addEventListener('blur', () => { for (const k in K) K[k] = false; firing = false; });
 addEventListener('mousemove', e => {
   if (mode !== 'duel' || paused || document.pointerLockElement !== canvas) return;
   if (skipMove > 0){ skipMove--; return; }
   if (Math.abs(e.movementX) > 500 || Math.abs(e.movementY) > 500) return;   // ignore browser glitches that would snap the view
-  player.yaw -= e.movementX * .0022; player.pitch = clamp(player.pitch - e.movementY * .0022, -1.4, 1.4);
+  const k = LOOK * cfg.sens;
+  player.yaw -= e.movementX * k; player.pitch = clamp(player.pitch - e.movementY * k * (cfg.invert ? -1 : 1), -1.4, 1.4);
 });
-addEventListener('mousedown', e => { if (mode === 'duel' && !paused && document.pointerLockElement === canvas){ if (e.button === 0) firing = true; if (e.button === 2) wantAb = true; } });
+addEventListener('mousedown', e => { if (mode === 'duel' && !paused && document.pointerLockElement !== canvas && e.target === canvas) return lockPointer();   // browsers refuse the lock just after Esc, so a click asks again
+  if (mode === 'duel' && !paused && document.pointerLockElement === canvas){ if (e.button === 0) firing = true; if (e.button === 2) wantAb = true; } });
 addEventListener('mouseup', e => { if (e.button === 0) firing = false; });
 
+/* ---------- settings panel ---------- */
+const setP = $('set'); let setBack = null, sensT = 0;
+for (const k in XCOL){
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.c = k; b.title = k[0].toUpperCase() + k.slice(1);
+  b.setAttribute('role', 'radio'); b.setAttribute('aria-label', b.title); b.style.setProperty('--sw', XCOL[k]);
+  b.onclick = () => setCfg({xc:k}); $('setCol').appendChild(b);
+}
+for (const k in BOTS) $('setBot').add(new Option(BOTS[k].name, k));
+function setCfg(o, typing){   // change some settings, apply them now and remember them
+  cfg = cleanSet(Object.assign({}, cfg, o)); easiest = ply ? Math.min(easiest, BOTS[cfg.bot].elo) : BOTS[cfg.bot].elo; lsWrite(SETKEY, cfg); paintSet(typing);
+}
+function paintSet(typing){
+  $('setSens').value = cfg.sens; if (!typing) $('setSensN').value = cfg.sens.toFixed(2);
+  $('setInv').checked = cfg.invert;
+  $('setBot').value = cfg.bot; $('setRange').hidden = mode !== 'board' || !!net;
+  $('setFov').value = cfg.fov; $('setFovN').textContent = cfg.fov + '°';
+  $('setVol').value = cfg.vol; $('setVolN').textContent = cfg.muted ? 'Muted' : cfg.vol + '%';
+  $('setXs').value = cfg.xs; $('setXsN').textContent = cfg.xs + ' px';
+  for (const x of [$('xh'), $('setXh')]){ x.style.setProperty('--xs', cfg.xs + 'px'); x.style.setProperty('--xc', XCOL[cfg.xc]); }
+  for (const b of $('setCol').children) b.setAttribute('aria-checked', b.dataset.c === cfg.xc);
+  $('muteBtn').textContent = 'Sound: ' + (cfg.muted ? 'off' : 'on'); if (master) master.gain.value = cfg.vol / 100;
+}
+function openSet(){
+  if (mode === 'duel' && !paused && !duel.over) pauseDuel();
+  setBack = document.activeElement; paintSet(); setP.hidden = false; $('setSens').focus();
+}
+function closeSet(){ setP.hidden = true; if (setBack && setBack.isConnected) setBack.focus(); }
+function nudgeSens(d){
+  setCfg({sens:Math.round((cfg.sens + d) * 100) / 100});
+  $('sensN').textContent = 'Sensitivity ' + cfg.sens.toFixed(2); $('sensN').hidden = false;
+  clearTimeout(sensT); sensT = setTimeout(() => { $('sensN').hidden = true; }, 1200);
+}
+$('setBtn').onclick = $('ovS').onclick = openSet; $('setDone').onclick = closeSet;
+$('setBot').onchange = e => setCfg({bot:e.target.value});
+$('setRange').onclick = $('rangeBtn').onclick = startRange; $('ovX').onclick = leaveRange;
+$('setReset').onclick = () => setCfg(SET_DEF);
+$('setSens').oninput = e => setCfg({sens:+e.target.value});
+$('setSensN').oninput = e => { const v = parseFloat(e.target.value); if (v >= SET_LIM.sens[0] && v <= SET_LIM.sens[1]) setCfg({sens:v}, true); };   // leave half-typed numbers alone
+$('setSensN').onchange = e => { const v = parseFloat(e.target.value); setCfg(isFinite(v) ? {sens:v} : {}); };
+$('setInv').onchange = e => setCfg({invert:e.target.checked});
+$('setFov').oninput = e => setCfg({fov:+e.target.value});
+$('setVol').oninput = e => setCfg({vol:+e.target.value, muted:false});
+$('setVol').onchange = () => sfx.hit();   // so you can hear the level
+$('setXs').oninput = e => setCfg({xs:+e.target.value});
+addEventListener('keydown', e => { if (e.code === 'Escape' && !setP.hidden) closeSet(); });
+paintSet();
+
 /* ---------- overlay ---------- */
-function showOv(t, p, b, cb){ $('ovT').textContent = t; $('ovP').textContent = p; $('ovB').textContent = b; $('ovB').onclick = cb; $('ov').hidden = false; $('ovB').focus(); }
+function showOv(t, p, b, cb){ $('ovT').textContent = t; $('ovP').textContent = p; $('ovB').textContent = b; $('ovB').onclick = cb; $('ovX').hidden = !(duel && duel.range); $('ovS').hidden = (over && $('ovX').hidden) || mode === 'result'; $('ov').hidden = false; if (setP.hidden) $('ovB').focus(); else setBack = $('ovB'); }
 function hideOv(){ $('ov').hidden = true; }
 
 /* ---------- main loop ---------- */
 let last = performance.now();
 function loop(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const fov = A ? cfg.fov : BOARD_FOV; if (cam.fov !== fov){ cam.fov = fov; cam.updateProjectionMatrix(); }
   if (mode === 'board'){ stepTweens(dt); camBoard(); renderer.render(bScene, cam); }
   else if (A){ if (mode !== 'intro') duelUpdate(dt); renderer.render(A.sc, cam); }
   requestAnimationFrame(loop);

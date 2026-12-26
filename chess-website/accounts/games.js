@@ -3,7 +3,9 @@
 // Instead each player reports the finished game, and the server only counts it
 // (and changes ratings) once BOTH players report the same result.
 
+import { gameFinished } from './progress.js';
 import { fourBeat, fourReport, fourList, fourHistory, fourRecord } from './fourplayer.js';
+import { haunted } from './admin.js';
 
 export const START = 1200;
 const RESULTS = new Set(['1-0', '0-1', '1/2-1/2']);
@@ -11,7 +13,7 @@ const CLASSES = ['bullet', 'blitz', 'rapid', 'classical', 'battle', 'fps'];
 // online variants that get their own rating, stored as 'v_<name>' (4-player is 'v_fourp', see fourplayer.js)
 const VARIANTS = new Set(['c960', 'koth', 'three', 'anti', 'atomic', 'horde', 'race', 'crazy', 'fog', 'dice', 'checkers']);
 const KINDS = ['chess', 'battle', 'fps'];
-const isClass = c => CLASSES.includes(c) || c === 'v_fourp' || (c.startsWith('v_') && VARIANTS.has(c.slice(2)));
+export const isClass = c => CLASSES.includes(c) || c === 'v_fourp' || (c.startsWith('v_') && VARIANTS.has(c.slice(2)));
 const MAX_PGN = 20000;
 export const GRACE_MS = 30000;   // how long a player has to come back before the game counts as a loss
 export const graceOf = env => +(env && env.GRACE_MS) || GRACE_MS;
@@ -59,7 +61,7 @@ async function finalize(db, g, now) {
     await db.prepare("UPDATE games SET status = 'disputed' WHERE gid = ? AND status = 'pending'").bind(g.gid).run();
     return 'disputed';
   }
-  const rated = g.cls !== 'untimed' && (g.kind === 'battle' || g.plies >= 4) && g.white_id && g.black_id && g.white_id !== g.black_id;
+  const rated = g.cls !== 'untimed' && (g.kind === 'battle' || g.plies >= 4) && g.white_id && g.black_id && g.white_id !== g.black_id && !(await haunted(db, g.gid));
   let wb = null, bb = null, wa = null, ba = null, W, B;
   if (rated) {
     [W, B] = await Promise.all([ratingOf(db, g.white_id, g.cls), ratingOf(db, g.black_id, g.cls)]);
@@ -80,6 +82,7 @@ async function finalize(db, g, now) {
     ).bind(uid, g.cls, START + delta, delta);
     await db.batch([up(g.white_id, wa - W.rating), up(g.black_id, ba - B.rating)]);
   }
+  await gameFinished(db, [g.white_id, g.black_id], now);
   return 'final';
 }
 
@@ -234,7 +237,7 @@ async function beat(env, user, b, now) {
   return json(out);
 }
 
-// "My opponent left and did not come back." Allowed only when the opponent's page has not checked in for 30 seconds.
+// "My opponent left and did not come back." Allowed only when the opponent's page checked in at least once and then went quiet for 30 seconds.
 async function claim(env, user, b, now) {
   const db = env.DB;
   b = b || {};
@@ -249,7 +252,9 @@ async function claim(env, user, b, now) {
       outcome: mine === '1/2-1/2' ? 'draw' : (mine === '1-0') === white ? 'win' : 'loss' });
   }
   if (g.status !== 'live' || g.w_res != null || g.b_res != null) return json({ ok: false, error: 'This game already has a result.' }, 409);
-  const oppBeat = (white ? g.b_beat : g.w_beat) || g.created;
+  // Only the opponent's own signed-in page can check in for them. No check-in at all means the server has no proof they ever joined.
+  const oppBeat = white ? g.b_beat : g.w_beat;
+  if (oppBeat == null) return json({ ok: false, error: 'Your opponent never joined this game.' }, 409);
   const age = now - oppBeat;
   const grace = graceOf(env);
   if (age < grace) return json({ ok: false, wait: Math.ceil((grace - age) / 1000) });   // they may still come back

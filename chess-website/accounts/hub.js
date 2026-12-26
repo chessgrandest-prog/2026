@@ -97,12 +97,33 @@ export class Hub extends DurableObject {
       return new Response('ok');
     }
 
+    // announcements and haunted boards (see admin.js). Browsers cannot reach this address: only /api/live is passed on from outside.
+    if (url.pathname === '/admin/online' && request.method === 'POST') {
+      const by = new Map();
+      for (const { a } of this.socks()) {
+        const p = by.get(a.uid);
+        by.set(a.uid, { name: a.name, hide: a.hide && (!p || p.hide), status: p && p.at > a.at ? p.status : a.status, at: Math.max(a.at, p ? p.at : 0) });
+      }
+      const all = [...by.values()], seen = all.filter(p => !p.hide);
+      return Response.json({ players: seen.map(p => ({ name: p.name, status: p.status })), hidden: all.length - seen.length });
+    }
+    if (url.pathname === '/admin/watching' && request.method === 'POST') {   // the game a player has open to watch right now
+      const b = await request.json(), me = this.socks().find(x => x.a.uid === b.uid && x.a.watching);
+      const g = me && await this.ctx.storage.get('g:' + me.a.watching);
+      return Response.json(g && !g.over ? { uid: me.a.watching, mode: g.mode } : {});
+    }
+    if (url.pathname === '/admin/send' && request.method === 'POST') {
+      const b = await request.json(), got = new Set();
+      for (const { ws, a } of this.socks()) if (b.to == null || b.to.includes(a.uid)) { send(ws, b.msg); got.add(a.uid); }
+      return Response.json({ sent: got.size });
+    }
+
     if (url.pathname === '/api/live' && request.headers.get('upgrade') === 'websocket') {
       const uid = +request.headers.get('x-uid'), name = request.headers.get('x-name');
       if (!uid || !name) return new Response('Bad request', { status: 400 });
       const pair = new WebSocketPair(), client = pair[0], server = pair[1];
       this.ctx.acceptWebSocket(server);
-      const a = { uid, name, share: url.searchParams.get('share') !== '0', hide: url.searchParams.get('hide') === '1',
+      const a = { uid, name, quiet: request.headers.get('x-quiet') === '1', share: url.searchParams.get('share') !== '0', hide: url.searchParams.get('hide') === '1',
         status: 'online', at: Date.now(), live: false, watching: null };
       this.save(server, a);
       await this.friendsOf(uid, true);
@@ -126,7 +147,7 @@ export class Hub extends DurableObject {
       await this.friendsOf(a.uid, true);
       await this.snapshot(ws, a);
     } else if (m.t === 'status') {
-      const s = STATUSES.has(m.s) ? m.s : 'online';
+      const s = STATUSES.has(m.s) && !(a.quiet && m.s === 'watching') ? m.s : 'online';   // friends are not told that an admin is watching
       if (s !== a.status) { a.status = s; a.at = Date.now(); this.save(ws, a); await this.broadcastPresence(a.uid, a.name); }
     } else if (m.t === 'game') {
       if (!a.share) return;

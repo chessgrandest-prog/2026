@@ -1,0 +1,9 @@
+Patricia 5.1, a chess engine by Adam Kulju (MIT license, see LICENSE.txt)
+https://github.com/Adam-Kulju/Patricia
+
+Built for the browser on 2026-12-26 from commit a2169f30ed4bb53a1d7ad98b2a105f09ffa2ecb8
+with Emscripten 7.0.5, using patricia-browser.patch and build.sh in this folder. The patch
+removes threads and embeds the three networks. It does not change how Patricia plays.
+
+  patricia.js, patricia-5.1.wasm   the engine
+  patricia-worker.js               runs it for the page

@@ -19,6 +19,11 @@ STUDIES = [
     ("JkPnQ5g5", "Queen's Gambit"),    
     ("f3nKXjjV", "King's Indian Attack"),    
     ("rlgqOaZK", "King's Indian Defense"),             
+    ("A1odpWyJ", "Sicilian Najdorf Repertoire"),
+    ("YcFtDNCn", "Sicilian Najdorf Basics"),
+    ("A4EBp7Ds", "French Defense Repertoire"),
+    ("JgYRYH3Q", "Caro-Kann In Depth"),
+    ("iueIVod8", "1. e4 Repertoire for White"),
 ]
 
 os.makedirs("openings", exist_ok=True)
