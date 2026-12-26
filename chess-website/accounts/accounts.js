@@ -6,6 +6,7 @@
 import { handleGames, ratingsFor, historyOf, recordOf, headToHead, cleanupForDelete } from './games.js';
 import { fourForget } from './fourplayer.js';
 import { handleProgress, progressOf, progressForget } from './progress.js';
+import { newCode, hasCode, recover, recoveryForget } from './recovery.js';
 import { handleAdmin, isAdmin, adminForget, reservedName, hauntLookup, ownerNames } from './admin.js';
 
 const ITERS = 100000;                 // the most Workers allow for PBKDF2
@@ -14,7 +15,7 @@ const MAX_VALUE = 900 * 1024;         // per synced key
 const KEYS = new Set([
   'chessfile.settings', 'chessfile.bot', 'chessfile.games', 'chessfile.puz',
   'chessfile.puz.kind', 'chessfile.puz.theme', 'chessfile.runs', 'chessfile.run.cfg', 'chessfile.ui', 'chessfile.live',
-  'chessfile.train', 'chessfile.elo'
+  'chessfile.train', 'chessfile.elo', 'chessfile.puz.graves', 'chessfile.puz.daily'
 ]);
 const enc = new TextEncoder();
 
@@ -50,6 +51,10 @@ const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, 
 async function pbkdf2(password, salt, iters) {
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
   return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iters }, key, 256);
+}
+async function hashPassword(pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return { salt: b64(salt), hash: b64(await pbkdf2(pw, salt, ITERS)), iters: ITERS };
 }
 async function sha256(s) { return hex(await crypto.subtle.digest('SHA-256', enc.encode(s))); }
 function safeEqual(a, b) {
@@ -118,6 +123,13 @@ async function currentUser(req, env) {
   return { id: row.id, display: row.display, google: !!row.google_sub, av: row.av };
 }
 
+// one more wrong password for this name. Eight in a row means a five minute wait
+async function countFail(env, name, f, now) {
+  const n = (f ? f.n : 0) + 1;
+  await env.DB.prepare('INSERT INTO fails (username, n, until) VALUES (?, ?, ?) ON CONFLICT(username) DO UPDATE SET n = excluded.n, until = excluded.until')
+    .bind(name, n >= 8 ? 0 : n, n >= 8 ? now + 5 * 60e3 : 0).run();
+}
+
 async function body(req) {
   if (!(req.headers.get('content-type') || '').includes('application/json')) return null;
   try { return await req.json(); } catch (e) { return null; }
@@ -166,17 +178,25 @@ export async function handleApi(req, env) {
       if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return json({ error: 'Username must be 3 to 20 letters, numbers or underscores.' }, 400);
       if (reservedName(name)) return json({ error: 'That username is taken.' }, 409);
       if (pw.length < 8 || pw.length > 200) return json({ error: 'Password must be at least 8 characters.' }, 400);
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const hash = b64(await pbkdf2(pw, salt, ITERS));
+      const { salt, hash, iters } = await hashPassword(pw);
       let id;
       try {
         const r = await env.DB.prepare('INSERT INTO users (username, display, salt, hash, iters, created) VALUES (?, ?, ?, ?, ?, ?)')
-          .bind(name.toLowerCase(), name, b64(salt), hash, ITERS, now).run();
+          .bind(name.toLowerCase(), name, salt, hash, iters, now).run();
         id = r.meta.last_row_id;
       } catch (e) {
         return json({ error: 'That username is taken.' }, 409);
       }
-      return json({ user: name }, 200, { 'set-cookie': await startSession(env, id) });
+      return json({ user: name, recovery: await newCode(env, id, now, sha256) }, 200, { 'set-cookie': await startSession(env, id) });
+    }
+
+    // forgot the password: a recovery code sets a new one
+    if (path === '/api/recover' && req.method === 'POST') {
+      const b = await body(req);
+      if (!b) return json({ error: 'Bad request.' }, 400);
+      const r = await recover(env, b, now, { sha256, hashPassword });
+      if (r.error) return json({ error: r.error }, r.status);
+      return json({ user: r.display, recovery: r.code }, 200, { 'set-cookie': await startSession(env, r.id) });
     }
 
     if (path === '/api/login' && req.method === 'POST') {
@@ -190,9 +210,7 @@ export async function handleApi(req, env) {
       const usable = !!(u && u.hash);   // accounts made with Google have no password
       const calc = b64(await pbkdf2(pw.slice(0, 200), usable ? unb64(u.salt) : new Uint8Array(16), usable ? u.iters : ITERS));
       if (!usable || !safeEqual(calc, u.hash)) {
-        const n = (f ? f.n : 0) + 1;
-        await env.DB.prepare('INSERT INTO fails (username, n, until) VALUES (?, ?, ?) ON CONFLICT(username) DO UPDATE SET n = excluded.n, until = excluded.until')
-          .bind(name, n >= 8 ? 0 : n, n >= 8 ? now + 5 * 60e3 : 0).run();
+        await countFail(env, name, f, now);
         return json({ error: 'Wrong username or password.' }, 401);
       }
       await env.DB.prepare('DELETE FROM fails WHERE username = ?').bind(name).run();
@@ -222,6 +240,25 @@ export async function handleApi(req, env) {
       const h = new Headers(req.headers);
       h.set('x-uid', String(user.id)); h.set('x-name', user.display); h.set('x-quiet', await isAdmin(env, user.id) ? '1' : '0');
       return env.HUB.get(env.HUB.idFromName('hub')).fetch(new Request(req, { headers: h }));
+    }
+
+    // does this account have a recovery code? A new one needs the password, so a borrowed computer is not enough to take an account
+    if (path === '/api/recovery') {
+      const acc = await env.DB.prepare('SELECT username, salt, hash, iters FROM users WHERE id = ?').bind(user.id).first();
+      const has = await hasCode(env, user.id);
+      if (req.method === 'GET') return json({ has: !!has, ready: has !== null, password: !!acc.hash });
+      if (req.method !== 'POST') return json({ error: 'Not found.' }, 404);
+      const b = await body(req);
+      if (!b) return json({ error: 'Bad request.' }, 400);
+      if (!acc.hash) return json({ error: 'This account signs in with Google, so it has no password to forget.' }, 400);
+      const f = await env.DB.prepare('SELECT n, until FROM fails WHERE username = ?').bind(acc.username).first();
+      if (f && f.until > now) return json({ error: 'Too many tries. Wait a few minutes and try again.' }, 429);
+      if (!safeEqual(b64(await pbkdf2(String(b.password || '').slice(0, 200), unb64(acc.salt), acc.iters)), acc.hash)) {
+        await countFail(env, acc.username, f, now);
+        return json({ error: 'Wrong password.' }, 403);
+      }
+      const code = await newCode(env, user.id, now, sha256);
+      return code ? json({ recovery: code }) : json({ error: 'Recovery codes are not set up yet.' }, 503);
     }
 
     if (path === '/api/google/link' && req.method === 'POST') {
@@ -274,6 +311,7 @@ export async function handleApi(req, env) {
       await fourForget(env.DB, user.id);
       await progressForget(env.DB, user.id);
       await adminForget(env.DB, user.id);
+      await recoveryForget(env.DB, user.id);
       return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
     }
 

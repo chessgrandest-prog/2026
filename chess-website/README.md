@@ -16,6 +16,7 @@ npx wrangler d1 execute chess-accounts --local --file=accounts/games2.sql
 npx wrangler d1 execute chess-accounts --local --file=accounts/games3.sql
 npx wrangler d1 execute chess-accounts --local --file=accounts/progress.sql
 npx wrangler d1 execute chess-accounts --local --file=accounts/admin.sql
+npx wrangler d1 execute chess-accounts --local --file=accounts/recovery.sql
 ```
 
 Each should say `Resource location: local`. Running `google.sql` or `games2.sql` a second time gives a "duplicate column" error, which means that step is already done.
@@ -62,7 +63,7 @@ Stop the site, delete the `.wrangler/state` folder, and repeat step 1. That fold
 
 `npx wrangler deploy` publishes to the live site, which uses the live database. The local setting does not change that.
 
-New SQL files go to the live database first, with `--remote` instead of `--local`, and then the site is deployed. `games3.sql`, `progress.sql` and `admin.sql` only add tables, so running them again does no harm. The owner panel lists any that are missing.
+New SQL files go to the live database first, with `--remote` instead of `--local`, and then the site is deployed. `games3.sql`, `progress.sql`, `admin.sql` and `recovery.sql` only add tables, so running them again does no harm. The owner panel lists any that are missing.
 
 ## Leaving Leela out
 

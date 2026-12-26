@@ -9,7 +9,7 @@
   const post = (path, data) => window.__acct.api('/api/progress/' + path, 'POST', data);
   const num = n => Number(n).toLocaleString();
   const TROPHY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 1.5 5 4 5M16 6h4c0 3-1.5 5-4 5M12 14v4M8 20h8"/></svg>';
-  let data = null, level = 0;
+  let data = null, level = 0, xpNow = null, online = null;   // online: the finished online game whose XP has not arrived yet
 
   // ----- windows and buttons -----
   document.body.insertAdjacentHTML('beforeend',
@@ -76,6 +76,8 @@
   function levelUp(p) {
     if (level && p.level > level) toast('Level ' + p.level + '! You are now: ' + p.title + '.', { ms: 6000 });
     level = p.level;
+    if (online && p.xp > online.xp) { if (online.seq === gameSeq) earned('+' + num(p.xp - online.xp) + ' XP'); online = null; }
+    xpNow = p.xp;
   }
   function drawAch() {
     const box = $('achBody'), d = data;
@@ -152,7 +154,9 @@
   $('lbAll').onclick = () => { scope = 'all'; loadBoard(); }; $('lbFriends').onclick = () => { scope = 'friends'; loadBoard(); };
 
   // ----- telling the server what happened -----
-  const solo = d => { if (who()) post('solo', d).then(levelUp).catch(() => {}); };
+  const solo = (d, then) => { if (who()) post('solo', d).then(p => { levelUp(p); then?.(p); }).catch(() => {}); };
+  // the XP line in the window at the end of a game (js/game-summary.js)
+  function earned(text) { window.blXp = { seq: gameSeq, text }; dispatchEvent(new Event('blxp')); }
   let openRun = null;
   const runKind = r => r.kind === 'arm' && r.mate > 1 ? 'arm' + r.mate : r.kind;
   function runGo(r) {
@@ -168,6 +172,8 @@
   }
   // a finished game on the main board. m = the page's mode, side = your colour, moves = the page's move log, res = '1-0' and so on
   function gameOver(m, side, moves, res, standard) {
+    online = null;
+    if (!who() && m === 'cpu') earned('Sign in to earn XP.');
     if (!who() || (m !== 'cpu' && m !== 'net') || (window.__ghost && window.__ghost.touched())) return;
     const won = res === (side === 'w' ? '1-0' : '0-1'), lost = res === (side === 'w' ? '0-1' : '1-0'), ids = [];
     const mine = moves.filter(e => e.prev.turn === side), last = moves[moves.length - 1], mate = !!last && /#/.test(last.san);
@@ -181,7 +187,10 @@
       if (won && m === 'cpu' && $('level').value === '4' && $('cpuKind').value === 'sf') ids.push('maxbot');
     }
     if (ids.length) post('feat', { ids, gid: m === 'net' && net ? net.gid : '' }).then(() => later(200)).catch(() => {});
-    if (m === 'cpu' && moves.length >= 20) solo({ kind: 'bot', won });
+    if (m === 'net') { if (xpNow != null) online = { seq: gameSeq, xp: xpNow }; return; }
+    if (moves.length < 20) return earned('None. Games against the computer count from 10 moves.');
+    const seq = gameSeq;
+    solo({ kind: 'bot', won }, p => { if (seq === gameSeq) earned(p.gained ? '+' + p.gained + ' XP' : 'None. You already have today\u2019s ' + p.cap + ' XP from games and puzzles like this.'); });
   }
 
   // look for new XP after an online result is sent. The second report settles the game, so ask again a little later
@@ -193,7 +202,7 @@
   let last = null;
   setInterval(() => {   // signed in, signed out or switched account
     const n = who(); if (n === last) return;
-    last = n; data = null; level = 0; badge('meSub', null);
+    last = n; data = null; level = 0; xpNow = online = null; badge('meSub', null);
     if (n) later(1500);
   }, 1000);
 

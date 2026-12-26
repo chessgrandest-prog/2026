@@ -82,7 +82,8 @@ const PARTS = [
   ['games2.sql', 'SELECT w_beat, b_beat, reason FROM games LIMIT 0'],
   ['games3.sql', 'SELECT 1 FROM fp_seats LIMIT 0'],
   ['progress.sql', 'SELECT 1 FROM progress, achievements, run_open, run_best LIMIT 0'],
-  ['admin.sql', 'SELECT admins.secret FROM admins, admin_log, test_players, haunts LIMIT 0']
+  ['admin.sql', 'SELECT admins.secret FROM admins, admin_log, test_players, haunts LIMIT 0'],
+  ['recovery.sql', 'SELECT 1 FROM recovery LIMIT 0']
 ];
 
 // site is { handleApi, sha256 } from accounts.js. Test players go through the site's own sign-up and delete, so they behave like real ones.
