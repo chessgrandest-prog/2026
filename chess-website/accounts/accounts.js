@@ -5,6 +5,8 @@
 
 import { handleGames, ratingsFor, historyOf, recordOf, headToHead, cleanupForDelete } from './games.js';
 import { fourForget } from './fourplayer.js';
+import { handleProgress, progressOf, progressForget } from './progress.js';
+import { handleAdmin, isAdmin, adminForget, reservedName, hauntLookup, ownerNames } from './admin.js';
 
 const ITERS = 100000;                 // the most Workers allow for PBKDF2
 const SESSION_DAYS = 90;
@@ -128,7 +130,7 @@ export async function handleApi(req, env) {
   try {
     if (path === '/api/me' && req.method === 'GET') {
       const u = await currentUser(req, env);
-      return json({ user: u ? u.display : null, google: u ? u.google : false, av: u ? u.av : 0 });
+      return json({ user: u ? u.display : null, google: u ? u.google : false, av: u ? u.av : 0, ...(u && await isAdmin(env, u.id) ? { admin: true } : {}) });
     }
 
     if (path === '/api/config' && req.method === 'GET') {
@@ -145,6 +147,7 @@ export async function handleApi(req, env) {
       if (b.username == null) return json({ needUsername: true, suggested: suggestName(g.email) });
       const name = String(b.username).trim();
       if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return json({ error: 'Username must be 3 to 20 letters, numbers or underscores.' }, 400);
+      if (reservedName(name)) return json({ error: 'That username is taken.' }, 409);
       let id;
       try {
         const r = await env.DB.prepare("INSERT INTO users (username, display, salt, hash, iters, created, google_sub) VALUES (?, ?, '', '', 0, ?, ?)")
@@ -161,6 +164,7 @@ export async function handleApi(req, env) {
       if (!b) return json({ error: 'Bad request.' }, 400);
       const name = String(b.username || '').trim(), pw = String(b.password || '');
       if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return json({ error: 'Username must be 3 to 20 letters, numbers or underscores.' }, 400);
+      if (reservedName(name)) return json({ error: 'That username is taken.' }, 409);
       if (pw.length < 8 || pw.length > 200) return json({ error: 'Password must be at least 8 characters.' }, 400);
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const hash = b64(await pbkdf2(pw, salt, ITERS));
@@ -201,6 +205,12 @@ export async function handleApi(req, env) {
       return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
     }
 
+    // a player's page checks that a change to its board really came from the server (guests need this too)
+    if (path === '/api/haunt' && req.method === 'GET') return await hauntLookup(env, url);
+
+    // whose name glows (guests see that too)
+    if (path === '/api/owners' && req.method === 'GET') return await ownerNames(env);
+
     // everything below needs a signed-in user
     const user = await currentUser(req, env);
     if (!user) return json({ error: 'Not signed in.' }, 401);
@@ -210,7 +220,7 @@ export async function handleApi(req, env) {
       const origin = req.headers.get('origin');
       if (origin) { let host = ''; try { host = new URL(origin).host; } catch (e) {} if (host !== url.host) return json({ error: 'Not allowed.' }, 403); }
       const h = new Headers(req.headers);
-      h.set('x-uid', String(user.id)); h.set('x-name', user.display);
+      h.set('x-uid', String(user.id)); h.set('x-name', user.display); h.set('x-quiet', await isAdmin(env, user.id) ? '1' : '0');
       return env.HUB.get(env.HUB.idFromName('hub')).fetch(new Request(req, { headers: h }));
     }
 
@@ -262,14 +272,25 @@ export async function handleApi(req, env) {
         env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id)
       ]);
       await fourForget(env.DB, user.id);
+      await progressForget(env.DB, user.id);
+      await adminForget(env.DB, user.id);
       return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
     }
+
+    // ----- the owner account (admin.js checks that this player really is an admin) -----
+    if (path.startsWith('/api/admin/')) return await handleAdmin(req, env, user, path, url, body, now, { handleApi, sha256 });
 
     // ----- online game history and ratings -----
     if (path === '/api/games' || path.startsWith('/api/games/')) {
       const r = await handleGames(req, env, user, path, url, body, now);
       if (r) return r;
       return json({ error: 'Not found.' }, 404);
+    }
+
+    // ----- achievements, XP and leaderboards -----
+    if (path === '/api/leaderboard' || path === '/api/progress' || path.startsWith('/api/progress/')) {
+      const r = await handleProgress(req, env, user, path, url, body, now);
+      return r || json({ error: 'Not found.' }, 404);
     }
 
     // ----- profiles and photos -----
@@ -301,6 +322,7 @@ export async function handleApi(req, env) {
         ]);
         const out = { name: u.display, self: u.id === me, bio: p ? p.bio : '', av: p ? p.avatar_v : 0, joined: u.created };
         out.ratings = await ratingsFor(db, u.id);
+        out.progress = await progressOf(db, u.id);
         const full = url.searchParams.get('full') === '1';   // the whole profile page: graphs, totals and your score against them
         if (full) {
           [out.history, out.record] = await Promise.all([historyOf(db, u.id), recordOf(db, u.id)]);

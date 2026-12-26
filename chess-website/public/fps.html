@@ -24,14 +24,34 @@ button.go{background:var(--amber);border-color:var(--amber);color:#1b1305;font-w
 #duel{position:fixed;inset:0;pointer-events:none}
 #duel[hidden],#ov[hidden],#hint[hidden]{display:none}
 .hpBox{position:absolute;bottom:22px;left:22px;width:min(280px,40vw)}
-.hpBox.e{left:auto;right:22px;bottom:auto;top:22px;text-align:right}
+.hpBox.e{left:auto;right:22px;bottom:auto;top:62px;text-align:right}
 .hpBox b{display:block;margin-bottom:4px;text-shadow:0 1px 3px #000}
 .hp{height:10px;background:#0009;border:1px solid #fff3;border-radius:3px;overflow:hidden}
 .hp i{display:block;height:100%;width:100%;background:var(--amber)}
 .e .hp i{background:var(--red)}
 #tm{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:700;text-shadow:0 1px 4px #000}
-#xh{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid #fff9;border-radius:50%;transition:border-color .05s}
-#xh::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:#fff;border-radius:50%}
+#xh,#setXh{--xc:#fff;--xs:18px;width:var(--xs);height:var(--xs);border:2px solid color-mix(in srgb,var(--xc) 60%,transparent);border-radius:50%}
+#xh{position:absolute;left:50%;top:50%;margin:calc(var(--xs) / -2) 0 0 calc(var(--xs) / -2);transition:border-color .05s}
+#setXh{position:relative}
+#xh::after,#setXh::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:var(--xc);border-radius:50%}
+#sensN{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-weight:600;text-shadow:0 1px 3px #000}#sensN[hidden]{display:none}
+#set{position:fixed;inset:0;display:grid;place-items:center;background:#0b0d1199;z-index:7}#set[hidden]{display:none}
+.sRow{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:4px 12px;align-items:center;margin:0 0 14px}
+.sRow label,.sRow .sName{grid-column:1/-1;font-weight:600}
+.sRow input[type=range]{width:100%;margin:0;accent-color:var(--amber);cursor:pointer}
+.sRow output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.sRow input[type=number]{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.sRow small{grid-column:1/-1;color:var(--dim);font-size:13px}
+.sChk{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:600;cursor:pointer}.sChk input{width:18px;height:18px;margin:0;accent-color:var(--amber)}
+#setCol{display:flex;gap:8px}#setCol button{width:30px;height:30px;padding:0;border-radius:50%;background:var(--sw);border:2px solid #0006}
+#setCol button[aria-checked=true]{outline:2px solid var(--text);outline-offset:2px}
+#setPrev{display:grid;place-items:center;height:64px;width:76px;background:#4a5563;border-radius:8px}
+#set .row{margin:4px 0 0;flex-wrap:wrap}
+.sRow select{grid-column:1/-1;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+#rg{position:absolute;top:50px;left:50%;transform:translateX(-50%);width:min(520px,94vw);text-align:center;text-shadow:0 1px 3px #000}#rg small{display:block;color:var(--dim);font-size:13px}
+#duel:not(.range) #rg,#duel.range .hpBox{display:none}
+body:has(#duel:not([hidden])) #rangeBtn{display:none}
+@media (max-width:760px){#bar{flex-wrap:wrap;gap:8px}#bar button{padding:5px 10px}#status{order:9;flex-basis:100%}}
 #xh.hit{border-color:var(--red)}
 #abBox{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:200px;text-align:center;text-shadow:0 1px 3px #000}
 #abBox .hp i{width:0;background:#8fd0ff}
@@ -55,17 +75,27 @@ button{border-radius:10px;transition:border-color .2s,box-shadow .2s}button:hove
 <body>
 <canvas id="blBg" aria-hidden="true"></canvas>
 <canvas id="c"></canvas>
-<div id="bar"><a href="./">&larr; <b style="color:#ff6b6b">??</b> Blunderland</a><span id="status"></span><button id="onlineBtn" type="button">Play online</button><button id="muteBtn" type="button">Sound: on</button><button id="newBtn" type="button">New game</button></div>
+<div id="bar"><a href="./">&larr; <b style="color:#ff6b6b">??</b> Blunderland</a><span id="status"></span><button id="onlineBtn" type="button">Play online</button><button id="rangeBtn" type="button">Practice</button><button id="setBtn" type="button">Settings</button><button id="muteBtn" type="button">Sound: on</button><button id="newBtn" type="button">New game</button></div>
 <div id="hint">Click a piece, then a square. Drag to turn the board, scroll to zoom.</div>
 <div id="duel" hidden>
   <div class="hpBox"><b id="pName"></b><div class="hp"><i id="pHp"></i></div></div>
   <div class="hpBox e"><b id="eName"></b><div class="hp"><i id="eHp"></i></div></div>
   <div id="tm"></div>
   <div id="xh"></div>
+  <div id="rg"><span id="rgS"></span><small>1 to 6 changes piece. [ and ] change sensitivity. Esc to pause or leave.</small></div>
+  <div id="sensN" role="status" hidden></div>
   <div id="abBox"><span id="abN"></span><div class="hp"><i id="abC"></i></div></div>
   <div id="hurt"></div>
 </div>
-<div id="ov" hidden><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><button id="ovB" class="go" type="button"></button></div></div>
+<div id="ov" hidden><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><button id="ovB" class="go" type="button"></button> <button id="ovS" type="button">Settings</button> <button id="ovX" type="button" hidden>Leave practice</button></div></div>
+<div id="set" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="card"><h2 id="setT">Settings</h2>
+<div class="sRow"><label for="setSens">Mouse sensitivity</label><input id="setSens" type="range" min="0.1" max="4" step="0.01"><input id="setSensN" type="number" min="0.1" max="4" step="0.05" aria-label="Mouse sensitivity, exact value"><small>In a duel, press [ or ] to lower or raise it without pausing.</small></div>
+<label class="sChk"><input id="setInv" type="checkbox">Invert up and down</label>
+<div class="sRow"><label for="setBot">Bot difficulty</label><select id="setBot"></select><small>Changes its chess and its aim. Online games are not affected.</small></div>
+<div class="sRow"><label for="setFov">Field of view</label><input id="setFov" type="range" min="50" max="90" step="1"><output id="setFovN" for="setFov"></output></div>
+<div class="sRow"><label for="setVol">Volume</label><input id="setVol" type="range" min="0" max="100" step="5"><output id="setVolN" for="setVol"></output></div>
+<div class="sRow"><label for="setXs">Crosshair size and colour</label><input id="setXs" type="range" min="8" max="48" step="2"><output id="setXsN" for="setXs"></output><div id="setCol" role="radiogroup" aria-label="Crosshair colour"></div><div id="setPrev" aria-hidden="true"><div id="setXh"></div></div></div>
+<div class="row"><button id="setDone" class="go" type="button">Done</button><button id="setRange" type="button">Try it in practice</button><button id="setReset" type="button">Reset to defaults</button></div></div></div>
 <div id="inv" hidden role="status"><span id="invT"></span><button id="invJ" class="go" type="button">Join</button><button id="invN" type="button">Not now</button></div>
 <div id="nv" hidden><div class="card"><h2>Play online</h2><p id="nvMsg">Create a room and send the code to a friend, or enter a code to join theirs. The room creator plays White.</p>
 <div class="row"><button id="nvCreate" class="go" type="button">Create room</button></div>
@@ -73,6 +103,7 @@ button{border-radius:10px;transition:border-color .2s,box-shadow .2s}button:hove
 <div id="nvFr"></div>
 <div class="row"><button id="nvClose" type="button">Close</button><button id="nvLeave" type="button">Leave online game</button></div></div></div>
 <script src="blunderland-bg.js"></script>
+<script src="js/names.js"></script>
 <script src="fps/peerjs.min.js"></script>
 <script src="fps/chess-core.js"></script>
 <script type="module" src="fps/game.js"></script>

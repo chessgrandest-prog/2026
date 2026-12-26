@@ -3,6 +3,7 @@
 // The game counts once everyone has reported (or has been gone for 30 seconds) and most of the reports agree.
 // Each player is then scored against every other signed-in player: finishing above someone is a win over them.
 // Bots and players without an account are left out.
+import { gameFinished } from './progress.js';
 import { START, expected, kFactor, ratingOf, graceOf } from './games.js';
 
 const CLS = 'v_fourp', MIN_PLIES = 8;
@@ -47,14 +48,14 @@ export async function fourReport(env, user, b, now) {
   if (rows.every(r => r.status === 'live')) {
     const missing = rows.filter(r => r.places == null && now - r.beat < graceOf(env));
     if (missing.length) return json({ ok: true, status: 'pending' });
-    await settle(db, b.gid, rows);
+    await settle(db, b.gid, rows, now);
     rows = await seatsOf(db, b.gid);
   }
   const mine = rows.find(r => r.user_id === user.id);
   return json({ ok: true, status: mine.status, rated: !!mine.rated, place: mine.place, before: mine.r_before, after: mine.r_after });
 }
 
-async function settle(db, gid, rows) {
+async function settle(db, gid, rows, now) {
   const votes = {}, voted = rows.filter(r => r.places != null);
   for (const r of voted) votes[r.places] = (votes[r.places] || 0) + 1;
   const [top, n] = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
@@ -83,6 +84,7 @@ async function settle(db, gid, rows) {
     });
   }
   await db.batch(stmts);
+  await gameFinished(db, players.map(r => r.user_id), now);
 }
 
 // finished 4-player games in the same shape as the other online games

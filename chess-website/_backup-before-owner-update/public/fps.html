@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPS Chess · Blunderland</title>
+<meta name="description" content="Chess on a 3D board. Every capture drops you into a first-person duel between the two pieces.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f252d'/%3E%3Cg fill='%23e3a83b'%3E%3Ccircle cx='16' cy='10' r='4.2'/%3E%3Crect x='11.3' y='15' width='9.4' height='9' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b1424;--panel:#16223acc;--line:#33455f;--amber:#5aa9e6;--text:#eef5ff;--dim:#a9bbd6;--red:#e5584b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.45 Bahnschrift,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;padding:10px 14px;background:linear-gradient(#12151aee,#12151a00);pointer-events:none}
+#bar>*{pointer-events:auto}
+#bar a{color:var(--dim);text-decoration:none}
+#bar a:hover{color:var(--text)}
+#status{flex:1;text-align:center;font-weight:600;letter-spacing:.01em}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:var(--amber)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button.go{background:var(--amber);border-color:var(--amber);color:#1b1305;font-weight:700}
+#hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:var(--dim);font-size:13px;pointer-events:none}
+#duel{position:fixed;inset:0;pointer-events:none}
+#duel[hidden],#ov[hidden],#hint[hidden]{display:none}
+.hpBox{position:absolute;bottom:22px;left:22px;width:min(280px,40vw)}
+.hpBox.e{left:auto;right:22px;bottom:auto;top:22px;text-align:right}
+.hpBox b{display:block;margin-bottom:4px;text-shadow:0 1px 3px #000}
+.hp{height:10px;background:#0009;border:1px solid #fff3;border-radius:3px;overflow:hidden}
+.hp i{display:block;height:100%;width:100%;background:var(--amber)}
+.e .hp i{background:var(--red)}
+#tm{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:700;text-shadow:0 1px 4px #000}
+#xh{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid #fff9;border-radius:50%;transition:border-color .05s}
+#xh::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:#fff;border-radius:50%}
+#xh.hit{border-color:var(--red)}
+#abBox{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:200px;text-align:center;text-shadow:0 1px 3px #000}
+#abBox .hp i{width:0;background:#8fd0ff}
+#hurt{position:absolute;inset:0;background:radial-gradient(transparent 45%,#e5584bcc);opacity:0}
+#ov{position:fixed;inset:0;display:grid;place-items:center;background:#0b0d1199}
+.card{width:min(440px,90vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px 26px}
+.card h2{margin:0 0 8px;font-size:22px}
+.card p{margin:0 0 18px;color:var(--dim);white-space:pre-line}
+.row{display:flex;gap:8px;margin:0 0 12px}.row input{flex:1;min-width:0;font:inherit;text-transform:uppercase;letter-spacing:.2em;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+#nv{position:fixed;inset:0;display:grid;place-items:center;background:#0b0d1199;z-index:5}#nv[hidden]{display:none}
+.card{max-height:90vh;overflow:auto}#nvFr h3{margin:4px 0 8px;font-size:14px;color:var(--dim);font-weight:600}#nvFr p{margin:0 0 12px}
+.fRow{display:flex;align-items:center;gap:10px;margin:0 0 8px}.fGrow{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.fGrow span{color:var(--dim);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}.dot.on{background:#5fd07a}
+#inv{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--amber);border-radius:10px;padding:10px 14px}#inv[hidden]{display:none}
+body{background:transparent}#blBg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.card,#inv{backdrop-filter:blur(14px);border-radius:18px;box-shadow:0 0 36px #7fd4ff22}
+button{border-radius:10px;transition:border-color .2s,box-shadow .2s}button:hover{box-shadow:0 0 14px #5aa9e688}
+</style>
+<script type="importmap">{"imports":{"three":"./fps/three.module.min.js","three/addons/":"./fps/addons/"}}</script>
+</head>
+<body>
+<canvas id="blBg" aria-hidden="true"></canvas>
+<canvas id="c"></canvas>
+<div id="bar"><a href="./">&larr; <b style="color:#ff6b6b">??</b> Blunderland</a><span id="status"></span><button id="onlineBtn" type="button">Play online</button><button id="muteBtn" type="button">Sound: on</button><button id="newBtn" type="button">New game</button></div>
+<div id="hint">Click a piece, then a square. Drag to turn the board, scroll to zoom.</div>
+<div id="duel" hidden>
+  <div class="hpBox"><b id="pName"></b><div class="hp"><i id="pHp"></i></div></div>
+  <div class="hpBox e"><b id="eName"></b><div class="hp"><i id="eHp"></i></div></div>
+  <div id="tm"></div>
+  <div id="xh"></div>
+  <div id="abBox"><span id="abN"></span><div class="hp"><i id="abC"></i></div></div>
+  <div id="hurt"></div>
+</div>
+<div id="ov" hidden><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><button id="ovB" class="go" type="button"></button></div></div>
+<div id="inv" hidden role="status"><span id="invT"></span><button id="invJ" class="go" type="button">Join</button><button id="invN" type="button">Not now</button></div>
+<div id="nv" hidden><div class="card"><h2>Play online</h2><p id="nvMsg">Create a room and send the code to a friend, or enter a code to join theirs. The room creator plays White.</p>
+<div class="row"><button id="nvCreate" class="go" type="button">Create room</button></div>
+<div class="row"><input id="nvCode" maxlength="5" placeholder="Room code" autocomplete="off" aria-label="Room code"><button id="nvJoin" type="button">Join</button></div>
+<div id="nvFr"></div>
+<div class="row"><button id="nvClose" type="button">Close</button><button id="nvLeave" type="button">Leave online game</button></div></div></div>
+<script src="blunderland-bg.js"></script>
+<script src="fps/peerjs.min.js"></script>
+<script src="fps/chess-core.js"></script>
+<script type="module" src="fps/game.js"></script>
+</body>
+</html>
