@@ -41,7 +41,33 @@
 #toHome{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:12px 18px;border:1px solid var(--amber);border-radius:18px;background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--ink);font-family:var(--ui)}
 #toHome b,#toHome span{display:block}#toHome span{margin-top:2px;color:var(--muted);font-size:.9rem;line-height:1.35}
 #toHome button{flex:none;min-height:44px;padding:8px 16px;border:1px solid var(--amber);border-radius:12px;background:var(--amber);color:var(--on-acc,#14171c);font:650 .95rem var(--ui);cursor:pointer}
-@media (max-width:960px){.toCols{grid-template-columns:minmax(0,1fr)}}
+/* watching the top game (js/tour-watch.js) */
+.toCols.live{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr}.toCols.live .toMain{grid-row:1/3}.toCols.live>:is(.toWatch,.toSide){grid-column:2}
+.toWatch{display:grid;gap:10px;min-width:0}.toWatch [hidden]{display:none!important}
+.toWatch .toStage{width:min(100%,max(240px,100vh - 350px));margin:0 auto}
+.toWatchHead{display:flex;align-items:center;gap:10px}.toWatchHead h3{margin:0;font-size:1.1rem}
+.toLive{padding:2px 8px;border-radius:99px;background:#c8372f;color:#fff;font:700 .74rem var(--ui);letter-spacing:.04em}.toLive.off{background:var(--muted);color:var(--bg)}
+.toBar{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px;padding:0 2px;font-weight:600}.toBar .toName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toTick{padding:2px 8px;border-radius:7px;font-variant-numeric:tabular-nums}.toBar.turn .toTick{background:color-mix(in srgb,var(--amber) 32%,transparent)}
+.toWatch .pgBoard i.toLast{position:absolute;width:12.5%;height:12.5%;background:color-mix(in srgb,var(--amber) 45%,transparent)}
+.toWatch .pgCount{margin:0}.toWatch .crThrow button{flex:1}.toWatchActs{display:flex;flex-wrap:wrap;gap:8px}.toWatchActs button{flex:1}
+/* puzzle races (js/tour-puzzles.js) */
+.toTable.toRace .wide:nth-child(2){width:34%}.toMarks{display:flex;flex-wrap:wrap;gap:3px}.toMarks i{width:10px;height:16px;border-radius:3px;background:var(--bad,#d0564f)}.toMarks i.ok{background:var(--good,#5a9e4b)}
+body.kind-tour :is(#runCfg,#runStrikeBox,#runBest){display:none!important}
+/* the podium (js/tour-podium.js) */
+.toEnd{margin-bottom:26px;padding:22px 24px 20px;border:1px solid var(--amber);border-radius:18px;background:radial-gradient(90% 120% at 50% 0,color-mix(in srgb,var(--amber) 20%,transparent),transparent 70%),color-mix(in srgb,var(--card) 75%,transparent)}
+.toSteps{display:flex;align-items:flex-end;justify-content:center;gap:10px;max-width:600px;margin:0 auto}
+.toStep{display:grid;flex:1 1 0;justify-items:center;gap:6px;min-width:0;max-width:200px;text-align:center}
+.toStep .toMedal{font-style:normal;font-size:1.7rem;line-height:1}.toStep .avatar.big{width:52px;height:52px;font-size:1.4rem}.toStep.p1 .avatar.big{width:68px;height:68px;font-size:1.8rem;box-shadow:0 0 0 3px var(--amber)}
+.toStep .toName{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.08rem}.toStep.p1 .toName{font-size:1.25rem}.toStep.you .toName{text-decoration:underline;text-decoration-color:var(--amber);text-underline-offset:4px}
+.toBlock{display:grid;align-content:center;justify-items:center;width:100%;height:56px;border-radius:12px 12px 0 0;background:color-mix(in srgb,var(--ink) 13%,var(--card))}.toBlock b{font-size:1.35rem;line-height:1.1}.toBlock span{color:var(--muted);font-size:.9rem}
+.toStep.p2 .toBlock{height:76px}.toStep.p1 .toBlock{height:104px;background:var(--amber)}.toStep.p1 .toBlock :is(b,span){color:var(--on-acc,#14171c)}.toStep.p1 .toBlock b{font-size:1.9rem}
+.toEnd .toWords{margin:0;padding:14px 0 0;border-top:3px solid color-mix(in srgb,var(--ink) 18%,transparent);text-align:center;color:var(--muted)}
+.toAgain{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;margin-top:18px}.toAgain span{color:var(--muted)}
+.toFacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 24px;margin-top:18px}.toFact{display:flex;gap:12px;min-width:0}.toFact>i{font-style:normal;font-size:1.5rem;line-height:1.2}.toFact p{margin:2px 0 0;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}.toFact .toName{color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.toEnd.fresh .toStep{animation:toRise .5s cubic-bezier(.2,1.2,.4,1) both}.toEnd.fresh .toStep.p2{animation-delay:.18s}.toEnd.fresh .toStep.p1{animation-delay:.36s}}
+@keyframes toRise{from{opacity:0;transform:translateY(46px)}}
+@media (max-width:960px){.toCols,.toCols.live{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.toCols.live>:is(.toWatch,.toSide){grid-area:auto}.toCols.live .toMain{display:contents}.toCols.live{gap:20px}.toCols.live .toNow{order:-2;margin:0}.toWatch{order:-1;width:100%;max-width:440px;margin:auto}}
 @media (max-width:600px){
   .toTop .primary,.toCode{width:100%}.toCode .pgFind{flex:1;width:auto}
   .toPair{grid-template-columns:1fr}
@@ -49,4 +75,5 @@
   .toNow{flex-direction:column;align-items:stretch;padding:16px}.toNow .pgActs button{flex:1}
   .toBig{font-size:1.25rem}.toTable :is(th,td){padding:9px 5px}
   .toForm .primary{justify-self:stretch}
+  .toEnd{padding:16px 12px}.toSteps{gap:6px}.toStep.p1 .toName{font-size:1.1rem}.toRace .toMarks i{width:7px;height:13px}
 }

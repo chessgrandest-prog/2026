@@ -1,0 +1,10 @@
+html.blcols .blDup{display:none!important}
+.blMini{position:relative;width:104px;height:104px;flex:none;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(color-mix(in srgb,var(--dark) 62%,transparent) 0 25%,color-mix(in srgb,var(--light) 50%,transparent) 0 50%) 0 0/52px 52px}
+.blMini i{position:absolute;width:26px;height:26px;font:400 22px/26px serif;text-align:center;font-style:normal;color:#fff;text-shadow:0 0 3px #000}
+.blMini i.k{color:#0b0f18;text-shadow:0 0 4px #fff}
+.blMini i.dot{width:18px;height:18px;margin:4px;border-radius:50%;font-size:0}
+#blVariants .blTiles button,#blTrain div button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;min-height:140px;padding:16px}
+#blTrain>div{grid-template-columns:repeat(2,1fr)}
+#blTrain>div>button span{display:block;margin-top:4px}
+#blThemes .blTiles button{display:flex;align-items:center;gap:12px;text-align:left}
+#blThemes b{font:400 1.7rem/1 serif;color:var(--amber);width:1.4em;text-align:center}

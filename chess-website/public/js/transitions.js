@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), html = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)');
-  const PAGES = ['settings', 'lookup', 'home', 'blTrain', 'blLobby', 'blThemes', 'blVariants', 'blProfile', 'pgPuzzles', 'pgEndgames', 'pgOpenings', 'pgTours'];   // settings and lookup lie over the others
+  const PAGES = ['settings', 'lookup', 'home', 'blTrain', 'blLobby', 'blThemes', 'blVariants', 'blProfile', 'pgPuzzles', 'pgEndgames', 'pgOpenings', 'pgTours', 'pgSlow', 'pgFights', 'pgWinning', 'pgKnight', 'pgSpeed', 'pgOnTime', 'pgRules', 'pgNow', 'pgQuiz', 'pgLine', 'pgParty', 'pgDraw'];   // settings and lookup lie over the others
   const app = document.querySelector('.app');
   const BOARD = { two: 'play', net: 'play', cpu: 'play' };
 
@@ -26,6 +26,7 @@
   const watch = new MutationObserver(look);
   watch.observe(html, { attributes: true, attributeFilter: ['class'] });
   watch.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  for (const p of PAGES) if ($(p)) watch.observe($(p), { attributes: true, attributeFilter: ['hidden'] });
+  const pages = () => { for (const p of PAGES) if ($(p)) watch.observe($(p), { attributes: true, attributeFilter: ['hidden'] }); };
+  pages(); document.addEventListener('bl:pack', pages);   // some pages are made later (js/lazy.js)
   watch.observe($('pgPuzzles').querySelector('.pgBody'), { childList: true });
 })();

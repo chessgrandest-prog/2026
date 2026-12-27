@@ -218,7 +218,7 @@ html[data-prank="ducks"] #board .pc:is(.b,[data-c="b"])::after{filter:brightness
     sync(user) {
       if (user === who) return;
       who = user; if (admin) setAdmin(false);
-      if (user) fetch('/api/me', { credentials: 'same-origin' }).then(r => r.json()).then(m => { if (who === user) setAdmin(!!m.admin && m.user === user); }).catch(() => { if (who === user) who = null; });
+      if (user) window.__acct.me().then(m => { if (who === user) setAdmin(!!m.admin && m.user === user); }).catch(() => { if (who === user) who = null; });
     },
     message(m) {
       if (m.t === 'say') toast('\u{1F4E3} ' + String(m.from || 'Blunderland').slice(0, 24) + ': ' + String(m.text || '').slice(0, 200), { ms: 15000 });

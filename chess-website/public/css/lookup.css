@@ -185,10 +185,6 @@ html[data-scheme="light"] :is(.luWdl,.stRun) i{color:#fff} /* the light themes h
   :is(#lookup,#stView,#prFull) .luR{grid-template-columns:minmax(0,1fr) 2.8em 22% 2.8em;gap:8px}
 }
 /* small windows: the top menu has to hold one more button */
-@media (min-width:961px) and (max-width:1120px){
-  #blTop button{padding:9px 6px;font-size:.84rem}
-  #blTop .blLogo{font-size:1.05rem}
-}
 .luSeg button small{opacity:.75;font-weight:500;margin-left:3px}
 .luClock[hidden]{display:none}
 #luNotice .box{width:min(92vw,460px);text-align:left}

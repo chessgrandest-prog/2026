@@ -1,0 +1,108 @@
+/* Learn the rules, What now?, Find your opening, your own lines (js/rules.js and friends), the plan for this week (js/week-plan.js) */
+.lbBoard{position:relative;display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border-radius:10px;container-type:inline-size;touch-action:none;user-select:none;-webkit-user-select:none}
+.pgPage .lbSq{position:relative;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:var(--light);cursor:default;aspect-ratio:1;font:600 2.3cqw var(--ui)}
+.pgPage .lbSq.dk{background:var(--dark)}
+.lbSq:first-child{border-top-left-radius:10px!important}.lbSq:nth-child(8){border-top-right-radius:10px!important}.lbSq:nth-child(57){border-bottom-left-radius:10px!important}.lbSq:nth-child(64){border-bottom-right-radius:10px!important}
+.pgPage .lbSq:focus-visible{outline:.7cqw solid var(--amber);outline-offset:-.7cqw;z-index:2}
+.lbSq .pc{position:relative;display:block;width:100%;height:100%;font-size:11.2cqw;line-height:12.5cqw;text-align:center;-webkit-text-stroke-width:.4px;cursor:grab}
+.lbSq.up{z-index:4}.lbSq.up .pc{cursor:grabbing}
+.lbBoard.tap .lbSq{cursor:pointer}
+.lbSq::before{content:attr(data-rank);position:absolute;top:.5cqw;left:.6cqw;line-height:1;color:var(--dark);z-index:1;pointer-events:none}
+.lbSq::after{content:attr(data-file);position:absolute;right:.6cqw;bottom:.5cqw;line-height:1;color:var(--dark);z-index:1;pointer-events:none}
+.lbSq.dk::before,.lbSq.dk::after{color:var(--light)}
+.pgPage .lbSq.was{box-shadow:inset 0 0 0 10cqw color-mix(in srgb,var(--amber) 26%,transparent)}
+.pgPage .lbSq.sel{box-shadow:inset 0 0 0 10cqw color-mix(in srgb,var(--amber) 48%,transparent)}
+.pgPage .lbSq.ok{box-shadow:inset 0 0 0 10cqw #4caf6a88}
+.pgPage .lbSq.bad{box-shadow:inset 0 0 0 10cqw #d9534f99}
+.pgPage .lbSq.hint{box-shadow:inset 0 0 0 .9cqw var(--amber)}
+.pgPage .lbSq.dot{background-image:radial-gradient(circle,#1a1a1a55 0 17%,transparent 18%);cursor:pointer}
+.pgPage .lbSq.take{background-image:radial-gradient(circle,transparent 0 62%,#1a1a1a66 63%);cursor:pointer}
+.pgPage .lbSq.star{background-image:radial-gradient(circle,#1a1a1a55 0 17%,transparent 18%)}
+.pgPage .lbSq.star{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4l2.4 5.1 5.6.7-4.1 3.9 1 5.5L12 16.5l-4.9 2.7 1-5.5L4 9.8l5.6-.7z' fill='%23f2b632' stroke='%23573d00' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:82%;background-position:center;background-repeat:no-repeat}
+.lbArrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.lbArrows path{fill:#4caf6a;fill-opacity:.85}.lbArrows path.bad{fill:#d9534f}
+
+/* the lessons and What now? */
+.pgPage .ruTop{grid-template-columns:auto 1fr}
+.ruCards .pgCard{padding:12px 14px}.ruCards .blMini{zoom:.72}
+.pgCard.done em{color:var(--muted)}
+.ruText h3{margin:0 0 10px}
+.ruText>.pgCount{margin:0 0 4px}
+.ruText>.pgMeter{max-width:420px}
+.pgOneText .ruSay{font-size:1.15rem;line-height:1.5;margin:14px 0 10px;min-height:4.5em}
+.pgOneText .ruNote{margin:10px 0 0;min-height:1.5em;font-weight:600}
+.ruNote.yes{color:color-mix(in srgb,#4caf6a 75%,var(--ink))}.ruNote.no{color:color-mix(in srgb,#d9534f 65%,var(--ink))}
+.nwPlans,.qzOptions{display:grid;gap:10px;margin-top:16px}
+.pgPage .nwPlan{display:block;width:100%;text-align:left;padding:14px 18px;font-weight:600;line-height:1.4;color:var(--ink)}
+.pgPage .nwPlan:disabled{cursor:default;opacity:.62}
+.pgPage .nwPlan.yes{border-color:#4caf6a;background:color-mix(in srgb,#4caf6a 18%,transparent);opacity:1}
+.pgPage .nwPlan.no{border-color:#d9534f;background:color-mix(in srgb,#d9534f 16%,transparent);opacity:1}
+.nwOut .pgActs{margin:14px 0}
+.nwTools{margin-bottom:18px}
+.qzAsk{max-width:640px;margin:0 auto}.qzAsk h3{font-size:1.7rem;line-height:1.25;margin:26px 0 0;text-wrap:balance;outline:none}
+.qzFoot{display:flex;align-items:center;justify-content:space-between;min-height:46px;margin-top:16px}
+.pgPage .qzLink{display:inline;min-height:0;padding:0;border:0;border-radius:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.qzAlso{color:var(--muted)}
+
+/* your own lines */
+.leForm .leField{display:block;margin-top:12px;color:var(--muted);font-size:.9rem}
+.leForm .leField .pgFind{display:block;width:100%;max-width:none;margin-top:5px;box-sizing:border-box}
+.leForm .leMoves{height:auto;resize:vertical;line-height:1.5}
+.leRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.leSteps{display:flex;gap:8px;margin-top:10px}.leSteps button{flex:0 1 auto}
+.leLines{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:150px;overflow:auto}
+.pgPage .leLines button{min-height:36px;padding:5px 11px;font-size:.86rem}.pgPage .leLines button[aria-pressed="true"]{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 24%,transparent)}
+.pgPage button:disabled{opacity:.5;cursor:default}
+.pgLineOwn{display:flex;gap:8px}.pgLineOwn .pgLine{flex:1;min-width:0}
+.pgPage .pgAdd{justify-content:flex-start;border-style:dashed;background:none;color:var(--muted)}
+.pgOwn{display:flex;flex-direction:column}.pgOwn .pgBig{flex:1}
+.pgPage .pgDel{align-self:flex-end;min-height:36px;margin-top:4px;padding:4px 12px;border:0;background:none;color:var(--muted);font-size:.85rem}
+
+/* the test of an opening, and your own endgames */
+.trBig.otHearts{letter-spacing:.12em;color:#d9534f}
+.otMiss{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.edPlayRow #edEnd{grid-column:1/-1}
+.oeBox{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start;margin-top:14px}
+.oeText .pgCount{margin:0 0 8px}.oeText .rtSay{min-height:3.8em}
+@media (max-width:600px){.oeBox{grid-template-columns:1fr}.oeBox .pgBoard{width:170px;margin:auto}.leRow{grid-template-columns:1fr;gap:0}.pgOneText .ruSay{min-height:0}}
+
+/* the plan for this week, above the drills on the Train page */
+#blTrain .wkPlan{max-width:1100px;margin:0 auto 22px}
+#blTrain .wkPlan[hidden]{display:none}
+.wkHead{display:flex;align-items:baseline;gap:14px;margin-bottom:10px}.wkHead h3{margin:0;font-size:1.15rem}.wkHead span{color:var(--muted);font-size:.86rem}
+.wkRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wkCard{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--card) 75%,transparent)}
+.wkCard.done{border-color:var(--line);opacity:.75}
+.wkText{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.wkText small,.wkText>span{color:var(--muted);font-size:.85rem;line-height:1.35}.wkText b{font-size:1.05rem;line-height:1.25}
+.wkCount{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:6px}.wkCount .pgMeter{flex:1}.wkCount small{flex:none;font-variant-numeric:tabular-nums}
+.wkActs{display:flex;justify-content:flex-end;gap:8px}
+#blTrain .wkCard .wkActs button{display:block;flex:none;width:auto;min-width:0;min-height:38px;padding:6px 18px;border-radius:10px;font:600 .92rem var(--ui)}
+#blTrain .wkCard .wkActs button.primary{background:var(--amber);border-color:var(--amber);color:var(--on-acc,#14130f)}
+#blTrain .wkCard .wkActs .wkSwap{border-color:transparent;background:none;color:var(--muted);padding:6px 10px}
+#blTrain .wkCard .wkActs button:hover{transform:none;box-shadow:none}
+html.low #blTrain>div>button{min-height:0;padding:10px 14px}
+@media (max-width:760px){
+  .wkRow{grid-template-columns:1fr;gap:8px}
+  .wkCard{flex-direction:row;align-items:center;padding:12px 14px}.wkActs{flex-direction:column-reverse;gap:2px}
+  #blTrain .wkCard .wkActs button{min-height:44px}
+}
+.pgPage .pgQuiet{min-height:36px;padding:5px 12px;border-color:transparent;background:none;color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.pgPage .pgQuiet:hover{color:var(--ink)}
+html.low .pgPage .nwPlan{padding:10px 16px}
+html.low :is(#pgRules,#pgNow,#pgLine,#pgQuiz) .pgOneBoard{max-width:min(100%,calc(100vh/var(--z,1) - 235px))}
+.oeBox .pgFind{min-width:0}
+@media (max-width:760px){.wkHead{flex-wrap:wrap;gap:2px 14px}}
+.lbBoard.still{touch-action:auto}
+@media (max-width:760px){   /* phones: the task above the board, the answer right below it */
+  :is(#pgRules,#pgNow,#pgLine) .pgTitle p{display:none}
+  #pgRules .pgOne,#pgNow .pgOne{gap:12px}
+  #pgRules .pgOneText,#pgNow .pgOneText{display:contents}
+  #pgRules .pgOneText>.pgCount,#pgRules .pgOneText>.pgMeter{display:none}
+  #pgRules .pgOneText>h3{order:-3;margin:0;font-size:1.35rem}.pgOneText .ruSay{order:-2;margin:0;font-size:1.05rem}
+  #pgNow .nwHead{order:-2}#pgNow .nwHead h3{margin:0;font-size:1.3rem}
+  :is(#pgRules,#pgNow) .pgOneBoard{order:-1;width:min(100%,420px,calc(100vh - 400px))}
+  #pgRules .pgOneText .ruNote,#pgRules .pgActs{margin:0}
+  .nwPlans{margin-top:0}
+  .pgActs,.pgActs button{scroll-margin-bottom:calc(var(--mb,0px) + 12px)}
+}

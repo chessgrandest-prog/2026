@@ -5,12 +5,12 @@
   const KINDS = [['any', 'Anything'], ['rep', 'A repertoire I pick'], ['drill', 'One opening, both sides']];
   const SLOTS = { w: 'Its opening as White', e: 'Its answer to 1. e4', d: 'Its answer to 1. d4' };
   const book = () => bot.book = { kind: 'any', w: '', e: '', d: '', id: 'kia', ...(bot.book && typeof bot.book === 'object' ? bot.book : {}) };
-  let map = null, made = '';
+  let map = null, made = '', src = null;
 
   function build() {   // position -> the moves to choose from. A move that more lines play is in the list more often.
     const b = book(), whole = b.kind === 'drill', ids = whole ? [b.id] : [b.w, b.e, b.d], key = b.kind + ids;
-    if (map && made === key) return map;
-    map = new Map(); made = key;
+    if (map && made === key && src === OPN_DATA) return map;
+    map = new Map(); made = key; src = OPN_DATA;   // OPN_DATA is a new list after you add a line of your own
     for (const x of OPN_DATA) {
       if (!ids.includes(x.r.id)) continue;
       let st = initial(), n = x.root;
@@ -53,6 +53,8 @@
     window.blPlay?.draw();
   }
   $('adaptRow').after(box); sideSel.addEventListener('change', redraw);
-  window.blBook = { on: () => book().kind !== 'any', move, fields, set };
+  // The bots with a face have openings of their own. They only follow these when a game was started for that (an opening's own page).
+  let forced = false;
+  window.blBook = { on: () => book().kind !== 'any' && (forced || !window.blBots?.now()), force: v => { forced = !!v; }, move, fields, set };
   redraw();
 })();

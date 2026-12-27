@@ -10,7 +10,9 @@ import { handleLookup, lookupForget, statsShown } from './lookup.js';
 import { newCode, hasCode, recover, recoveryForget } from './recovery.js';
 import { handleAccounts, handleLogin, signIn, signOut, heldName, formerNames, loginsForget } from './logins.js';
 import { handleTournaments, tourForget } from './tournaments.js';
+import { handleSlow, slowForget } from './slow.js';
 import { flameOf, FLAME_SHOWN } from './streak.js';
+import { handleOops, serverOops, isFull } from './problems.js';
 import { handleAdmin, isAdmin, adminForget, reservedName, hauntLookup, ownerNames } from './admin.js';
 
 const ITERS = 100000;                 // the most Workers allow for PBKDF2
@@ -19,7 +21,7 @@ const MAX_VALUE = 900 * 1024;         // per synced key
 const KEYS = new Set([
   'chessfile.settings', 'chessfile.bot', 'chessfile.games', 'chessfile.puz',
   'chessfile.puz.kind', 'chessfile.puz.theme', 'chessfile.runs', 'chessfile.run.cfg', 'chessfile.ui', 'chessfile.live',
-  'chessfile.train', 'chessfile.elo', 'chessfile.puz.graves', 'chessfile.puz.daily', 'chessfile.puz.log', 'chessfile.reviews', 'chessfile.streak'
+  'chessfile.train', 'chessfile.elo', 'chessfile.puz.graves', 'chessfile.puz.daily', 'chessfile.puz.log', 'chessfile.reviews', 'chessfile.streak', 'chessfile.kept', 'chessfile.modes', 'chessfile.themes', 'chessfile.drawn'
 ]);
 const enc = new TextEncoder();
 
@@ -248,6 +250,9 @@ export async function handleApi(req, env) {
     // a player's page checks that a change to its board really came from the server (guests need this too)
     if (path === '/api/haunt' && req.method === 'GET') return await hauntLookup(env, url);
 
+    // something broke in a player's browser
+    if (path === '/api/oops' && req.method === 'POST') return await handleOops(req, env, body, url, now);
+
     // whose name glows (guests see that too)
     if (path === '/api/owners' && req.method === 'GET') return await ownerNames(env);
 
@@ -340,6 +345,7 @@ export async function handleApi(req, env) {
       await lookupForget(env.DB, user.id);
       await loginsForget(env.DB, user.id);
       await tourForget(env.DB, user.id, now);
+      await slowForget(env.DB, user.id, now);
       return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
     }
 
@@ -352,6 +358,9 @@ export async function handleApi(req, env) {
       if (r) return r;
       return json({ error: 'Not found.' }, 404);
     }
+
+    // ----- games with a day or more per move -----
+    if (path === '/api/slow' || path.startsWith('/api/slow/')) return await handleSlow(req, env, user, path, body, now) || json({ error: 'Not found.' }, 404);
 
     // ----- achievements, XP and leaderboards -----
     if (path === '/api/leaderboard' || path === '/api/progress' || path.startsWith('/api/progress/')) {
@@ -601,6 +610,8 @@ export async function handleApi(req, env) {
 
     return json({ error: 'Not found.' }, 404);
   } catch (e) {
+    if (isFull(e)) return json({ error: 'Blunderland is full for today.', full: true }, 503);   // js/full.js says the rest
+    await serverOops(env, path, e, now);
     return json({ error: 'Something went wrong on the server.' }, 500);
   }
 }

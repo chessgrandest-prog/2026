@@ -1,0 +1,6 @@
+a74808ae0588d9c7edab5786ab1f301d33100710  public/css/bots.css
+12444a9b90fc91b6bc9a66393a45be7683eb92cd  public/index.html
+57d40e2e0303744962fea401a050c7ec5d7f3f9d  public/js/bot-cast.js
+71929548d529dfe2c68cc73e774f05d9f78ba181  public/js/bots.js
+fa234aa0fc55774b928fb9e017593457f321e8fc  public/js/core/game-controls.js
+5fe153a020d7bb4e9acd21d5a6ba23b9894940c0  public/js/play-page.js

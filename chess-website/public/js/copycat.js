@@ -601,9 +601,9 @@ function maiaChoice(){
   loadMaia('5m', (a, b) => { q('maiaMsg').textContent = `Loading Maia\u2026 ${pct(a, b)}%`; }).then(ok => { q('maiaMsg').textContent = ok ? '' : 'Maia did not load, so the standard computer will play.'; });
 }
 q('cpuKind').addEventListener('change', maiaChoice);
-window.playMaia = async (st, legal) => {
+window.playMaia = async (st, legal, elo, before) => {
   if (!await loadMaia('5m')) return null;
-  const line = log.map(e => e.prev).concat(st), r = await askMaia('5m', [{st, legal, line, ply:line.length - 1}], +q('maiaElo').value);
+  const line = (before || log.map(e => e.prev)).concat(st), r = await askMaia('5m', [{st, legal, line, ply:line.length - 1}], elo || +q('maiaElo').value);
   return r ? legal[pick(r.odds[0])] : null;
 };
 window.Copycat = {speeds, start, stop, cancel, active, test};

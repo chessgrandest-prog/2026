@@ -61,7 +61,7 @@ label.sRow{cursor:pointer}
 .hasPrev>#setPrev{display:block}
 .pvBoard{--bd:300px;position:relative;width:var(--bd);height:var(--bd);display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:calc(var(--bd) / 8);border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #0008,0 12px 30px #0005}
 .pvBoard .sq{min-width:0;cursor:default}
-.pvBoard .pc.svg{width:100%;height:100%;background-size:100%}
+.pvBoard .pc.svg{width:100%;height:100%;--pz:100%}
 .pvBoard .sq .co{font-size:8px}.pvBoard .co.r{top:2px;left:2px}.pvBoard .co.f{bottom:2px;right:2px}
 html:not([data-tex="none"]) .pvBoard::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background-image:var(--tex);background-size:100% 100%;mix-blend-mode:soft-light;opacity:var(--texop,.9)}
 .pvBoard.glow .sq.dot::after{background:var(--fx-hint);opacity:.95;box-shadow:0 0 5px 2px var(--fx-hint-g),0 0 11px var(--fx-hint-g)}
@@ -69,7 +69,7 @@ html:not([data-tex="none"]) .pvBoard::after{content:"";position:absolute;inset:0
 .pvBoard.glow.hs-ring .sq.dot::after{background:none;border-color:var(--fx-hint)}
 .pvBoard.glow.hs-tint .sq.dot::after{background:var(--fx-hint);opacity:.4}
 .pvBoard.glow.hs-tint .sq.cap::after{background:var(--fx-cap);border:0;opacity:.45}
-.pvBoard.outline .sq.last{background-image:none}
+.pvBoard.outline .sq.last{background-image:none,var(--sqg,none)}
 .pvBoard.king .sq.incheck::after{content:"";position:absolute;inset:4%;border:2px solid var(--fx-king);border-radius:50%;box-shadow:0 0 8px var(--fx-king),inset 0 0 6px var(--fx-king);opacity:.8}
 .pvBoard .aura::before{content:"";position:absolute;inset:-20%;border-radius:50%;z-index:1;background:radial-gradient(circle,color-mix(in srgb,var(--fx-aura) 65%,transparent) 0,color-mix(in srgb,var(--fx-aura) 25%,transparent) 45%,transparent 70%)}
 @media (min-width:961px){

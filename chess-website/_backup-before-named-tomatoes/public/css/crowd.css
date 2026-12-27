@@ -1,0 +1,8 @@
+/* The crowd (js/crowd.js): buttons for watchers, what flies, and the line for the players after the game */
+.crThrow{display:flex;gap:6px;transition:opacity .15s}.crThrow.wait{opacity:.45}
+#specBar .crThrow button,.crThrow button{min-width:38px;min-height:38px;padding:2px 6px;font-size:1.25rem;line-height:1;cursor:pointer}
+#specThrow{flex-basis:100%}
+.crFly{position:fixed;z-index:400;pointer-events:none;line-height:1;white-space:nowrap;transform:translate(-50%,-50%)}
+#goCrowd{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;text-align:center}#goCrowd[hidden]{display:none}
+#goCrowd :is(strong,small){display:block}#goCrowd small{color:var(--muted);font-size:.9rem}
+.crRow{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin:6px 0;font-size:1.5rem}.crRow b{margin-left:3px;font:650 1rem var(--ui)}

@@ -105,6 +105,8 @@
     if (!isOpen()) return;
     drawSample(); Seg.sync();
     for (const r of body.querySelectorAll('.sRow')){ const sw = r.querySelector('.sSw'); if (sw && r.querySelector('[type=color]')) r.classList.toggle('sOff', !sw.checked); }
+    row('cLight2').hidden = !boardGradOn(); row('cPage').hidden = !S.pageOwn;
+    row('optPieceGrad').hidden = !S.pieceTint; row('cPieceW2').hidden = !S.pieceTint || !S.pieceGrad;
     row('cPieceW').hidden = row('cPieceB').hidden = !S.pieceTint;
     row('optTexInt').hidden = S.texture === 'none';
     row('optPack').hidden = row('optVol').hidden = !S.sound;
@@ -130,7 +132,7 @@
     if (live.firstElementChild.textContent !== t) live.firstElementChild.textContent = t;
   }
   live.querySelector('button').onclick = () => closeSettings();
-  for (const [id, label] of [['optUi', 'Interface style'], ['optAnim', 'Piece animation'], ['optInput', 'Move input'], ['optHint', 'Hint style'], ['optPack', 'Sound pack']]) segify($(id), label);
+  for (const [id, label] of [['optUi', 'Interface style'], ['optAnim', 'Piece animation'], ['optInput', 'Move input'], ['optHint', 'Hint style'], ['optBGrad', 'Square gradient'], ['optPack', 'Sound pack']]) segify($(id), label);
 
   // ----- opening and closing. The browser's Back button leaves settings and must not touch the page or game underneath. -----
   let under = null, skipPop = false;

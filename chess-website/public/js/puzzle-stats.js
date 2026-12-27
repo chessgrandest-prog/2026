@@ -18,6 +18,9 @@
     return [...by].map(([theme, l]) => { const s = sum(l); return { theme, ...s, pull: (s.level * s.n + all.level * 8) / (s.n + 8) }; });   // pull: a handful of puzzles should not crown a best or a worst
   }
 
+  // for the plan of the week (js/week-plan.js): the themes these results are clearly weaker in, worst first
+  window.blPuzzlePage.weakest = list => { const all = sum(list); return { pct: all.pct, list: byTheme(list, all).filter(x => x.n >= ENOUGH && x.pull < all.level - 5 && x.ok < x.n && x.pct < all.pct).sort((a, b) => a.pull - b.pull) }; };
+
   // ----- the radar -----
   const S = (tag, at, text) => { const x = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) x.setAttribute(k, at[k]); if (text !== undefined) x.textContent = text; return x; };
   function radar(list, all) {

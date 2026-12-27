@@ -1,0 +1,36 @@
+#blLobby,#blThemes{display:none;position:fixed;inset:0;z-index:50;overflow:auto;padding:88px 24px 30px;color:var(--ink);font-family:var(--ui)}
+#blLobby:not([hidden]),#blThemes:not([hidden]){display:block}
+html.blpage .app{visibility:hidden}
+.blWrap{max-width:1100px;margin:auto}
+.blTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#blThemes .blTiles{grid-template-columns:repeat(3,1fr)}
+:is(#blLobby,#blThemes) button{font:600 1.05rem var(--ui);color:var(--ink);background:color-mix(in srgb,var(--card) 75%,transparent);border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;transition:.2s}
+:is(#blLobby,#blThemes) button:hover{transform:translateY(-4px);border-color:var(--amber);box-shadow:0 0 22px color-mix(in srgb,var(--amber) 45%,transparent)}
+#blThemes h2{font-size:2.2rem;margin:0 0 18px}
+#blL,#blR{display:none}
+@media (min-width:961px){
+ html[data-ui="modern"].blcols:not(.focus) body{--bd:min(calc(var(--bdmax) * var(--bscale)),calc(100vw - 720px),max(calc(100vh - 190px),min(calc((100vh - 190px) * var(--bscale)),calc(100vh - 140px))));padding:76px 20px 20px}
+ html[data-ui="modern"].blcols:not(.focus) .app{display:grid;grid-template-columns:310px var(--bd) 330px;justify-content:center;align-items:start;gap:24px}
+ html[data-ui="modern"].blcols:not(.focus) .app>#panel{display:none}
+ html[data-ui="modern"].blcols:not(.focus) .app>.stage{grid-column:2;grid-row:1}
+ html[data-ui="modern"].blcols:not(.focus) .app>:is(#blL,#blR){display:flex;position:static;width:auto;height:auto;max-height:calc(100vh - 96px);overflow:auto;grid-row:1;z-index:1;border:1px solid var(--line);border-radius:18px;padding:14px}
+ html[data-ui="modern"].blcols:not(.focus) #blL{grid-column:1}
+ html[data-ui="modern"].blcols:not(.focus) #blR{grid-column:3}
+ html[data-ui="modern"].blcols:not(.focus) #blL:not(:has(>:not([hidden])))  {visibility:hidden}
+ html.blcols:not(.focus) #blL .trGames{display:none}
+}
+#blVariants{display:none;position:fixed;inset:0;z-index:50;overflow:auto;padding:88px 24px 30px;color:var(--ink);font-family:var(--ui)}
+#blVariants:not([hidden]){display:block}
+#blVariants h2{font-size:2.2rem;margin:0}#blVariants p{color:var(--muted);margin:4px 0 20px}
+#blVariants button{min-height:130px;text-align:left;font:700 1.2rem var(--ui);color:var(--ink);background:color-mix(in srgb,var(--card) 60%,transparent);border:0;border-radius:18px;padding:20px;cursor:pointer;transition:.25s}
+#blVariants button span{display:block;margin-top:6px;font:400 .88rem var(--ui);color:var(--muted)}
+#blVariants button:hover{transform:translateY(-4px);box-shadow:0 0 24px color-mix(in srgb,var(--amber) 45%,transparent)}
+@media (min-width:961px){
+ html[data-ui="modern"].blcols:not(.focus) .app>:is(#blL,#blR){border:0!important;border-radius:24px;background:radial-gradient(120% 90% at 50% 30%,color-mix(in srgb,var(--bg) 82%,transparent),transparent)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ html.blcols:not(.focus) :is(#blL,#blR) :is(#setupCard,#puzWrap,#trainWrap,#anaTop,#anaTop .engBox,#moves,#edWrap,#chatBox,.net,fieldset){border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ html.blcols:not(.focus) :is(#blL,#blR) :is(.blChips button,select,.seg){border-color:transparent}
+ html.blcols:not(.focus) :is(#blL,#blR) .blChips button[aria-pressed="true"]{border-color:var(--amber)}
+ html.blcols:not(.focus) :is(#blL,#blR) #puzWrap>div:has(>.k){background:transparent}
+ html.blcols:not(.focus) #blL :is(label:has(>#opp),label:has(>#variant),label:has(>#puzKind),label:has(>#theme),#setupToggle){display:none!important}
+ html.blcols:not(.focus) #blR #nFlip,html.blcols:not(.focus) #blL #nFlip{display:none}
+}

@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-/* FPS Chess, stage 1. Chess rules come from chess-core.js (your site's engine); this file is the 3D board and the duels. */
+import { THEMES, buildTheme, bake, spaceSky } from './arenas.js';
+import { PAINTS, paintById, paintGun, cyclePaint } from './paint.js';
+import { makeRecorder, pickView, LEAD, TAIL, RATE } from './killcam.js';
+/* FPS Chess. Chess rules come from chess-core.js (your site's engine); this file is the 3D board and the duels.
+   arenas.js: the themed arenas. paint.js: weapon colours. killcam.js: remembers the end of a duel. */
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -9,15 +13,23 @@ const NAMES = {p:'Pawn', n:'Knight', b:'Bishop', r:'Rook', q:'Queen', k:'King'};
 
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const cam = new THREE.PerspectiveCamera(60, 1, 0.05, 120);
 cam.rotation.order = 'YXZ';
-function resize(){ renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
-addEventListener('resize', resize); resize();
+let stale = 2;   // frames that still have to be drawn. The loop draws only when something changed, so a board nobody touches costs nothing
+const redraw = () => { stale = 2; };
+let slow = 1;    // on Auto: how far duels were turned down, because this computer could not keep up
+const SLOW_MS = 25, SLOW_MIN = .55;
+function pixels(){   // how sharp to draw. The board stands still most of the time, so only duels are turned down
+  const full = Math.min(devicePixelRatio || 1, 2);
+  return !A || cfg.gfx === 'sharp' ? full : cfg.gfx === 'fast' ? Math.min(full, 1) * .65 : full * slow;
+}
+function resize(){ renderer.setPixelRatio(pixels()); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); redraw(); }
+addEventListener('resize', resize);
+canvas.addEventListener('webglcontextrestored', redraw); document.addEventListener('visibilitychange', redraw);
 
 /* ---------- settings (kept in this browser) ---------- */
 const SETKEY = 'chessfile.fpsset', BOARD_FOV = 60, LOOK = .0022;   // LOOK: radians per mouse count at sensitivity 1
-const SET_DEF = {sens:1, invert:false, fov:60, vol:100, muted:false, xs:18, xc:'white', bot:'normal'};
+const SET_DEF = {sens:1, invert:false, fov:60, vol:100, muted:false, xs:18, xc:'white', bot:'normal', marks:true, killcam:true, gfx:'auto', arena:'any', paint:'factory'};
 const SET_LIM = {sens:[.1, 4], fov:[50, 90], vol:[0, 100], xs:[8, 48]};
 const XCOL = {white:'#ffffff', green:'#5dff7a', cyan:'#4de8ff', yellow:'#ffe94d', pink:'#ff7ae0'};
 // lv: chess strength, spr: extra aim error, see: seconds before it shoots, rate: multiplies the gap between shots, strafe: sideways speed, elo: used for the unofficial rating
@@ -30,9 +42,12 @@ const BOTS = {
 function cleanSet(o){   // anything missing or damaged goes back to its default
   const r = Object.assign({}, SET_DEF); if (!o || typeof o !== 'object') return r;
   for (const k in SET_LIM) if (typeof o[k] === 'number' && isFinite(o[k])) r[k] = clamp(o[k], ...SET_LIM[k]);
-  for (const k of ['invert', 'muted']) if (typeof o[k] === 'boolean') r[k] = o[k];
+  for (const k of ['invert', 'muted', 'marks', 'killcam']) if (typeof o[k] === 'boolean') r[k] = o[k];
   if (Object.hasOwn(XCOL, o.xc)) r.xc = o.xc;
   if (Object.hasOwn(BOTS, o.bot)) r.bot = o.bot;
+  if (['auto', 'sharp', 'fast'].includes(o.gfx)) r.gfx = o.gfx;
+  if (o.arena === 'station' || Object.hasOwn(THEMES, o.arena)) r.arena = o.arena;
+  if (PAINTS.some(p => p.id === o.paint)) r.paint = o.paint;
   return r;
 }
 let cfg = cleanSet((() => { try { return JSON.parse(localStorage.getItem(SETKEY)); } catch (e){ return null; } })());
@@ -65,15 +80,17 @@ const fit = o => { const b = new THREE.Box3().setFromObject(o), c = b.getCenter(
     if (mode === 'board' && !tweens.length) sync();
   });
   for (const t of 'pnbrqk') get('fps/models/guns/' + t + '.glb', sc => {
-    sc.traverse(o => { const c = o.isMesh && o.material && o.material.color; if (c && !o.material.map && c.r > .9 && c.g > .9 && c.b > .9) o.material = new THREE.MeshStandardMaterial({color:0x2f343c, metalness:.6, roughness:.4}); });
+    sc.traverse(o => { const c = o.isMesh && o.material && o.material.color; if (c && !o.material.map && c.r > .9 && c.g > .9 && c.b > .9) o.material = new THREE.MeshStandardMaterial({color:0x2f343c, metalness:.6, roughness:.4}), o.material.userData.plain = true; });
     MODELS.guns[t] = sc;
   });
+  // the kit's pictures were left out to keep the page light, so its metals get their colours here. Shared, so they can be joined
+  const METAL = Object.fromEntries([['MI_Trim_01', 0x2f3744], ['MI_Trim_02', 0x74808f], ['MI_Trim_03', 0x515d6e], ['MI_Trim_03_Dark', 0x232933], ['MI_Decal_Red', 0xc8432f]].map(([n, c]) => [n, new THREE.MeshStandardMaterial({color:c, metalness:.25, roughness:.55, side:THREE.DoubleSide})]));
   const E = {plate:'Platform_DarkPlates', plate2:'Platform_Metal2', wall:'WallAstra_Straight', crate:'Prop_Crate4', column:'Column_Pipes', barrel:'Prop_Barrel_Large', computer:'Prop_Computer'};
-  for (const k in E) get('fps/models/env/' + E[k] + '.gltf', sc => { MODELS.env[k] = fit(sc); });
+  for (const k in E) get('fps/models/env/' + E[k] + '.gltf', sc => { sc.traverse(o => { if (o.isMesh && METAL[o.material.name]) o.material = METAL[o.material.name]; }); MODELS.env[k] = fit(sc); });
 }
-function gunModel(t){
-  const g = new THREE.Group(), src = MODELS.guns[t];
-  if (src){ const m = src.clone(true); m.scale.setScalar(STATS[t].g[2]); g.add(m); }
+function gunModel(t, paint = 'factory'){
+  const g = new THREE.Group(), src = MODELS.guns[t], p = paintById(paint);
+  if (src){ const m = src.clone(true); m.scale.setScalar(STATS[t].g[2]); g.add(p.id === 'factory' ? m : paintGun(m, t, p)); }
   else g.add(new THREE.Mesh(new THREE.BoxGeometry(...STATS[t].g), new THREE.MeshStandardMaterial({color:0x2b2f36, roughness:.5})));
   return g;
 }
@@ -124,7 +141,7 @@ let ply = 0, rateText = '';   // turns played, and the rating change shown when 
 const pmoves = s => genPseudo(s).filter(m => !m.promo || m.promo === 'q');   // no check rules: a king can be captured in a duel
 const status = t => { $('status').textContent = t; };
 function sync(m){
-  piecesG.clear(); tweens.length = 0; if (m) sfx.move();
+  piecesG.clear(); tweens.length = 0; redraw(); if (m) sfx.move();
   for (let i = 0; i < 64; i++){
     const ch = S.b[i]; if (!ch) continue;
     const g = makePiece(ch); if (ch === ch.toLowerCase()) g.rotation.y = Math.PI;
@@ -139,7 +156,7 @@ function refreshStatus(){
   status(S.turn === HUMAN ? (chk ? 'Your king is under attack' : 'Your move') : (net ? "Opponent's move" : 'Bot is thinking…'));
 }
 function select(i){
-  sel = i; hints.clear(); if (i < 0) return;
+  sel = i; hints.clear(); redraw(); if (i < 0) return;
   const ring = new THREE.Mesh(new THREE.RingGeometry(.4, .48, 32), new THREE.MeshBasicMaterial({color:0xe3a83b}));
   ring.rotation.x = -Math.PI / 2; ring.position.copy(sqPos(i)); ring.position.y = .125; hints.add(ring);
   for (const m of pmoves(S).filter(x => x.from === i)){
@@ -150,7 +167,7 @@ function select(i){
   }
 }
 function onSquare(i){
-  if (busy || over || S.turn !== HUMAN || (net && net.grace)) return;
+  if (busy || over || (net && net.duel) || S.turn !== HUMAN || (net && net.grace)) return;
   if (sel >= 0){ const m = pmoves(S).find(x => x.from === sel && x.to === i); if (m){ if (net) net.send({t:'move', m:{from:m.from, to:m.to, promo:m.promo}}); return play(m); } }
   const ch = S.b[i];
   select(ch && colorOf(ch) === HUMAN ? i : -1);
@@ -189,6 +206,7 @@ function gameOver(score, title, text){
   show(); paintBar();
 }
 function newGame(remote){
+  if (net && net.duel) return leaveFriend();
   if (mode !== 'board') return;
   if (net && remote !== true){
     if (!over) return resign();
@@ -201,7 +219,7 @@ function newGame(remote){
   hideOv(); S = initial(); ply = 0; over = false; busy = false; easiest = BOTS[cfg.bot].elo; select(-1); sync(); refreshStatus(); paintBar();
 }
 $('newBtn').onclick = () => newGame();
-const paintBar = () => { $('rangeBtn').hidden = !!net; $('newBtn').textContent = !net ? 'New game' : !over ? 'Resign' : net.c ? 'Rematch' : 'New game'; };
+const paintBar = () => { $('rangeBtn').hidden = $('soloBtn').hidden = !!net; $('newBtn').textContent = !net ? 'New game' : net.duel ? 'Leave duel' : !over ? 'Resign' : net.c ? 'Rematch' : 'New game'; };
 function resign(){
   if (!net || over || mode !== 'board' || !confirm('Resign this game?')) return;
   net.send({t:'resign'}); status('You resigned'); gameOver(0, 'You lose', 'You resigned.');
@@ -237,7 +255,7 @@ function puff(d, vol, fc){ const c = ctx(); if (!c) return; const n = Math.floor
 const SHOT = {p:[.12,.2,2600], n:[.06,.12,3200], b:[.35,.4,900], r:[.05,.14,1800], q:[.07,.15,2400], k:[.25,.35,1200]};
 const sfx = {
   shot:(t, near) => { const [d, v, fc] = SHOT[t]; puff(d, v * (near ? 1 : .45), fc); },
-  hit:() => tone(900, .06, 'square', .06, 500), hurt:() => tone(160, .18, 'sawtooth', .12, 70),
+  hit:head => tone(head ? 1500 : 900, .06, 'square', .06, head ? 1100 : 500), down:() => { tone(700, .1, 'square', .07, 1400); setTimeout(() => tone(1400, .16, 'triangle', .09, 1900), 70); }, hurt:() => tone(160, .18, 'sawtooth', .12, 70),
   ab:() => tone(300, .25, 'triangle', .1, 900), move:() => tone(220, .08, 'triangle', .1, 160),
   cap:() => { puff(.12, .3, 1500); tone(140, .15, 'square', .08, 80); },
   win:() => { tone(523, .15, 'triangle', .12); setTimeout(() => tone(784, .3, 'triangle', .12), 140); }, lose:() => tone(300, .5, 'sawtooth', .1, 80)
@@ -258,29 +276,40 @@ const ABN = {sprint:'Sprint', leap:'Leap', dash:'Dash', wall:'Wall', blink:'Blin
 
 /* ---------- duel: arena ---------- */
 function seeded(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function makeArena(rnd = Math.random, range = false){
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0f1318); sc.fog = new THREE.Fog(0x0f1318, 12, 38);
+const EXTRA = {station:'Space station', ...Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [k, t.name]))};   // every arena, by key
+function makeArena(rnd = Math.random, range = false, theme = 'station'){
+  const sc = new THREE.Scene(), boxes = [];
+  const addBox = (bx, bz, hx, hz, h, col, kind) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(hx * 2, h, hz * 2), boxMat[col] = boxMat[col] || new THREE.MeshStandardMaterial({color:col, roughness:.7}));
+    m.position.set(bx, h / 2, bz); sc.add(m);
+    const b = {x:bx, z:bz, hx, hz, h, mesh:m, box:new THREE.Box3(V3(bx - hx, 0, bz - hz), V3(bx + hx, h, bz + hz))}; boxes.push(b); if (kind) skin(b, kind); return b;
+  };
+  if (THEMES[theme]){ const t = buildTheme(theme, sc, rnd, addBox, PGEO, range); return {sc, boxes, addBox, name:t.name, quiet:!!t.quiet, theme}; }
+  sc.background = new THREE.Color(0x0f1318); sc.fog = new THREE.Fog(0x0f1318, 16, 46); sc.add(spaceSky());
   sc.add(new THREE.HemisphereLight(0xfff1d6, 0x202830, 2.4));
   const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(5, 12, 3); sc.add(d);
-  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
-  const x = cv.getContext('2d'); x.fillStyle = '#caa97a'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#6f4a33'; x.fillRect(0, 0, 32, 32); x.fillRect(32, 32, 32, 32);
-  const tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(12, 12); tx.magFilter = THREE.NearestFilter; tx.colorSpace = THREE.SRGBColorSpace;
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({map:tx, roughness:.8})); floor.rotation.x = -Math.PI / 2; sc.add(floor);
-  const E = MODELS.env;
+  const E = MODELS.env, still = new THREE.Group();   // still: everything that never moves, joined at the end
   if (E.plate && E.wall){   // sci-fi arena from the model kit: checkered metal floor, wall panels, props, coloured lights
-    floor.visible = false;
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++){ const q = ((i + j) % 2 && E.plate2 ? E.plate2 : E.plate).clone(); q.position.set(-10 + i * 4, -.01, -10 + j * 4); sc.add(q); }
-    for (let i = 0; i < 6; i++) for (const [wx, wz, ry] of [[-10 + i * 4, -12.6, Math.PI / 2], [-10 + i * 4, 12.6, -Math.PI / 2], [-12.6, -10 + i * 4, Math.PI], [12.6, -10 + i * 4, 0]]){ const w = E.wall.clone(); w.position.set(wx, 0, wz); w.rotation.y = ry; sc.add(w); }
-    for (const [k, px, pz] of [['barrel', -11, -11], ['barrel', 11, -11], ['barrel', -11, 11], ['barrel', 11, 11], ['barrel', -10.2, -11.2], ['barrel', 10.2, 11.2], ['computer', -4, -11.4], ['computer', 4, 11.4]]) if (E[k]){ const o = E[k].clone(); o.position.set(px, 0, pz); sc.add(o); }
     for (const [lx, lz, c] of [[-8, -8, 0xffb25a], [8, 8, 0xffb25a], [-8, 8, 0x7fb8ff], [8, -8, 0x7fb8ff]]){ const l = new THREE.PointLight(c, 18, 20); l.position.set(lx, 4, lz); sc.add(l); }
-  } else {
+    if (!stationShell || stationShell.userData.n !== Object.keys(E).length){
+      const g = new THREE.Group();
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++){ const q = ((i + j) % 2 && E.plate2 ? E.plate2 : E.plate).clone(); q.position.set(-10 + i * 4, -.01, -10 + j * 4); g.add(q); }
+      for (let i = 0; i < 6; i++) for (const [wx, wz, ry] of [[-10 + i * 4, -12.6, Math.PI / 2], [-10 + i * 4, 12.6, -Math.PI / 2], [-12.6, -10 + i * 4, Math.PI], [12.6, -10 + i * 4, 0]]){ const w = E.wall.clone(); w.position.set(wx, 0, wz); w.rotation.y = ry; g.add(w); }
+      for (const [k, px, pz] of [['barrel', -11, -11], ['barrel', 11, -11], ['barrel', -11, 11], ['barrel', 11, 11], ['barrel', -10.2, -11.2], ['barrel', 10.2, 11.2], ['computer', -4, -11.4], ['computer', 4, 11.4]]) if (E[k]){ const o = E[k].clone(); o.position.set(px, 0, pz); g.add(o); }
+      stationShell = bake(g); stationShell.userData = {n:Object.keys(E).length, keep:true};
+    }
+    sc.add(stationShell);
+  } else {   // the model files did not load
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    const x = cv.getContext('2d'); x.fillStyle = '#caa97a'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#6f4a33'; x.fillRect(0, 0, 32, 32); x.fillRect(32, 32, 32, 32);
+    const tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(12, 12); tx.magFilter = THREE.NearestFilter; tx.colorSpace = THREE.SRGBColorSpace;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({map:tx, roughness:.8})); floor.rotation.x = -Math.PI / 2; sc.add(floor);
     const wm = new THREE.MeshStandardMaterial({color:0x2c333c, roughness:.9});
     for (const [px, pz, w, dd] of [[0,-12.25,24.5,.5],[0,12.25,24.5,.5],[-12.25,0,.5,24.5],[12.25,0,.5,24.5]]){
       const w1 = new THREE.Mesh(new THREE.BoxGeometry(w, 4, dd), wm); w1.position.set(px, 2, pz); sc.add(w1);
     }
   }
-  const boxes = [];
-  const skin = (b, kind) => {   // dress a collision box with model pieces (crate stack, column or wall panels)
+  function skin(b, kind){   // dress a collision box with model pieces (crate stack, column or wall panels)
     const g = new THREE.Group();
     if (kind === 'crate' && E.crate){
       const sz = E.crate.userData.size, nx = Math.max(1, Math.round(b.hx * 2 / 1.1)), nz = Math.max(1, Math.round(b.hz * 2 / 1.1)), ny = Math.max(1, Math.round(b.h / 1.1)), cw = b.hx * 2 / nx, cd = b.hz * 2 / nz, ch = b.h / ny;
@@ -292,36 +321,47 @@ function makeArena(rnd = Math.random, range = false){
       for (let i = 0; i < n; i++){ const w = E.wall.clone(); w.scale.set(th / sz.x, b.h / sz.y, tl / sz.z);
         if (ax){ w.rotation.y = Math.PI / 2; w.position.set(b.x - b.hx + tl * (i + .5), 0, b.z); } else w.position.set(b.x, 0, b.z - b.hz + tl * (i + .5)); g.add(w); }
     } else return;
-    sc.add(g); b.mesh.visible = false;
-  };
-  const addBox = (bx, bz, hx, hz, h, col, kind) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(hx * 2, h, hz * 2), new THREE.MeshStandardMaterial({color:col, roughness:.7}));
-    m.position.set(bx, h / 2, bz); sc.add(m);
-    const b = {x:bx, z:bz, hx, hz, h, mesh:m, box:new THREE.Box3(V3(bx - hx, 0, bz - hz), V3(bx + hx, h, bz + hz))}; boxes.push(b); if (kind) skin(b, kind); return b;
-  };
-  if (range){ addBox(-7, 3, 1.1, 1.1, 1.1, 0x8a6a4a, 'crate'); addBox(7, 3, 1.1, 1.1, 2.2, 0x8a6a4a, 'crate'); return {sc, boxes, addBox, name:'Practice'}; }
+    still.add(g); b.mesh.visible = false;
+  }
+  if (range){ addBox(-7, 3, 1.1, 1.1, 1.1, 0x8a6a4a, 'crate'); addBox(7, 3, 1.1, 1.1, 2.2, 0x8a6a4a, 'crate'); sc.add(bake(still)); return {sc, boxes, addBox, name:'Practice', theme}; }
   const name = ['Scatter', 'Pillars', 'Broken wall', 'Cross'][Math.floor(rnd() * 4)], cr = 0x8a6a4a, sn = 0x6a717c;
   if (name === 'Pillars') for (const px of [-6, -2, 2, 6]) for (const pz of [-3.5, 3.5]) addBox(px, pz, .45, .45, 3, sn, 'column');
   else if (name === 'Broken wall'){ addBox(-5.5, 0, 3, .5, 2.4, sn, 'wall'); addBox(5.5, 0, 3, .5, 2.4, sn, 'wall'); addBox(0, -3.5, 1, 1, 1.6, cr, 'crate'); addBox(0, 3.5, 1, 1, 1.6, cr, 'crate'); }
   else if (name === 'Cross'){ addBox(0, 0, 3.5, .5, 2, sn, 'wall'); addBox(0, 0, .5, 3.5, 2, sn, 'wall'); }
   else for (let i = 0; i < 8; i++) addBox((rnd() * 2 - 1) * 9, (rnd() * 2 - 1) * 5.5, .8 + rnd() * .8, .8 + rnd() * .8, 1.4 + rnd(), 0x8a6a4a, 'crate');
-  return {sc, boxes, addBox, name};
+  sc.add(bake(still));
+  return {sc, boxes, addBox, name:'Space station', theme};
 }
+const boxMat = {}; let stationShell = null;
+function dropArena(){   // the duel is over: give back the memory of everything made for it
+  if (!A) return; const keep = new Set([SPG, ...Object.values(PGEO), ...Object.values(GEO)]);
+  if (player && player.mesh) A.sc.remove(player.mesh);
+  for (const o of [...A.sc.children]) if (o.userData.keep) A.sc.remove(o);
+  A.sc.traverse(o => { if (o.geometry && !keep.has(o.geometry) && !o.geometry.userData.keep && !o.userData.gun) o.geometry.dispose(); });
+  A = null; resize();
+}
+const pickTheme = () => { if (cfg.arena !== 'any') return cfg.arena; const k = Object.keys(EXTRA).filter(x => x !== lastTheme); return k[Math.floor(Math.random() * k.length)]; };   // never the same one twice in a row
+let lastTheme = '';
 
 /* ---------- duel: fighters ---------- */
 let A = null, duel = null, player = null, bot = null, T = 0, firing = false, wantAb = false, kick = 0, hurtT = 0, hitT = 0, paused = false, gunMesh = null;
 const tracers = [], sparks = [], K = {};
-const SPG = new THREE.SphereGeometry(.035, 4, 4), SPM = {};
+const SPG = new THREE.SphereGeometry(.035, 4, 4), SPM = {}, TRM = {};
 let flash = null;
-function mkFighter(ch, isPlayer, x, z, yaw){
+function dress(f, paint){   // the piece as others see it, gun in hand
+  const g = new THREE.Group(), pc = makePiece(f.ch), hh = f.h;
+  pc.scale.setScalar(hh / PH[f.t]); g.add(pc); A.sc.add(g); f.mesh = g;
+  f.mf = new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 8), new THREE.MeshBasicMaterial({color:0xffd27a})); f.mf.position.set(.32, hh * .5, -.25 - f.st.g[2]); f.mf.visible = false; f.mfT = 0; g.add(f.mf);
+  arm(f, paint);
+}
+function arm(f, paint){   // put a gun in its hand, or repaint the one it has
+  if (f.gun) f.mesh.remove(f.gun);
+  f.gun = gunModel(f.t, paint); f.gun.traverse(o => { o.userData.gun = true; }); f.gun.position.set(.32, f.h * .5, -.25 - f.st.g[2] / 2); f.mesh.add(f.gun); redraw();
+}
+function mkFighter(ch, isPlayer, x, z, yaw, paint){
   const t = ch.toLowerCase(), st = STATS[t];
   const f = {ch, t, st, isPlayer, pos:V3(x, 0, z), vy:0, imp:V3(), yaw, pitch:0, hp:st.hp, max:st.hp, cd:0, abT:0, sprintT:0, shieldT:0, h:DUEL_H[t], mesh:null, ai:{t:0, s:1, seen:0}};
-  if (!isPlayer){
-    const g = new THREE.Group(), pc = makePiece(ch), hh = DUEL_H[t];
-    pc.scale.setScalar(hh / PH[t]); g.add(pc);
-    const gn = gunModel(t); gn.position.set(.32, hh * .5, -.25 - st.g[2] / 2); g.add(gn); A.sc.add(g); f.mesh = g;
-    f.mf = new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 8), new THREE.MeshBasicMaterial({color:0xffd27a})); f.mf.position.set(.32, hh * .5, -.25 - st.g[2]); f.mf.visible = false; f.mfT = 0; g.add(f.mf);
-  }
+  if (!isPlayer) dress(f, paint);
   f.bub = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), new THREE.MeshBasicMaterial({color:0x8fd0ff, transparent:true, opacity:.22, depthWrite:false}));
   f.bub.visible = false; A.sc.add(f.bub);
   return f;
@@ -358,7 +398,7 @@ function rayHit(o, dir, tgt){
   return {wall, hit:best};
 }
 function tracer(a, b, col){
-  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({color:col}));
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), TRM[col] = TRM[col] || new THREE.LineBasicMaterial({color:col}));
   A.sc.add(l); tracers.push({l, ttl:.07});
 }
 function spark(p, col){
@@ -366,32 +406,68 @@ function spark(p, col){
   for (let i = 0; i < 5; i++){ const m = new THREE.Mesh(SPG, SPM[col]); m.position.copy(p); A.sc.add(m); sparks.push({m, v:V3((Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4), ttl:.3}); }
 }
 function hurt(tgt, dmg){
-  if (duel.range){ tgt.hp -= dmg; hitT = .12; sfx.hit(); if (tgt.hp <= 0 && !tgt.down){ tgt.down = .9; duel.kills++; } return; }
+  if (duel.range){ tgt.hp -= dmg; hitT = .12; if (tgt.hp <= 0 && !tgt.down){ tgt.down = .9; duel.kills++; } return; }
   tgt.hp -= tgt.shieldT > 0 ? dmg * .4 : dmg;
-  if (tgt.isPlayer){ hurtT = Math.min(.25, hurtT + .08); sfx.hurt(); } else { hitT = .12; sfx.hit(); }
+  if (tgt.isPlayer){ hurtT = Math.min(.25, hurtT + .08); sfx.hurt(); } else hitT = .12;
 }
 function fire(f, tgt){
-  if (f.cd > 0 || duel.over) return; f.cd = f.st.rate * (f.isPlayer || net ? 1 : BOTS[cfg.bot].rate); sfx.shot(f.t, f.isPlayer);
+  if (f.cd > 0 || duel.over) return; f.cd = f.st.rate * (f.isPlayer || net ? 1 : foe().rate); sfx.shot(f.t, f.isPlayer);
   if (!f.isPlayer){ f.mf.visible = true; f.mfT = .06; }
   const o = f.isPlayer ? V3(f.pos.x, f.pos.y + 1.6, f.pos.z) : V3(f.pos.x, f.pos.y + 1.2, f.pos.z);
   let base, from;
   if (f.isPlayer){ base = V3(0, 0, -1).applyEuler(new THREE.Euler(f.pitch, f.yaw, 0, 'YXZ')); cam.updateMatrixWorld(); from = cam.localToWorld(V3(.22, -.18, -.9)); kick = 1; }
   else { base = V3(tgt.pos.x, tgt.pos.y + .9, tgt.pos.z).sub(o).normalize(); from = o.clone().addScaledVector(base, .9); }
-  const spr = f.st.spr + (f.isPlayer ? 0 : BOTS[cfg.bot].spr);
-  const ends = []; let landed = false, head = false;
+  const spr = f.st.spr + (f.isPlayer ? 0 : foe().spr);
+  const ends = [], seen = []; let landed = false, head = false, done = 0, at = null, who = null;
   for (let i = 0; i < f.st.pel; i++){
     const d = base.clone(); d.x += (Math.random() - .5) * spr * 2; d.y += (Math.random() - .5) * spr * 2; d.z += (Math.random() - .5) * spr * 2; d.normalize();
     const r = duel.range ? rangeHit(o, d) : rayHit(o, d, tgt); let len = r.wall;
     if (r.tgt) tgt = r.tgt;
-    if (r.hit){ len = r.hit.d; landed = true; head = head || r.hit.head; const dm = f.st.dmg * (r.hit.head ? 1.5 : 1); if (net && f.isPlayer){ net.send({t:'dmg', d:dm}); hitT = .12; sfx.hit(); } else hurt(tgt, dm); }
-    const end = o.clone().addScaledVector(d, len);
+    if (r.hit){ len = r.hit.d; landed = true; head = head || r.hit.head; const dm = f.st.dmg * (r.hit.head ? 1.5 : 1); who = tgt; done += tgt.shieldT > 0 || (tgt.net && tgt.net.sh) ? dm * .4 : dm; if (net && f.isPlayer){ net.send({t:'dmg', d:dm}); hitT = .12; } else hurt(tgt, dm); }
+    const end = o.clone().addScaledVector(d, len); if (r.hit) at = end; seen.push([end, r.hit ? 1 : r.wall < 60 ? 2 : 0]);
     if (r.hit) spark(end, 0xff5a4a); else if (r.wall < 60) spark(end, 0xffd27a);
     if (!f.isPlayer || f.st.rate > .2 || (f.shots = (f.shots || 0) + 1) % 3 === 0) tracer(from, end, f.isPlayer ? 0xffd27a : 0xff8a7a);
     ends.push([end.x, end.y, end.z]);
   }
+  if (landed && f.isPlayer) mark(who, done, head, at);
+  if (!duel.range) rec.shot({T, mine:f.isPlayer, k:f.t, from:from.clone(), ends:seen});
+  if (f.isPlayer && A.quiet && ++shushN % 25 === 4) shush();
   if (duel.range){ duel.shots++; if (landed) duel.hits++; if (head) duel.heads++; paintRange(); }
   if (net && f.isPlayer) net.send({t:'shot', k:f.t, a:[from.x, from.y, from.z], e:ends});
 }
+// who the player fights, and how well it does that: the bot from the settings, or the one picked for Just duel
+const foe = () => BOTS[duel && duel.solo ? duel.lv : cfg.bot];
+
+/* ---------- hit markers and damage numbers ---------- */
+let markT = 0; const nums = [], numPool = [], numV = V3();
+function mark(tgt, dmg, head, at){   // the player hit something
+  const down = duel.range ? tgt.down > 0 : (net ? tgt.hp - dmg : tgt.hp) <= 0;
+  if (down) sfx.down(); else sfx.hit(head);
+  if (!duel.range) duel.dealt = (duel.dealt || 0) + (net ? dmg : Math.min(dmg, tgt.hp + dmg));   // no credit for shooting what is already dead
+  if (!cfg.marks) return;
+  const hm = $('hm'); markT = down ? .45 : .22; hm.setAttribute('class', down ? 'down' : head ? 'head' : '');
+  // a fast gun adds to the number that is already there, instead of filling the screen
+  let n = tgt.st && nums.find(x => x.tgt === tgt && x.age < .35);
+  if (!n || n.shots > 11){ const el = numPool.pop() || $('nums').appendChild(document.createElement('b')); n = {el, tgt, v:0, shots:0, side:(Math.random() - .5) * .5}; nums.push(n); el.hidden = false; }
+  n.v += dmg; n.shots++; n.head = n.head || head; n.age = 0; n.p = at.clone(); n.p.y = tgt.pos.y + tgt.h + .1;
+  n.el.textContent = Math.max(1, Math.round(n.v)); n.el.className = down ? 'down' : n.head ? 'head' : '';
+}
+function stepMarks(dt){
+  markT = Math.max(0, markT - dt); const hm = $('hm'); hm.style.opacity = Math.min(1, markT * 7); hm.style.transform = 'scale(' + (1 + markT) + ')';
+  for (let i = nums.length - 1; i >= 0; i--){
+    const n = nums[i]; n.age += dt;
+    if (n.age > .9){ dropNum(i); continue; }
+    numV.set(n.p.x, n.p.y + n.age * .7, n.p.z).project(cam); const vis = numV.z < 1 && Math.abs(numV.x) < 1.1;
+    n.el.style.opacity = vis ? Math.min(1, (.9 - n.age) * 3) : 0;
+    if (vis) n.el.style.transform = 'translate(' + ((numV.x + 1) / 2 * innerWidth + n.side * 90).toFixed(1) + 'px,' + ((1 - numV.y) / 2 * innerHeight).toFixed(1) + 'px) translate(-50%,-100%) scale(' + (1 + Math.max(0, .12 - n.age) * 4).toFixed(2) + ')';
+  }
+}
+function dropNum(i){ const n = nums[i]; n.el.hidden = true; numPool.push(n.el); nums.splice(i, 1); }
+function clearMarks(){ markT = 0; $('hm').style.opacity = 0; while (nums.length) dropNum(0); clearTimeout(shushT); $('shush').hidden = true; }
+let shushN = 0, shushT = 0;
+const SHUSH = ['Shhh!', 'This is a library.', 'Some of us are reading.', 'I will call your mother.', 'That book was overdue anyway.'];
+function shush(){ $('shush').textContent = SHUSH[Math.floor(Math.random() * SHUSH.length)]; $('shush').hidden = false; clearTimeout(shushT); shushT = setTimeout(() => { $('shush').hidden = true; }, 1600); }
+
 function useAbility(f, dirMove){
   if (f.abT > 0 || duel.over) return; f.abT = f.st.cd; sfx.ab();
   const fwd = V3(-Math.sin(f.yaw), 0, -Math.cos(f.yaw));
@@ -423,10 +499,10 @@ function botThink(f, p, dt){
   ai.t -= dt; if (ai.t <= 0){ ai.t = .7 + Math.random() * 1.1; ai.s = Math.random() < .5 ? -1 : 1; }
   const o = V3(f.pos.x, 1.2, f.pos.z), dir = V3(p.pos.x, p.pos.y + .9, p.pos.z).sub(o).normalize();
   const los = !!rayHit(o, dir, p).hit;
-  const move = V3(-to.z, 0, to.x).multiplyScalar(BOTS[cfg.bot].strafe * ai.s);
+  const move = V3(-to.z, 0, to.x).multiplyScalar(foe().strafe * ai.s);
   move.addScaledVector(to, !los || dist > want + 2 ? 1 : dist < want - 2 ? -.7 : 0);
   ai.seen = los ? ai.seen + dt : 0;
-  if (los && ai.seen > BOTS[cfg.bot].see) fire(f, p);
+  if (los && ai.seen > foe().see) fire(f, p);
   if (f.abT <= 0){
     const a = f.st.ab;
     if ((a === 'sprint' && dist > 9) || (a === 'blink' && dist > 10) || (a === 'shield' && los && f.hp < f.max * .7) || (a === 'wall' && los && f.hp < f.max * .6)
@@ -439,7 +515,7 @@ function botThink(f, p, dt){
 // Aiming needs a mouse. Without one the duel is a weighted roll of the dice, and online that goes for both players.
 const NO_MOUSE = !matchMedia('(any-pointer:fine)').matches && (navigator.maxTouchPoints > 0 || matchMedia('(any-pointer:coarse)').matches);
 const DICE = {p:2, n:3, b:3, r:4, q:5, k:4};   // how good each piece is in a fight. Whoever starts it gets one point extra
-const oddsAtt = m => { const a = DICE[m.piece.toLowerCase()] + 1, d = DICE[m.cap.toLowerCase()]; return Math.round(100 * a / (a + d)); };
+const oddsAtt = m => { const a = DICE[m.piece.toLowerCase()] + (m.even ? 0 : 1), d = DICE[m.cap.toLowerCase()]; return Math.round(100 * a / (a + d)); };
 let oppRolled = false, earlyEnd = null;
 function rollDuel(){   // online the host rolls, so both screens agree
   if (!duel || duel.over || duel.range || (mode !== 'intro' && mode !== 'wait')) return;
@@ -468,14 +544,20 @@ function resumeBot(sv){
 
 /* ---------- duel: flow ---------- */
 function mountGun(){
-  gunMesh = gunModel(player.t);
+  gunMesh = gunModel(player.t, myPaint()); gunMesh.traverse(o => { o.userData.gun = true; });
   gunMesh.position.set(.22, -.2, -.45 - player.st.g[2] / 2); flash = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 8), new THREE.MeshBasicMaterial({color:0xffd27a, depthTest:false})); flash.renderOrder = 10; flash.visible = false; flash.position.set(0, 0, -player.st.g[2] / 2 - .03); gunMesh.add(flash); cam.add(gunMesh); A.sc.add(cam);
 }
+function openArena(m, set){   // m: the capture being fought over. Online its numbers decide the arena, so both players get the same one. set: seed and theme, when they were agreed on
+  const seed = set ? set.seed : net ? S.full * 4099 + m.from * 64 + m.to + (S.turn === 'w' ? 1 : 2) : 0, all = Object.keys(EXTRA);
+  const theme = set ? set.theme : !net ? pickTheme() : net.v >= 2 ? all[Math.floor(seeded(seed ^ 0x51f15e)() * all.length)] : 'station';   // an opponent on an older version only knows the station
+  sfx.cap(); A = makeArena(net ? seeded(seed) : Math.random, false, theme); lastTheme = theme; resize(); freshDuel();
+}
+function freshDuel(){ paused = false; firing = false; wantAb = false; T = 0; tracers.length = 0; sparks.length = 0; hurtT = hitT = kick = 0; shushN = 0; rec.reset(); clearMarks(); }
 function startDuel(m){
   const humanAtt = colorOf(m.piece) === HUMAN, pc = humanAtt ? m.piece : m.cap, bc = humanAtt ? m.cap : m.piece;
-  sfx.cap(); A = makeArena(net ? seeded(S.full * 4099 + m.from * 64 + m.to + (S.turn === 'w' ? 1 : 2)) : Math.random); mode = 'intro'; paused = false; firing = false; wantAb = false; T = 0; tracers.length = 0; sparks.length = 0;
+  openArena(m); mode = 'intro';
   const pz = net && !humanAtt ? -9 : 9, pyaw = pz > 0 ? 0 : Math.PI;   // online: the attacker starts at +9, the defender at -9
-  player = mkFighter(pc, true, 0, pz, pyaw); bot = mkFighter(bc, false, 0, -pz, pyaw + Math.PI);
+  player = mkFighter(pc, true, 0, pz, pyaw); bot = mkFighter(bc, false, 0, -pz, pyaw + Math.PI, net ? net.paint : 'factory');
   if (net){ bot.net = {pos:bot.pos.clone(), yaw:bot.yaw, sh:0}; net.pend = {from:m.from, to:m.to, promo:m.promo || ''}; saveNet(); }
   mountGun();
   cam.position.set(0, 1.6, pz); cam.rotation.set(0, pyaw, 0, 'YXZ');
@@ -486,7 +568,7 @@ function startDuel(m){
   if (NO_MOUSE) showOv(NAMES[m.piece.toLowerCase()] + ' takes ' + NAMES[m.cap.toLowerCase()],
     (humanAtt ? 'You are attacking with the ' : 'You are defending with the ') + NAMES[player.t].toLowerCase() + '. Aiming needs a mouse, so here the dice do the shooting.\nYour odds: ' + (humanAtt ? oddsAtt(m) : 100 - oddsAtt(m)) + '%. Win and the piece lives. Lose and it is gone.', 'Roll the dice', rollDuel);
   else showOv(NAMES[m.piece.toLowerCase()] + ' takes ' + NAMES[m.cap.toLowerCase()],
-    A.name + ' arena. ' + (humanAtt ? 'You are attacking.' : 'You are defending.') + ' You play the ' + NAMES[player.t] + ': ' + player.st.gun + ', ' + ABN[player.st.ab] + '.\nWASD move, mouse aim, click fire, E ability, Space jump.\nWin and the piece lives. Lose and it is gone.', 'Fight', beginDuel);
+    'Arena: ' + A.name + '. ' + (humanAtt ? 'You are attacking.' : 'You are defending.') + ' You play the ' + NAMES[player.t] + ': ' + player.st.gun + ', ' + ABN[player.st.ab] + '.\nWASD move, mouse aim, click fire, E ability, Space jump.\nWin and the piece lives. Lose and it is gone.', 'Fight', beginDuel);
   $('hint').hidden = true;
   if (!net) saveBot(m);
   else if (earlyEnd){ const e = earlyEnd; earlyEnd = null; endDuel(e.aw, e.roll); }
@@ -496,10 +578,13 @@ function startDuel(m){
 
 /* ---------- practice: targets that never shoot back ---------- */
 let targets = [], statusWas = '';
+function sideShow(){   // leaves the chess game where it is. leaveSide() goes back to it
+  setP.hidden = nv.hidden = soloP.hidden = paintP.hidden = true; hideOv(); select(-1); drag = null; statusWas = $('status').textContent; status('');
+}
 function startRange(){
   if (mode !== 'board' || net) return;
-  setP.hidden = true; nv.hidden = true; hideOv(); select(-1); drag = null; statusWas = $('status').textContent; status('');
-  A = makeArena(Math.random, true); T = 0; tracers.length = 0; sparks.length = 0; firing = false; wantAb = false; paused = false; hurtT = hitT = kick = 0; bot = null;
+  sideShow();
+  A = makeArena(Math.random, true, cfg.arena === 'any' ? 'station' : cfg.arena); resize(); freshDuel(); bot = null;
   duel = {range:true, t:0, over:false, shots:0, hits:0, heads:0, kills:0};
   player = null; rangePiece('p');
   targets = [...'pnrq'].map((t, i) => { const f = mkFighter(HUMAN === 'w' ? t : t.toUpperCase(), false, 0, 0, Math.PI); f.strafe = i % 2 ? 1.6 + i * .5 : 0; return f; });
@@ -536,19 +621,113 @@ function paintRange(){
   const d = duel;
   $('rgS').textContent = NAMES[player.t] + ', ' + player.st.gun.toLowerCase() + '. Hits ' + d.hits + ' of ' + d.shots + (d.shots ? ' (' + Math.round(d.hits / d.shots * 100) + '%)' : '') + ', headshots ' + d.heads + ', knocked down ' + d.kills;
 }
-function leaveRange(){
-  if (!duel || !duel.range) return;
+function leaveSide(){
+  if (net && net.duel) return leaveFriend();
+  if (!duel || !(duel.range || duel.solo)) return;
   abortDuel(); status(statusWas); if (!net && !over && S.turn !== HUMAN) botSoon();
+}
+
+/* ---------- just duel: pick two pieces and fight, no chess and nothing at stake ---------- */
+const SOLOKEY = 'chessfile.fpsduel', soloP = $('solo'); let soloW = 0, soloL = 0, soloBack = null;
+let solo = null;   // your piece, the enemy's and how good it is. Read further down
+function openSolo(){
+  if (mode !== 'board' || net || NO_MOUSE) return;
+  soloBack = soloBack || document.activeElement; paintSolo(); soloP.hidden = false; ($('soloMe').querySelector('[aria-checked=true]') || $('soloGo')).focus();
+}
+function closeSolo(){ if (net && net.duel) return; soloP.hidden = true; if (soloBack && soloBack.isConnected) soloBack.focus(); soloBack = null; }
+function setSolo(o){ Object.assign(solo, o); lsWrite(SOLOKEY, solo); paintSolo(); }
+const loadout = t => STATS[t].gun + ', ' + STATS[t].hp + ' health, ' + ABN[STATS[t].ab].toLowerCase();
+function paintSolo(){
+  const f = net && net.duel, locked = !!(f && f.me);
+  for (const e of soloP.querySelectorAll('[data-for]')) e.hidden = (e.dataset.for === 'friend') !== !!f;
+  $('soloArL').hidden = !!f && !net.host;
+  $('soloGo').textContent = !f ? 'Fight' : locked ? 'Change my mind' : 'Ready'; $('soloNo').textContent = f ? 'Leave duel' : 'Close';
+  if (f) $('soloWait').textContent = (f.opp ? oppName() + ' has picked a piece' + (locked ? '.' : ' and is waiting for you.') : locked ? 'Waiting for ' + oppName() + ' to pick.' : oppName() + ' is choosing.')
+    + (net.host ? '' : ' ' + oppName() + ' picks the arena.') + (f.w + f.l ? ' Score: you ' + f.w + ', ' + oppName() + ' ' + f.l + '.' : '');
+  for (const [id, k] of [['soloMe', 'me'], ['soloFoe', 'foe']]) for (const b of $(id).children){ const on = b.dataset.t === solo[k]; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; b.disabled = locked; }
+  $('soloMeT').textContent = loadout(solo.me); $('soloFoeT').textContent = solo.foe === '?' ? 'You find out when it shoots you.' : loadout(solo.foe);
+  $('soloLv').value = solo.lv; $('soloAr').value = cfg.arena; $('soloTally').textContent = !f && soloW + soloL ? 'So far: ' + soloW + ' won, ' + soloL + ' lost.' : '';
+}
+function startSolo(){
+  if (net && net.duel) return lockIn(net.duel.me ? null : solo.me);
+  if ((mode !== 'board' && !(mode === 'result' && duel && duel.solo)) || net) return;
+  if (mode === 'board') sideShow(); else { hideOv(); closeArena(); }
+  const t = solo.foe === '?' ? 'pnbrqk'[Math.floor(Math.random() * 6)] : solo.foe, up = c => HUMAN === 'w' ? c.toUpperCase() : c, down = c => HUMAN === 'w' ? c : c.toUpperCase();
+  openArena(null);
+  player = mkFighter(up(solo.me), true, 0, 9, 0); bot = mkFighter(down(t), false, 0, -9, Math.PI, 'factory'); mountGun();
+  duel = {solo:true, lv:solo.lv, humanAtt:true, t:75, over:false};
+  $('pName').textContent = 'You · ' + NAMES[player.t]; $('eName').textContent = foe().name + ' bot · ' + NAMES[t]; $('abN').textContent = ABN[player.st.ab] + ' (E or right click)';
+  status(NAMES[player.t] + ' against ' + NAMES[t].toLowerCase()); $('hint').hidden = true; $('duel').hidden = false; mode = 'duel'; lockPointer();
+}
+function soloDone(won){
+  if (won) soloW++; else soloL++;
+  const d = duel, left = Math.max(0, Math.round(player.hp)), secs = Math.max(1, Math.round(T));
+  showOv(won ? 'You win' : 'You lose', (won ? 'The ' + NAMES[bot.t].toLowerCase() + ' is gone, with ' + left + ' health to spare.' : d.t <= 0 ? 'Time ran out and you were worse off.' : 'The ' + NAMES[bot.t].toLowerCase() + ' had ' + Math.max(1, Math.round(bot.hp)) + ' health left.')
+    + '\nIt took ' + secs + (secs === 1 ? ' second' : ' seconds') + '. You did ' + Math.round(d.dealt || 0) + ' damage.\nSo far: ' + soloW + ' won, ' + soloL + ' lost.', 'Again', startSolo, {text:'Change pieces', fn:() => { leaveSide(); openSolo(); }});
+}
+
+/* ---------- just duel against a friend ----------
+   net.duel is set instead of a chess game: {me, opp: the picked pieces, null while choosing, w, l: the score}.
+   There is no game id, so nothing here can be saved, reported or rated. Both lock in a piece, the host sends the arena ('dgo'),
+   and from there it is an ordinary online duel in which the host is the attacker. The chess game on the board is left alone. */
+const isPiece = v => typeof v === 'string' && v.length === 1 && 'pnbrqk'.includes(v);
+const oppName = () => (net && net.opp) || 'Your friend';
+function enterFriend(){
+  if (mode !== 'board'){ const side = duel && (duel.range || duel.solo); abortDuel(); if (side) status(statusWas); }
+  clearTimeout(botT); sideShow(); busy = false; oppRolled = false; earlyEnd = null; net.duel = {me:null, opp:null, w:0, l:0};
+  status('Duel against ' + (net.opp || 'a friend')); paintBar(); lobby();
+}
+function lobby(){   // pick a piece and lock it in
+  if (A) closeArena(); duel = null; mode = 'board'; $('duel').hidden = true; $('hint').hidden = true; hideOv();
+  soloP.hidden = false; paintSolo(); $('soloGo').focus();
+}
+function lockIn(p){
+  const d = net.duel; d.me = p; net.send({t:'pick', p}); paintSolo(); friendStart();
+}
+function friendStart(){   // the host starts the fight once both are ready
+  const d = net.duel; if (!net.host || !d.me || !d.opp) return;
+  const g = {t:'dgo', seed:Math.floor(Math.random() * 1e9), theme:pickTheme(), a:d.me, b:d.opp}; net.send(g); friendDuel(g);
+}
+function friendDuel(g){   // a: the host's piece, b: the guest's
+  if (!isPiece(g.a) || !isPiece(g.b)) return;
+  soloP.hidden = paintP.hidden = setP.hidden = true; if (A) closeArena(); net.duel.me = net.duel.opp = null; oppReady = false;
+  openArena(null, {seed:+g.seed || 0, theme:Object.hasOwn(EXTRA, g.theme) ? g.theme : 'station'}); mode = 'intro';
+  const me = net.host ? g.a : g.b, him = net.host ? g.b : g.a, z = net.host ? 9 : -9, yaw = net.host ? 0 : Math.PI, ch = (t, host) => host ? t.toUpperCase() : t;
+  player = mkFighter(ch(me, net.host), true, 0, z, yaw); bot = mkFighter(ch(him, !net.host), false, 0, -z, yaw + Math.PI, net.paint); bot.net = {pos:bot.pos.clone(), yaw:bot.yaw, sh:0};
+  mountGun(); cam.position.set(0, 1.6, z); cam.rotation.set(0, yaw, 0, 'YXZ');
+  duel = {friend:true, m:{piece:g.a.toUpperCase(), cap:g.b, even:true}, humanAtt:net.host, t:75, over:false};
+  $('pName').textContent = 'You · ' + NAMES[me]; $('eName').textContent = oppName() + ' · ' + NAMES[him]; $('abN').textContent = ABN[player.st.ab] + ' (E or right click)'; $('hint').hidden = true;
+  const title = NAMES[me] + ' against ' + NAMES[him].toLowerCase(), odds = net.host ? oddsAtt(duel.m) : 100 - oddsAtt(duel.m);
+  if (NO_MOUSE) showOv(title, 'Aiming needs a mouse, so here the dice do the shooting.\nYour odds: ' + odds + '%.', 'Roll the dice', rollDuel);
+  else showOv(title, 'Arena: ' + A.name + '. You have ' + loadout(me) + '.\nWASD move, mouse aim, click fire, E ability, Space jump.', 'Fight', beginDuel);
+  if (oppRolled && net.host) rollDuel(); oppRolled = false;
+}
+function friendDone(won, roll){
+  const d = net.duel, f = duel; if (won) d.w++; else d.l++;
+  d.showEnd = () => showOv(won ? 'You win' : 'You lose', (roll ? diceText(f, roll, won) : (f.t < .5 ? 'Time ran out. ' : won ? oppName() + ' is down. ' : oppName() + ' got you. ') + 'You did ' + Math.round(f.dealt || 0) + ' damage.')
+    + '\nScore: you ' + d.w + ', ' + oppName() + ' ' + d.l + '.' + (d.opp ? '\n' + oppName() + ' wants to go again.' : ''), 'Rematch', () => { const p = player.t; lobby(); lockIn(p); }, {text:'Change pieces', fn:lobby});
+  d.showEnd();
+}
+function closeFriend(){   // back to the chess game, exactly as it was
+  leaveNet(); abortDuel(); soloP.hidden = paintP.hidden = true; if (over) status(statusWas); else refreshStatus(); paintBar(); if (!over && S.turn !== HUMAN) botSoon();
+}
+function leaveFriend(){
+  net.send({t:'bye'}); const p = peer; peer = null; setTimeout(() => { try { p && p.destroy(); } catch (e){} }, 400);   // let the last message out
+  closeFriend(); offerSaved();
+}
+function friendGone(why){
+  const d = net.duel, who = oppName(); closeFriend();
+  showOv(why || who + ' left', (why ? 'Both of you should reload the page, then try again.' : d.w + d.l ? 'Final score: you ' + d.w + ', ' + who + ' ' + d.l + '.' : 'Not a single shot fired. Coward.'), 'Back to the board', () => { hideOv(); offerSaved(); });
 }
 let skipMove = 0;
 function lockPointer(){   // raw mouse input where the browser allows it, plain pointer lock otherwise
-  try { const r = canvas.requestPointerLock({unadjustedMovement:true}); if (r && r.catch) r.catch(() => canvas.requestPointerLock()); } catch (e){ try { canvas.requestPointerLock(); } catch (e2){} }
+  try { const r = canvas.requestPointerLock({unadjustedMovement:true}); if (r && r.catch) r.catch(() => { const q = canvas.requestPointerLock(); if (q && q.catch) q.catch(() => {}); }); } catch (e){ try { canvas.requestPointerLock(); } catch (e2){} }
 }
 function beginDuel(){
   hideOv(); $('duel').hidden = false; paused = false;
   lockPointer();
   if (!net){ mode = 'duel'; return; }
-  mode = 'wait'; net.send({t:'ready'}); tryStart(true);   // both players must press Fight
+  mode = 'wait'; net.send({t:'ready', p:myPaint()}); tryStart(true);   // both players must press Fight
 }
 function tryStart(fresh){
   if (mode !== 'wait' || !oppReady) return;
@@ -564,6 +743,10 @@ function pauseDuel(){
   paused = true; firing = false;
   showOv('Paused', duel.range ? 'Nothing here shoots back. Enjoy it while it lasts.' : 'Click Resume to jump back in.', 'Resume', () => { hideOv(); paused = false; lockPointer(); });
 }
+function stepFx(dt){   // flying sparks and bullet trails
+  for (let i = tracers.length - 1; i >= 0; i--){ tracers[i].ttl -= dt; if (tracers[i].ttl <= 0){ A.sc.remove(tracers[i].l); tracers[i].l.geometry.dispose(); tracers.splice(i, 1); } }
+  for (let i = sparks.length - 1; i >= 0; i--){ const q = sparks[i]; q.ttl -= dt; q.v.y -= 9 * dt; q.m.position.addScaledVector(q.v, dt); if (q.ttl <= 0){ A.sc.remove(q.m); sparks.splice(i, 1); } }
+}
 function duelUpdate(dt){
   if (!paused && !duel.over && mode !== 'wait'){
     T += dt; duel.t -= dt;
@@ -573,14 +756,14 @@ function duelUpdate(dt){
       remoteUpdate(bot, dt);
       sendT -= dt; if (sendT <= 0){ sendT = .05; net.send({t:'st', x:player.pos.x, y:player.pos.y, z:player.pos.z, yaw:player.yaw, hp:player.hp, sh:player.shieldT > 0 ? 1 : 0}); }
     } else botThink(bot, player, dt);
+    if (!duel.range) rec.add(T, player, bot);
     for (let i = A.boxes.length - 1; i >= 0; i--) if (A.boxes[i].exp && T > A.boxes[i].exp){ A.sc.remove(A.boxes[i].mesh); A.boxes.splice(i, 1); }
     if (!duel.range && (player.hp <= 0 || bot.hp <= 0 || duel.t <= 0)){   // online, the host decides the result
       if (!net || net.host) endDuel(); else if (player.hp <= 0 && !duel.dead){ duel.dead = true; net.send({t:'dead'}); }
     }
   }
-  for (let i = tracers.length - 1; i >= 0; i--){ tracers[i].ttl -= dt; if (tracers[i].ttl <= 0){ A.sc.remove(tracers[i].l); tracers.splice(i, 1); } }
-  for (let i = sparks.length - 1; i >= 0; i--){ const q = sparks[i]; q.ttl -= dt; q.v.y -= 9 * dt; q.m.position.addScaledVector(q.v, dt); if (q.ttl <= 0){ A.sc.remove(q.m); sparks.splice(i, 1); } }
-  if (duel.over){ if (bot.hp <= 0 && bot.mesh.rotation.z < 1.5) bot.mesh.rotation.z += dt * 3; if (player.hp <= 0){ cam.rotation.z = Math.min(1.4, cam.rotation.z + dt * 2.5); cam.position.y = Math.max(.4, cam.position.y - dt * 2); } }
+  stepFx(dt); stepMarks(dt);
+  if (duel.over && !duel.dice){ if (duel.won && bot.mesh.rotation.z < 1.5) bot.mesh.rotation.z += dt * 3; if (!duel.won){ cam.rotation.z = Math.min(1.4, cam.rotation.z + dt * 2.5); cam.position.y = Math.max(.4, cam.position.y - dt * 2); } }
   kick = Math.max(0, kick - dt * 8); flash.visible = kick > .65; hurtT = Math.max(0, hurtT - dt); hitT = Math.max(0, hitT - dt);
   gunMesh.position.z = -.45 - player.st.g[2] / 2 + kick * .08;
   $('pHp').style.width = Math.max(0, player.hp / player.max * 100) + '%';
@@ -597,17 +780,54 @@ function endDuel(aw, roll){   // aw: does the attacker win? (given by the host o
     aw = duel.humanAtt ? pw : !pw;
     if (net) net.send({t:'end', aw});
   }
-  const d = duel; duel.over = true; duel.aw = aw; mode = 'result'; firing = false; if (!net) saveBot(d.m, aw);
-  const attWins = aw, playerWins = duel.humanAtt ? aw : !aw, m = duel.m;
+  const d = duel; duel.over = true; duel.aw = aw; mode = 'result'; firing = false; if (!net && !d.solo) saveBot(d.m, aw);
+  const attWins = aw, playerWins = duel.humanAtt ? aw : !aw, m = duel.m; duel.won = playerWins; duel.dice = !!roll;
   if (roll) setTimeout(playerWins ? sfx.win : sfx.lose, 1100); else (playerWins ? sfx.win : sfx.lose)();
   if (document.pointerLockElement) document.exitPointerLock();
+  const then = fn => { const go = () => duel === d && mode === 'result' && fn(); if (roll || !cfg.killcam || rec.size <= 4) return setTimeout(go, 1200); setTimeout(() => duel === d && mode === 'result' && startCam(playerWins, go), 400); };   // a moment to see the last hit land
+  if (d.solo) return then(() => soloDone(playerWins));
+  if (d.friend){ if (roll) sfx.move(); return then(() => friendDone(playerWins, roll)); }
   const an = NAMES[m.piece.toLowerCase()], dn = NAMES[m.cap.toLowerCase()];
   if (roll){ sfx.move(); showOv('Rolling the dice…', '', '…', () => {}); $('ovB').disabled = true; $('ovS').hidden = true; }
-  setTimeout(() => duel === d && mode === 'result' && showOv(attWins ? an + ' takes ' + dn : an + ' falls', (roll ? diceText(d, roll, playerWins) : playerWins ? 'You won the duel. ' : 'You lost the duel. ') + (attWins ? 'The capture goes through.' : 'The ' + dn + ' holds its square.'), 'Continue', () => finishDuel(attWins)), 1200);
+  then(() => showOv(attWins ? an + ' takes ' + dn : an + ' falls', (roll ? diceText(d, roll, playerWins) : playerWins ? 'You won the duel. ' : 'You lost the duel. ') + (attWins ? 'The capture goes through.' : 'The ' + dn + ' holds its square.'), 'Continue', () => finishDuel(attWins)));
+}
+
+/* ---------- killcam: the end of the duel again, slowly, from the side ---------- */
+const rec = makeRecorder(), calm = matchMedia('(prefers-reduced-motion: reduce)'); let kc = null;
+function startCam(won, after){
+  const end = T, from = Math.max(rec.start(), end - LEAD), [me, him] = rec.at(end);
+  if (!player.mesh) dress(player, myPaint());
+  gunMesh.visible = false; tracers.forEach(t => A.sc.remove(t.l)); sparks.forEach(q => A.sc.remove(q.m)); tracers.length = sparks.length = 0; clearMarks();
+  const los = new THREE.Ray(), a = V3(), b = V3(), hit = V3();
+  const clear = (x, y, z, tx, ty, tz) => { a.set(x, y, z); b.set(tx, ty, tz); const d = a.distanceTo(b); los.set(a, b.sub(a).normalize()); return !A.boxes.some(q => q.box.containsPoint(a) || (los.intersectBox(q.box, hit) && hit.distanceTo(a) < d)); };
+  kc = {t:from, end, won, after, shots:rec.shotsFrom(from), view:pickView(won ? him : me, won ? me : him, clear), age:0, last:0, burst:false};
+  $('duel').classList.add('kc'); $('kcT').textContent = won ? NAMES[bot.t] + ' down' : 'Killed by a ' + NAMES[bot.t].toLowerCase();
+  camStep(0);
+}
+function camStep(dt){
+  const k = kc; k.age += dt; k.t += dt * RATE; const t = Math.min(k.t, k.end), pos = rec.at(t);
+  [player, bot].forEach((f, i) => { const p = pos[i]; f.mesh.position.set(p.x, p.y, p.z); f.mesh.rotation.set(0, p.yaw, 0); f.bub.visible = !!p.sh; f.bub.position.set(p.x, p.y + .95, p.z); f.mfT -= dt * RATE; f.mf.visible = f.mfT > 0; });
+  while (k.shots.length && k.shots[0].T <= k.t){
+    const s = k.shots.shift(), f = s.mine ? player : bot; f.mfT = .06;
+    if (k.age - k.last > .09){ k.last = k.age; sfx.shot(s.k, false); }
+    for (const [e, what] of s.ends){ tracer(s.from, e, s.mine ? 0xffd27a : 0xff8a7a); if (what) spark(e, what === 1 ? 0xff5a4a : 0xffd27a); }
+  }
+  const loser = k.won ? bot : player, over = k.t - k.end;
+  if (over > 0){ if (!k.burst){ k.burst = true; const c = loser.mesh.position; for (let i = 0; i < 3; i++) spark(V3(c.x, c.y + loser.h * .6, c.z), 0xff5a4a); } const q = Math.min(1, over / TAIL); loser.mesh.rotation.z = 1.5 * q * q; }
+  const v = k.view, a = v.a + (calm.matches ? 0 : (k.age - 1.5) * .07), c = loser.mesh.position;
+  cam.position.set(clamp(c.x + Math.sin(a) * v.dist, -11.4, 11.4), v.y, clamp(c.z + Math.cos(a) * v.dist, -11.4, 11.4)); cam.up.set(0, 1, 0); cam.lookAt(c.x, .95, c.z);
+  stepFx(dt * RATE); redraw();
+  if (k.t >= k.end + TAIL) endCam();
+}
+function endCam(){ if (!kc) return; const go = kc.after; kc = null; $('duel').classList.remove('kc'); if (go) go(); }
+function skipCam(e){ if (!kc || kc.age < .5) return false; if (e) e.preventDefault(); kc.t = kc.end + TAIL; camStep(0); return true; }   // not in the first half second: that click was still meant for the enemy
+function closeArena(){   // leave the duel, whatever state it is in
+  if (kc) kc.after = null; endCam(); clearMarks(); if (!A) return;
+  cam.remove(gunMesh); A.sc.remove(cam); dropArena();
 }
 function finishDuel(attWins){
   const m = duel.m; if (net) net.pend = null;
-  cam.remove(gunMesh); A.sc.remove(cam); A = null; mode = 'board'; $('duel').hidden = true; $('hint').hidden = false; hideOv();
+  closeArena(); duel = null; mode = 'board'; $('duel').hidden = true; $('hint').hidden = false; hideOv();
   applyDuel(m, attWins); next();
 }
 function applyDuel(m, attWins){
@@ -636,14 +856,15 @@ function leaveNet(){
   peer = null; net = null; oppReady = false; paintBar();
 }
 function abortDuel(){
-  if (A){ cam.remove(gunMesh); A.sc.remove(cam); A = null; }
+  closeArena();
   duel = null; targets = []; mode = 'board'; $('duel').hidden = true; $('duel').classList.remove('range'); $('hint').hidden = false; hideOv(); busy = false;
   if (document.pointerLockElement) document.exitPointerLock();
 }
 const cleanName = v => /^[A-Za-z0-9_]{3,20}$/.test(String(v || '')) ? String(v) : '';
+const NETV = 3;   // goes up when both players need the same version. 2: the themed arenas, 3: duels between friends
 const myName = () => { try { return cleanName(localStorage.getItem('chessfile.acct')); } catch (e){ return ''; } };
 function makeNet(o){
-  return Object.assign({c:null, host:false, code:'', base:'', gid:'', n:1, opp:'', q:[], rx:Date.now(), grace:null, pend:null,
+  return Object.assign({c:null, host:false, code:'', base:'', gid:'', n:1, opp:'', v:0, paint:'factory', q:[], rx:Date.now(), grace:null, pend:null,
     send(m){ try { if (this.c && this.c.open) this.c.send(m); } catch (e){} }}, o);
 }
 function wire(c){   // use this connection for the current game
@@ -659,6 +880,7 @@ function startOnline(color){
 }
 function netLost(){
   if (!net) return;
+  if (net.duel) return friendGone();
   net.c = null; oppReady = false;
   if (!over && known()) return graceStart(net.rx);
   if (over && net.showEnd){ net.iWant = false; net.showEnd(); return paintBar(); }
@@ -666,6 +888,8 @@ function netLost(){
   showOv('Opponent left', 'The online game ended. You can start a new game against the bot.', 'New game', () => newGame(true));
 }
 function leaveGame(){
+  if (net && net.duel) return leaveFriend();
+  if (!net){ leaveNet(); return nvMsg('Room closed.'); }   // nobody came, so the game on the board just goes on
   if (net && !over){ if (mode !== 'board') abortDuel(); net.send({t:'resign'}); over = true; report(0); }
   const p = peer; peer = null; setTimeout(() => { try { p && p.destroy(); } catch (e){} }, 400);   // let the last message out
   leaveNet(); abortDuel(); HUMAN = 'w'; orb.yaw = 0; nv.hidden = true; newGame(true);
@@ -769,9 +993,9 @@ function redial(n){   // the guest calls the host's room again
   const p = peer = new Peer(); p.on('error', () => { n.dialAt = Math.min(n.dialAt, Date.now() - 6000); });
   p.on('open', () => { if (peer !== p || net !== n) return; const c = p.connect('fpschess-' + n.code, {reliable:true}); c.on('open', () => { if (net !== n || !n.grace) return c.close(); wire(c); n.send(backMsg()); }); });
 }
-const backMsg = () => ({t:'back', gid:net.gid, S, ply, pend:net.pend});
+const backMsg = () => ({t:'back', v:NETV, gid:net.gid, S, ply, pend:net.pend});
 function resumeWith(m){   // both sides compare notes: whoever is further along is right
-  graceEnd(); net.back = false; oppReady = false; hideOv();
+  graceEnd(); net.v = +m.v || 0; net.back = false; oppReady = false; hideOv();
   if (m.ply > ply && m.S && Array.isArray(m.S.b) && m.S.b.length === 64){ S = m.S; ply = m.ply; net.pend = null; }
   const pend = m.ply === ply ? net.pend || m.pend : net.pend;
   net.pend = null; net.q = []; oppRolled = false; earlyEnd = null; sync(); busy = false; next();
@@ -780,7 +1004,7 @@ function resumeWith(m){   // both sides compare notes: whoever is further along 
   const mv = pend && pmoves(S).find(x => x.from === pend.from && x.to === pend.to && (x.promo || '') === (pend.promo || ''));
   if (mv) play(mv);
 }
-function hostRoom(code, onOpen, onTaken){
+function hostRoom(code, onOpen, onTaken, friendly){   // friendly: just a duel, no chess
   const p = peer = new Peer('fpschess-' + code);
   p.on('open', () => { if (peer === p && onOpen) onOpen(); });
   p.on('disconnected', () => { if (peer === p) try { p.reconnect(); } catch (e){} });
@@ -790,15 +1014,16 @@ function hostRoom(code, onOpen, onTaken){
     if (!net){
       const start = () => {
         if (net) return c.close();
+        if (friendly){ net = makeNet({host:true, code}); wire(c); net.send({t:'go', gid:'', u:myName(), v:NETV, duel:1}); nv.hidden = true; return enterFriend(); }
         const base = code + Date.now().toString(36);
-        net = makeNet({host:true, code, base, gid:base}); wire(c); startOnline('w'); net.send({t:'go', gid:base, u:myName()});
+        net = makeNet({host:true, code, base, gid:base}); wire(c); startOnline('w'); net.send({t:'go', gid:base, u:myName(), v:NETV});
       };
       if (c.open) start(); else c.on('open', start);
       return;
     }
     let ok = false;   // a game is on: only the same opponent may come back
     c.on('data', m => {
-      if (ok || !net || !m || m.t !== 'back' || m.gid !== net.gid || over) return;
+      if (ok || !net || net.duel || !m || m.t !== 'back' || m.gid !== net.gid || over) return;
       ok = true; const old = net.c; net.c = null; try { old && old.close(); } catch (e){}
       if (!net.grace) graceStart(Date.now());
       wire(c); net.send(backMsg()); resumeWith(m);
@@ -816,11 +1041,12 @@ function resumeSaved(sv){
   graceStart(Date.now()); paintBar(); setTimeout(beat, 500);
 }
 
-function createRoom(inviteTo){
+let nvDuel = false;   // what a new room is for: chess, or just a duel
+function createRoom(inviteTo, friendly = nvDuel){
   leaveNet(); nvMsg('Creating room…');
   const code = Array.from({length:5}, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
-  hostRoom(code, () => { nvMsg('Room code: ' + code + '\nOr share this link: ' + location.origin + location.pathname + '?room=' + code + '\nWaiting for a friend to join. You play White.'); if (inviteTo) sendInvite(inviteTo, code); },
-    e => { if (!net) e.type === 'unavailable-id' ? createRoom(inviteTo) : nvMsg('Could not create the room (' + e.type + ').'); });
+  hostRoom(code, () => { nvMsg('Room code: ' + code + '\nOr share this link: ' + location.origin + location.pathname + '?room=' + code + '\nWaiting for a friend to join.' + (friendly ? '' : ' You play White.')); if (inviteTo) sendInvite(inviteTo, code); },
+    e => { if (!net) e.type === 'unavailable-id' ? createRoom(inviteTo, friendly) : nvMsg('Could not create the room (' + e.type + ').'); }, friendly);
 }
 function joinRoom(code){
   code = (code || '').trim().toUpperCase(); if (code.length !== 5) return nvMsg('Enter the 5-character room code.');
@@ -837,9 +1063,15 @@ function onNet(m){
   if (!m || !net) return;
   switch (m.t){
     case 'go':
-      net.base = net.gid = /^[A-Za-z0-9]{6,30}$/.test(String(m.gid || '')) ? m.gid : ''; net.opp = cleanName(m.u);
-      net.send({t:'who', u:myName()}); startOnline('b'); setTimeout(beat, 600); break;
-    case 'who': if (net.host && !net.opp){ net.opp = cleanName(m.u); setTimeout(beat, 300); } break;
+      if (m.duel){ net.opp = cleanName(m.u); net.v = +m.v || 0; net.send({t:'who', u:myName(), v:NETV}); nv.hidden = true; enterFriend(); break; }
+      net.base = net.gid = /^[A-Za-z0-9]{6,30}$/.test(String(m.gid || '')) ? m.gid : ''; net.opp = cleanName(m.u); net.v = +m.v || 0;
+      net.send({t:'who', u:myName(), v:NETV}); startOnline('b'); setTimeout(beat, 600); break;
+    case 'pick': if (net.duel){ net.duel.opp = isPiece(m.p) ? m.p : null; if (!soloP.hidden) paintSolo(); friendStart(); if (net && mode === 'result' && !kc && !$('ov').hidden && net.duel.showEnd) net.duel.showEnd(); } break;
+    case 'dgo': if (net.duel && !net.host) friendDuel(m); break;
+    case 'bye': if (net.duel) friendGone(); break;
+    case 'who':
+      if (net.duel){ net.opp = cleanName(m.u); net.v = +m.v || 0; if (net.v < 3){ net.send({t:'resign'}); friendGone(oppName() + ' has an older version'); break; } status('Duel against ' + (net.opp || 'a friend')); paintSolo(); break; }
+      net.v = +m.v || 0; if (net.host && !net.opp){ net.opp = cleanName(m.u); setTimeout(beat, 300); } break;
     case 'back': if (net.grace && m.gid === net.gid) resumeWith(m); break;
     case 'resign':
       if (over) break;
@@ -850,10 +1082,11 @@ function onNet(m){
       if (m.t === 'new'){ if (over && m.n === net.n + 1){ net.oppWants = true; if (net.iWant) newGame(true); else if (net.showEnd) net.showEnd(); } }
       else { const mv = pmoves(S).find(x => x.from === m.m.from && x.to === m.m.to && (x.promo || '') === (m.m.promo || '')); if (mv && S.turn !== HUMAN && !over) play(mv); }
       break;
-    case 'ready': oppReady = true; tryStart(); break;
+    case 'paint': net.paint = paintById(m.p).id; if (A && bot && bot.mesh) arm(bot, net.paint); break;
+    case 'ready': net.paint = paintById(m.p).id; if (A && bot && bot.mesh) arm(bot, net.paint); oppReady = true; tryStart(); break;
     case 'st': if (A && bot && bot.net){ const r = bot.net; r.pos.set(m.x, m.y, m.z); r.yaw = m.yaw; r.sh = m.sh; bot.hp = m.hp; } break;
     case 'dmg': if (A && duel && !duel.over && mode === 'duel') hurt(player, m.d); break;
-    case 'shot': if (A && duel){ const a = V3(...m.a); sfx.shot(m.k, false); bot.mf.visible = true; bot.mfT = .06; for (const e of m.e) tracer(a, V3(...e), 0xff8a7a); } break;
+    case 'shot': if (A && duel){ const a = V3(...m.a); sfx.shot(m.k, false); bot.mf.visible = true; bot.mfT = .06; for (const e of m.e) tracer(a, V3(...e), 0xff8a7a); rec.shot({T, mine:false, k:m.k, from:a, ends:m.e.map(e => [V3(...e), 0])}); } break;
     case 'wall': if (A) A.addBox(m.x, m.z, m.hx, m.hz, 2.2, 0x5a6270).exp = T + 6; break;
     case 'dead': if (A && duel && net.host) bot.hp = 0; break;
     case 'end':
@@ -863,7 +1096,13 @@ function onNet(m){
     case 'roll': if (net.host){ if (A && duel && (mode === 'intro' || mode === 'wait')) rollDuel(); else if (!A) oppRolled = true; } break;
   }
 }
-$('onlineBtn').onclick = () => { if (mode === 'board'){ nv.hidden = false; frLoad(); } };
+function openOnline(friendly){
+  if (mode !== 'board') return;
+  if (friendly !== nvDuel && peer && !net) leaveNet();   // the open room was for the other kind of game
+  if (!peer || friendly !== nvDuel) nvMsg(friendly ? 'Create a room and send the code to a friend, or invite them below. No chess, and no ratings. Both of you pick a piece in secret.' : 'Create a room and send the code to a friend, or enter a code to join theirs. The room creator plays White.');
+  nvDuel = friendly; $('nvT').textContent = friendly ? 'Duel a friend' : 'Play online'; nv.hidden = false; frLoad();
+}
+$('onlineBtn').onclick = () => openOnline(false);
 $('nvCreate').onclick = () => createRoom();
 $('nvJoin').onclick = () => joinRoom($('nvCode').value);
 $('nvClose').onclick = () => { nv.hidden = true; };
@@ -949,6 +1188,7 @@ setInterval(liveStatus, 2000); setInterval(() => { if (!document.hidden) frLoad(
 
 /* ---------- duel input ---------- */
 addEventListener('keydown', e => { K[e.code] = true;
+  if (kc && ['Space', 'Enter', 'Escape'].includes(e.code)) return void skipCam(e);
   if (mode !== 'duel' || paused) return;   // on a menu, Space and the rest belong to its buttons
   if (e.code === 'Escape' && document.pointerLockElement !== canvas) return pauseDuel();   // the browser never gave us the mouse, so it will not report Esc either
   if (duel.range && !e.repeat && /^Digit[1-6]$/.test(e.code)) return rangePiece('pnbrqk'[e.code[5] - 1]);
@@ -965,7 +1205,8 @@ addEventListener('mousemove', e => {
   const k = LOOK * cfg.sens;
   player.yaw -= e.movementX * k; player.pitch = clamp(player.pitch - e.movementY * k * (cfg.invert ? -1 : 1), -1.4, 1.4);
 });
-addEventListener('mousedown', e => { if (mode === 'duel' && !paused && document.pointerLockElement !== canvas && e.target === canvas) return lockPointer();   // browsers refuse the lock just after Esc, so a click asks again
+addEventListener('mousedown', e => { if (kc){ if (e.target === canvas) skipCam(e); return; }
+  if (mode === 'duel' && !paused && document.pointerLockElement !== canvas && e.target === canvas) return lockPointer();   // browsers refuse the lock just after Esc, so a click asks again
   if (mode === 'duel' && !paused && document.pointerLockElement === canvas){ if (e.button === 0) firing = true; if (e.button === 2) wantAb = true; } });
 addEventListener('mouseup', e => { if (e.button === 0) firing = false; });
 
@@ -978,12 +1219,13 @@ for (const k in XCOL){
 }
 for (const k in BOTS) $('setBot').add(new Option(BOTS[k].name, k));
 function setCfg(o, typing){   // change some settings, apply them now and remember them
-  cfg = cleanSet(Object.assign({}, cfg, o)); easiest = ply ? Math.min(easiest, BOTS[cfg.bot].elo) : BOTS[cfg.bot].elo; lsWrite(SETKEY, cfg); paintSet(typing);
+  cfg = cleanSet(Object.assign({}, cfg, o)); easiest = ply ? Math.min(easiest, BOTS[cfg.bot].elo) : BOTS[cfg.bot].elo; lsWrite(SETKEY, cfg); paintSet(typing); if ('gfx' in o){ slow = 1; resize(); }
 }
 function paintSet(typing){
   $('setSens').value = cfg.sens; if (!typing) $('setSensN').value = cfg.sens.toFixed(2);
   $('setInv').checked = cfg.invert;
   $('setBot').value = cfg.bot; $('setRange').hidden = mode !== 'board' || !!net;
+  $('setMarks').checked = cfg.marks; $('setKc').checked = cfg.killcam; $('setGfx').value = cfg.gfx; $('setArena').value = cfg.arena;
   $('setFov').value = cfg.fov; $('setFovN').textContent = cfg.fov + '°';
   $('setVol').value = cfg.vol; $('setVolN').textContent = cfg.muted ? 'Muted' : cfg.vol + '%';
   $('setXs').value = cfg.xs; $('setXsN').textContent = cfg.xs + ' px';
@@ -1003,8 +1245,10 @@ function nudgeSens(d){
 }
 $('setBtn').onclick = $('ovS').onclick = openSet; $('setDone').onclick = closeSet;
 $('setBot').onchange = e => setCfg({bot:e.target.value});
-$('setRange').onclick = $('rangeBtn').onclick = startRange; $('ovX').onclick = leaveRange;
-$('setReset').onclick = () => setCfg(SET_DEF);
+$('setRange').onclick = $('rangeBtn').onclick = startRange; $('ovX').onclick = leaveSide;
+$('setReset').onclick = () => setCfg({...SET_DEF, paint:cfg.paint});   // paint is not a setting you would want to lose
+$('setMarks').onchange = e => setCfg({marks:e.target.checked}); $('setKc').onchange = e => setCfg({killcam:e.target.checked});
+$('setGfx').onchange = e => setCfg({gfx:e.target.value}); $('setArena').onchange = e => setCfg({arena:e.target.value});
 $('setSens').oninput = e => setCfg({sens:+e.target.value});
 $('setSensN').oninput = e => { const v = parseFloat(e.target.value); if (v >= SET_LIM.sens[0] && v <= SET_LIM.sens[1]) setCfg({sens:v}, true); };   // leave half-typed numbers alone
 $('setSensN').onchange = e => { const v = parseFloat(e.target.value); setCfg(isFinite(v) ? {sens:v} : {}); };
@@ -1013,32 +1257,103 @@ $('setFov').oninput = e => setCfg({fov:+e.target.value});
 $('setVol').oninput = e => setCfg({vol:+e.target.value, muted:false});
 $('setVol').onchange = () => sfx.hit();   // so you can hear the level
 $('setXs').oninput = e => setCfg({xs:+e.target.value});
-addEventListener('keydown', e => { if (e.code === 'Escape' && !setP.hidden) closeSet(); });
-paintSet();
+addEventListener('keydown', e => { if (e.code !== 'Escape') return; if (!setP.hidden) closeSet(); else if (!paintP.hidden) closePaint(); else if (!soloP.hidden) closeSolo(); });
+for (const id of ['setArena', 'soloAr']){ $(id).add(new Option('Surprise me', 'any')); for (const k in EXTRA) $(id).add(new Option(EXTRA[k], k)); }
+
+/* ---------- just duel panel ---------- */
+solo = (() => { const o = lsRead(SOLOKEY, {}), ok = v => typeof v === 'string' && v.length === 1 && 'pnbrqk'.includes(v); return {me:ok(o.me) ? o.me : 'n', foe:ok(o.foe) || o.foe === '?' ? o.foe : 'b', lv:Object.hasOwn(BOTS, o.lv) ? o.lv : 'normal'}; })();
+const GLYPH = {p:'\u265F', n:'\u265E', b:'\u265D', r:'\u265C', q:'\u265B', k:'\u265A'};
+for (const [id, k, list] of [['soloMe', 'me', 'pnbrqk'], ['soloFoe', 'foe', 'pnbrqk?']]) for (const t of list){
+  const b = document.createElement('button'), n = t === '?' ? 'Random' : NAMES[t], i = document.createElement('i'); b.type = 'button'; b.dataset.t = t; b.setAttribute('role', 'radio'); i.textContent = t === '?' ? '?' : GLYPH[t] + '\uFE0E'; b.append(i, n);
+  b.onclick = () => setSolo({[k]:t}); $(id).appendChild(b);
+}
+for (const id of ['soloMe', 'soloFoe']) $(id).addEventListener('keydown', e => {   // arrow keys, as in any other choice of one
+  const d = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.code]; if (!d) return; e.preventDefault();
+  const all = [...$(id).children], n = all[(all.indexOf(document.activeElement) + d + all.length) % all.length]; n.click(); n.focus();
+});
+for (const k in BOTS) $('soloLv').add(new Option(BOTS[k].name, k));
+$('soloLv').onchange = e => setSolo({lv:e.target.value}); $('soloAr').onchange = e => { setCfg({arena:e.target.value}); paintSolo(); };
+$('soloBtn').onclick = openSolo; $('soloGo').onclick = startSolo; $('soloNo').onclick = () => net && net.duel ? leaveFriend() : closeSolo();
+$('soloFr').onclick = () => { closeSolo(); openOnline(true); }; $('soloPaint').onclick = () => openPaint();
+
+/* ---------- paint jobs: unlocked by the level on the main site ---------- */
+const paintP = $('paint'), LVKEY = 'chessfile.fpslevel'; let paintBack = null, shots = {};
+let rank = (() => { const o = lsRead(LVKEY, {}); return o.u && o.u === myName().toLowerCase() ? {level:+o.level || 1, xp:+o.xp || 0, seen:+o.seen || 1, u:o.u} : {level:1, xp:0, seen:1, u:''}; })();   // the last known level, so paint works before the server answers
+function myPaint(){ const p = paintById(cfg.paint); return p.lv <= rank.level ? p.id : 'factory'; }
+const xpFor = n => 50 * n * (n - 1);   // the same as xpForLevel in accounts/progress.js
+async function rankLoad(){
+  const u = myName().toLowerCase(); if (!u) return;
+  try { const r = await api('/api/progress'); if (!(r.level > 0)) return; rank = {level:+r.level, xp:+r.xp || 0, seen:rank.u === u ? rank.seen : 1, u}; lsWrite(LVKEY, rank); }
+  catch (e){ if (e.status === 401){ rank = {level:1, xp:0, seen:1, u:''}; lsWrite(LVKEY, null); } }
+  paintNew(); if (!paintP.hidden) drawPaint();
+}
+function paintNew(){ const n = PAINTS.filter(p => p.lv > rank.seen && p.lv <= rank.level).length; $('paintBtn').textContent = 'Paint jobs' + (n ? ' (' + n + ' new)' : ''); }
+function photo(id, w, h){   // a picture of a painted gun, taken with the game's own renderer in a corner of its canvas
+  const sc = new THREE.Scene(), c = new THREE.PerspectiveCamera(13, w / h, .1, 10), g = gunModel('q', id), out = document.createElement('canvas'); out.width = w; out.height = h;
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x59657a, 3)); const l = new THREE.DirectionalLight(0xffffff, 3); l.position.set(3, 4, 2); sc.add(l);
+  g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g), m = b.getCenter(V3()); g.position.sub(m); sc.add(g); c.position.set(2.05, .5, .45); c.lookAt(0, 0, 0);
+  const r = renderer.getPixelRatio(); renderer.setScissorTest(true); renderer.setViewport(0, 0, w / r, h / r); renderer.setScissor(0, 0, w / r, h / r); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(sc, c);
+  out.getContext('2d').drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, w, h);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); redraw(); return out;
+}
+function drawPaint(){
+  const box = $('paintL'), on = myPaint(), next = PAINTS.find(p => p.lv > rank.level); box.textContent = '';
+  $('paintT').textContent = !rank.u ? 'Sign in on the main site to earn XP. Until then your gun stays grey, like your prospects.'
+    : 'You are level ' + rank.level + ' with ' + rank.xp.toLocaleString() + ' XP. ' + (next ? next.name + ' unlocks at level ' + next.lv + ', ' + Math.max(0, xpFor(next.lv) - rank.xp).toLocaleString() + ' XP from here.' : 'You own every paint job there is. Seek help.');
+  for (const p of PAINTS){
+    const open = p.lv <= rank.level, b = document.createElement('button'), t = document.createElement('span'), n = document.createElement('b'), d = document.createElement('small');
+    b.type = 'button'; b.disabled = !open; b.dataset.p = p.id; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', p.id === on); n.textContent = p.name; d.textContent = open ? p.text : 'Level ' + p.lv; t.append(n, d);
+    if (MODELS.guns.q){ try { b.append(shots[p.id] = shots[p.id] || photo(p.id, 300, 130)); } catch (e){} }
+    b.append(t); b.onclick = () => { setCfg({paint:p.id}); if (net) net.send({t:'paint', p:p.id}); drawPaint(); const f = box.querySelector('[data-p=' + p.id + ']'); if (f) f.focus(); }; box.appendChild(b);
+  }
+}
+function openPaint(){ if (mode !== 'board') return; paintBack = document.activeElement; paintP.hidden = false; drawPaint(); if (rank.level !== rank.seen){ rank.seen = rank.level; if (rank.u) lsWrite(LVKEY, rank); paintNew(); } $('paintNo').focus(); rankLoad(); }
+function closePaint(){ paintP.hidden = true; if (paintBack && paintBack.isConnected) paintBack.focus(); }
+$('paintBtn').onclick = openPaint; $('paintNo').onclick = closePaint;
+paintSet(); paintNew(); rankLoad();
 
 /* ---------- overlay ---------- */
-function showOv(t, p, b, cb, alt){ $('ovB').disabled = false; $('ovN').hidden = !alt; if (alt){ $('ovN').textContent = alt.text; $('ovN').onclick = alt.fn; } $('ovT').textContent = t; $('ovP').textContent = p; $('ovB').textContent = b; $('ovB').onclick = cb; $('ovX').hidden = !(duel && duel.range); $('ovS').hidden = (over && $('ovX').hidden) || mode === 'result'; $('ov').hidden = false; if (setP.hidden) $('ovB').focus(); else setBack = $('ovB'); }
+function showOv(t, p, b, cb, alt){ $('ovB').disabled = false; $('ovN').hidden = !alt; if (alt){ $('ovN').textContent = alt.text; $('ovN').onclick = alt.fn; } $('ovT').textContent = t; $('ovP').textContent = p; $('ovB').textContent = b; $('ovB').onclick = cb; $('ovX').hidden = !(duel && (duel.range || duel.solo || duel.friend)); $('ovX').textContent = duel && duel.friend ? 'Leave duel' : duel && duel.solo ? 'Back to the board' : 'Leave practice'; $('ovS').hidden = (over && $('ovX').hidden) || mode === 'result'; $('ov').hidden = false; if (setP.hidden) $('ovB').focus(); else setBack = $('ovB'); }
 function hideOv(){ $('ov').hidden = true; }
 
 /* ---------- main loop ---------- */
-let last = performance.now();
+let last = performance.now(), seenOrb = [], tuneN = 0, tuneMs = 0;
+function tune(ms){   // on Auto, a computer that can't keep up gets a slightly softer picture instead of a slide show
+  if (cfg.gfx !== 'auto' || slow <= SLOW_MIN || ms > 250) return;   // a single long pause is not a slow computer
+  tuneMs += ms; if (++tuneN < 45) return;
+  const avg = tuneMs / tuneN; tuneN = tuneMs = 0;
+  if (avg > SLOW_MS && duel.warm){ slow = Math.max(SLOW_MIN, slow - (avg > 45 ? .25 : .12)); resize(); }
+  duel.warm = true;   // the first second of a duel is always slower
+}
 function loop(now){
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
-  const fov = A ? cfg.fov : BOARD_FOV; if (cam.fov !== fov){ cam.fov = fov; cam.updateProjectionMatrix(); }
-  if (mode === 'board'){ stepTweens(dt); camBoard(); renderer.render(bScene, cam); }
-  else if (A){ if (mode !== 'intro') duelUpdate(dt); renderer.render(A.sc, cam); }
+  const raw = now - last, dt = Math.min(.05, raw / 1000); last = now;
+  const fov = A ? cfg.fov : BOARD_FOV; if (cam.fov !== fov){ cam.fov = fov; cam.updateProjectionMatrix(); redraw(); }
+  if (mode === 'board'){
+    if (tweens.length){ stepTweens(dt); redraw(); }
+    if (orb.yaw !== seenOrb[0] || orb.pitch !== seenOrb[1] || orb.dist !== seenOrb[2]){ seenOrb = [orb.yaw, orb.pitch, orb.dist]; redraw(); }
+    if (stale > 0){ stale--; camBoard(); renderer.render(bScene, cam); }
+  } else if (A){
+    if (kc) camStep(Math.min(.25, raw / 1000));   // real time, so three seconds stay three seconds on a slow computer
+    else if (mode !== 'intro'){ duelUpdate(dt); if ((mode === 'duel' && !paused) || tracers.length || sparks.length || nums.length || kick > 0 || (duel.over && !duel.dice && (duel.fallT = (duel.fallT || 0) + dt) < 1.2)) redraw(); }
+    if (mode === 'duel' && !paused) tune(raw);
+    if (cfg.paint === 'nemesis' || (net && net.paint === 'nemesis')) cyclePaint(now / 1000);
+    if (stale > 0){ stale--; renderer.render(A.sc, cam); }
+  }
   requestAnimationFrame(loop);
 }
-sync(); refreshStatus(); requestAnimationFrame(loop);
+resize(); sync(); refreshStatus(); requestAnimationFrame(loop);
 showOv('FPS Chess', 'You play White on a 3D board. Play normal chess until someone captures: then the two pieces fight it out in first person.\nWin the duel and you take the piece. Lose it and your piece is gone while theirs stays put.\nThere is no check. Win by beating the king in a duel.\n\nModels by Quaternius and Kenney (CC0), chess pieces by smartchessguiapp (MIT).' + (NO_MOUSE ? '\n\nWithout a mouse, duels are settled by dice. Bigger pieces get better odds.' : ''), 'Play', hideOv);
 if (NO_MOUSE){ document.body.classList.add('noMouse'); $('hint').textContent = 'Tap a piece, then a square. Drag to turn the board.'; }
 
 {
-  const ps = new URLSearchParams(location.search), q = ps.get('room'), who = ps.get('invite'), sv = lsRead(SAVE, null), bs = lsRead(BOTSAVE, null);
+  const ps = new URLSearchParams(location.search), q = ps.get('room'), who = ps.get('invite'), sv = lsRead(SAVE, null);
   if (sv && sv.gid && sv.S && myName() && Date.now() - sv.t < 36000 && (!q || q.toUpperCase() === sv.code)) resumeSaved(sv);   // the page was reloaded during a game
   else if (q){ hideOv(); nv.hidden = false; $('nvCode').value = q; joinRoom(q); }
   else if (who){ hideOv(); nv.hidden = false; createRoom(who); }   // sent from the Friends list on the main site
-  else if (bs && bs.S && Array.isArray(bs.S.b) && bs.S.b.length === 64)
-    showOv('Unfinished business', 'You have a game against the bot, ' + Math.max(1, Math.ceil(bs.ply / 2)) + (bs.ply > 2 ? ' moves' : ' move') + ' in.', 'Resume', () => resumeBot(bs), {text:'New game', fn:() => newGame()});
+  else offerSaved();
   frLoad();
+}
+function offerSaved(){   // a bot game from an earlier visit
+  const bs = lsRead(BOTSAVE, null);
+  if (!ply && !over && bs && bs.S && Array.isArray(bs.S.b) && bs.S.b.length === 64) showOv('Unfinished business', 'You have a game against the bot, ' + Math.max(1, Math.ceil(bs.ply / 2)) + (bs.ply > 2 ? ' moves' : ' move') + ' in.', 'Resume', () => resumeBot(bs), {text:'New game', fn:() => newGame()});
 }

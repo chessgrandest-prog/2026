@@ -90,10 +90,11 @@
   function told(){ try { localStorage.setItem(TOLD, who()); } catch (e) {} }
   // Friends page
   const inFriends = allowBox('fPref', true); inFriends.hidden = true; $('frWatch').closest('label').after(inFriends);
-  new MutationObserver(async () => {
+  const inFriendsSync = async () => {
     if ($('frDlg').hidden || !who()) return;
     try { const r = await D.api('/api/lookup'); inFriends.firstChild.checked = r.on; inFriends.hidden = false; } catch (e) { inFriends.hidden = true; }
-  }).observe($('frDlg'), {attributes:true, attributeFilter:['hidden']});
+  };
+  new MutationObserver(inFriendsSync).observe($('frDlg'), {attributes:true, attributeFilter:['hidden']}); inFriendsSync();   // Friends may be what this file was loaded for
   // the notice waits for a quiet moment: no game running and no other window open
   const notice = h('div', 'modal'); notice.id = 'luNotice'; notice.hidden = true; document.body.append(notice);
   const calm = () => !document.hidden && !inProgress() && !document.querySelector('.modal:not([hidden]):not(.blInline)');

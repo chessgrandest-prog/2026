@@ -4,7 +4,7 @@
 // Each player is then scored against every other signed-in player: finishing above someone is a win over them.
 // Bots and players without an account are left out.
 import { gameFinished } from './progress.js';
-import { START, expected, kFactor, ratingOf, graceOf } from './games.js';
+import { START, SAVE_MS, expected, kFactor, ratingOf, graceOf, hubSeen } from './games.js';
 
 const CLS = 'v_fourp', MIN_PLIES = 8;
 const GID = /^[A-Za-z0-9._-]{6,48}$/;
@@ -46,7 +46,9 @@ export async function fourReport(env, user, b, now) {
   await db.prepare("UPDATE fp_seats SET places = ?, plies = ? WHERE gid = ? AND seat = ? AND places IS NULL AND status = 'live'").bind(places, plies, b.gid, b.seat).run();
   let rows = await seatsOf(db, b.gid);
   if (rows.every(r => r.status === 'live')) {
-    const missing = rows.filter(r => r.places == null && now - r.beat < graceOf(env));
+    const quiet = rows.some(r => r.places == null), hub = quiet ? await hubSeen(env, { gid: b.gid }) : [], grace = graceOf(env) + (hub ? 0 : SAVE_MS);
+    const lastBeat = r => Math.max(r.beat, ...(hub || []).filter(s => s.uid === r.user_id && s.seat === r.seat).map(s => s.at));
+    const missing = rows.filter(r => r.places == null && now - lastBeat(r) < grace);
     if (missing.length) return json({ ok: true, status: 'pending' });
     await settle(db, b.gid, rows, now);
     rows = await seatsOf(db, b.gid);

@@ -48,12 +48,13 @@ function start(files) {
   env = { DB: memoryD1(files), HUB: { idFromName: () => 1, get: () => ({ fetch: async (u, o) => {
     if (u.endsWith('/admin/online')) return Response.json({ players: [...online].map(([, name]) => ({ name, status: 'online' })), hidden: 0 });
     if (u.endsWith('/admin/watching')) return Response.json(watching);
+    if (u.endsWith('/seen')) return Response.json([]);
     const b = JSON.parse(o.body);
     if (u.endsWith('/admin/send')) { sent.push(b); return Response.json({ sent: b.to == null ? online.size : b.to.filter(x => online.has(x)).length }); }
     return new Response('ok');
   } }) } };
 }
-beforeEach(() => start([...OLD, 'progress.sql', 'admin.sql', 'recovery.sql', 'lookup.sql', 'logins.sql', 'tournaments.sql']));
+beforeEach(() => start([...OLD, 'progress.sql', 'admin.sql', 'recovery.sql', 'lookup.sql', 'logins.sql', 'tournaments.sql', 'sturdy.sql', 'weekly.sql', 'puzzle-tournaments.sql', 'slow.sql']));
 
 const ACTIONS = [['GET', 'overview'], ['GET', 'player?name=bob'], ['POST', 'announce', { text: 'hi' }], ['POST', 'haunt', { do: 'add', p: 'Q', sq: 28, where: 'game' }],
   ['POST', 'haunt', { do: 'fx', fx: 'ducks', where: 'watch' }], ['POST', 'test-player', {}], ['POST', 'test-players/delete', {}]];
@@ -147,7 +148,7 @@ test('a watched game: only while watching, and only that game', async () => {
   assert.equal((await boss.post('/api/admin/haunt', { do: 'clock', side: 'b', sec: -60, where: 'watch' })).status, 200);
   assert.deepEqual([...sent.at(-1).to].sort(), [idOf('ann'), idOf('bob')].sort());
   assert.equal((await boss.post('/api/admin/haunt', { do: 'fx', fx: 'ducks', where: 'watch' })).status, 200);
-  assert.deepEqual(sent.at(-1).to, [idOf('ann')]);
+  assert.deepEqual(sent.at(-1).to, [idOf('ann')]); assert.equal(sent.at(-1).by, idOf('boss')); assert.doesNotMatch(JSON.stringify(sent.at(-1).msg), /boss|"by"/);   // for the hub only
   watching = { uid: idOf('ann'), mode: 'cpu' };                       // a game against the computer has no opponent to reach
   assert.equal((await boss.post('/api/admin/haunt', { ...QUEEN, where: 'watch' })).status, 200);
   assert.deepEqual(sent.at(-1).to, [idOf('ann')]); assert.equal(sent.at(-1).msg.op.gid, null);

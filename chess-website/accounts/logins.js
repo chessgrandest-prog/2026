@@ -4,6 +4,7 @@
 // so no script on the page can read it, and it holds nothing but session tokens. Switching swaps two tokens.
 // Which name belongs to which token always comes from the database.
 import { isAdmin, reservedName } from './admin.js';
+import { hubSeen } from './games.js';
 
 export const NAME = /^[A-Za-z0-9_]{3,20}$/;
 const MAX_OTHERS = 5;                 // accounts kept besides the one in use
@@ -87,8 +88,10 @@ export async function signOut(req, env, all, site, now) {
 }
 
 // an online game whose page checked in just now, in any tab. Its result would be lost if this device became somebody else
-async function playing(db, uid, now) {
-  const t = now - 15e3, ask = async sql => { try { return !!(await db.prepare(sql).bind(uid, t).first()); } catch (e) { if (noTable(e)) return false; throw e; } };
+async function playing(env, uid, now) {
+  const db = env.DB, t = now - 15e3;
+  if ((await hubSeen(env, { uid }) || []).some(s => s.at > t)) return true;
+  const ask = async sql => { try { return !!(await db.prepare(sql).bind(uid, t).first()); } catch (e) { if (noTable(e)) return false; throw e; } };
   return await ask("SELECT 1 AS x FROM games WHERE status = 'live' AND ((white_id = ?1 AND w_beat > ?2) OR (black_id = ?1 AND b_beat > ?2)) LIMIT 1")
     || await ask("SELECT 1 AS x FROM fp_seats WHERE status = 'live' AND user_id = ?1 AND beat > ?2 LIMIT 1");
 }
@@ -100,7 +103,7 @@ export async function handleAccounts(req, env, path, body, site, now) {
   const others = (await sessions(env, tokens(req, site), site, now)).filter(s => !cur || s.id !== cur.id);
 
   if (path === '/api/accounts' && req.method === 'GET')
-    return reply({ playing: !!cur && await playing(env.DB, cur.id, now), accounts: [...(cur ? [{ id: cur.id, name: cur.name, current: true }] : []), ...others.map(s => ({ id: s.id, name: s.name }))], full: others.length >= MAX_OTHERS }, 200);
+    return reply({ playing: !!cur && await playing(env, cur.id, now), accounts: [...(cur ? [{ id: cur.id, name: cur.name, current: true }] : []), ...others.map(s => ({ id: s.id, name: s.name }))], full: others.length >= MAX_OTHERS }, 200);
 
   if (req.method !== 'POST') return null;
   const b = await body(req);

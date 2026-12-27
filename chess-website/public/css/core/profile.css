@@ -1,0 +1,10 @@
+#blProfile{position:fixed;left:0;right:0;top:72px;z-index:57;text-align:center;color:var(--ink);font-family:var(--ui)}
+#blProfile h2{margin:0 0 8px;font-size:1.8rem}
+#blProfile button{font:600 1rem var(--ui);color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:8px 16px;cursor:pointer}
+#blProfile button[aria-selected="true"]{color:var(--ink);border-color:var(--amber)}
+#blProfile p{color:var(--muted)}
+.modal.blInline#acctDlg{flex-direction:column;justify-content:flex-start;align-items:center!important;gap:12px}
+.modal.blInline#acctDlg .box{max-height:none!important;flex:none}
+.modal.blInline{top:172px!important;z-index:55!important;background:transparent!important;backdrop-filter:none!important;align-items:flex-start!important;overflow:auto}
+.modal.blInline .box{width:min(760px,92vw)!important;max-width:none!important;max-height:calc(100vh - 195px)!important;overflow:auto;margin:0 auto;border:0!important;box-shadow:none!important}
+.modal.blInline :is(#aClose,#histClose,.blClose){display:none!important}

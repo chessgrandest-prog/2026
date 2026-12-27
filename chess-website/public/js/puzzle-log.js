@@ -6,7 +6,7 @@
         a holds the last LOG_MAX attempts, oldest first. Themes are two letters each, from LOG_THEMES. b holds the boards of the last LOG_BOARDS.
    Graveyard visits are not logged: seeing a puzzle for the second time would make the numbers look better than they are. */
 const LOG_KEY = 'chessfile.puz.log', LOG_MAX = 2000, LOG_BOARDS = 60;
-const LOG_KINDS = ['classic', 'rush', 'arm', 'surv', 'daily', 'battle'];
+const LOG_KINDS = ['classic', 'rush', 'arm', 'surv', 'daily', 'battle', 'tour'];
 // Only ever add to the end of this list: the saved letters are positions in it.
 const LOG_THEMES = ('endgame middlegame opening mate mateIn1 mateIn2 mateIn3 mateIn4 fork kingsideAttack sacrifice advancedPawn defensiveMove pin rookEndgame discoveredAttack deflection quietMove attraction ' +
   'pawnEndgame hangingPiece backRankMate exposedKing promotion skewer queensideAttack bishopEndgame clearance queenEndgame intermezzo trappedPiece zugzwang knightEndgame attackingF2F7 queenRookEndgame ' +

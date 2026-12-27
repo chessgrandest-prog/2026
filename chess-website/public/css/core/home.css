@@ -1,0 +1,77 @@
+#blHome{font:900 1.1em var(--ui);color:#ff6b6b;background:#0b1424;border:0;border-radius:7px;padding:2px 7px;cursor:pointer;text-shadow:0 0 10px #ff6b6b}
+body{background:transparent!important}
+html.blhome .app{visibility:hidden}
+#blBg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#home{position:fixed;inset:0;z-index:50;overflow:auto;padding:28px clamp(16px,5vw,64px);color:var(--ink);font-family:var(--ui);background:transparent}
+#blMain{max-width:1100px;margin:auto}
+#blMain header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+#blMain .brand{font-size:1.9rem;font-weight:800}
+#blMain .brand b{color:var(--brand,#ff6b6b);text-shadow:0 0 16px var(--brand,#ff6b6b);display:inline-block;margin-right:8px}
+#blMain .brand:hover b{animation:blWob .5s}
+@keyframes blWob{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+#blMain h2{font-size:clamp(2rem,5vw,3.2rem);margin:40px 0 4px}
+#blMain p{color:var(--muted);margin:0 0 26px}
+#blMain button{font:inherit;color:var(--ink);cursor:pointer}
+#blMain nav button{background:none;border:0;padding:10px 12px}
+.blGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:700px){.blGrid{grid-template-columns:1fr 1fr}}
+#blMain .t{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:24px;text-align:left;border:1px solid var(--line);border-radius:20px;background:var(--card);transition:transform .25s,box-shadow .25s,border-color .25s}
+#blMain .t:is(:hover,:focus-visible){transform:translateY(-6px);border-color:var(--amber);box-shadow:0 0 28px color-mix(in srgb,var(--amber) 45%,transparent)}
+#blMain .t i{font:400 2.8rem/1.1 serif;color:var(--amber)}
+#blMain .t strong{font-size:1.35rem}
+#blMain .t span{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){#blMain *{transition:none!important;animation:none!important}}
+html #setupCard #setupBody.opts:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-content:start}
+#setupBody>*{min-width:0;margin:0}
+html #setupBody>:is(.wide,.tcCustom,.varHelp,.botRow,#maiaMsg,label:has(#side)){grid-column:1/-1}
+#setupBody>:is(.varHelp,#maiaMsg):empty{display:none}
+#setupBody>#maiaMsg{order:2}
+@media (min-width:900px){#panel .btns:has(#newBtn,button.primary){position:sticky;bottom:0;z-index:5;background:var(--panel);padding:8px 0;margin-top:0}}
+.blChips{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+.oppOpt .blChips{grid-template-columns:repeat(3,1fr)}
+.blChips button{font:600 .76rem var(--ui);padding:6px 1px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink);cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .15s}
+.blChips button:hover{transform:translateY(-2px);border-color:var(--amber)}
+.blChips button[aria-pressed="true"]{border-color:var(--amber);box-shadow:0 0 12px color-mix(in srgb,var(--amber) 55%,transparent)}
+.puzOpt :is(#puzKind,#diff)+.blChips{grid-template-columns:1fr 1fr}
+#puzWrap:has(>div>.k){display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding:10px}
+#puzWrap>div:has(>.k){background:var(--field);border-radius:10px;padding:10px;margin:0;font:700 1.15rem var(--ui)}
+#puzWrap>div>.k{display:block;font:400 .75rem var(--ui);color:var(--muted)}
+#puzWrap>.src{grid-column:1/-1}
+.trGames .trCard{position:relative;border-radius:14px;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+.trGames .trCard:hover{transform:translateY(-3px);border-color:var(--amber);box-shadow:0 0 16px color-mix(in srgb,var(--amber) 45%,transparent)}
+.trGames .trCard.on{box-shadow:0 0 18px color-mix(in srgb,var(--amber) 60%,transparent)}
+.trGames .trCard::after{position:absolute;right:6px;bottom:-4px;font:2.4rem/1 serif;color:var(--amber);opacity:.35;pointer-events:none;content:"\265E"}
+.trGames .trCard:nth-child(-n+3)::after{content:"\265D"}
+.trGames .trCard:nth-child(6)::after{content:"\265B"}
+.trGames .trCard:nth-child(7)::after{content:"\265A"}
+.trGames .trCard:nth-child(8)::after{content:"\265C"}
+#anaTop .ev{color:var(--acc-text);text-shadow:0 0 8px currentColor}
+#anaBottom button{border-radius:10px;transition:box-shadow .2s,transform .15s}
+#anaBottom button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 0 12px color-mix(in srgb,var(--amber) 45%,transparent)}
+#blTop,#blTrain{display:none}
+@media (min-width:961px){
+ html[data-ui="modern"]:not(.focus) #blTop{display:flex}
+ html[data-ui="modern"]:not(.focus) body{--bd:min(calc(var(--bdmax) * var(--bscale)),calc(100vw - var(--sbw) - 72px),max(calc(100vh - 220px),min(calc((100vh - 220px) * var(--bscale)),calc(100vh - 140px))));padding:80px calc(var(--sbw) + 24px) 20px 24px}
+ html[data-ui="modern"]:not(.focus) .panel{left:auto;right:0;top:64px;border-width:0 0 0 1px}
+ html[data-ui="modern"] .panel>:is(.head,#modeTabs){display:none}
+ html[data-ui="modern"] #home{padding-top:84px}
+ html[data-ui="modern"] #blMain header{display:none}
+}
+#blTop{position:fixed;top:0;left:0;right:0;height:64px;z-index:60;align-items:center;gap:4px;padding:0 20px;color:var(--ink);background:linear-gradient(color-mix(in srgb,var(--bg) 88%,transparent),transparent);animation:blFade .9s ease both}
+@keyframes blFade{from{opacity:0;transform:translateY(-8px)}}
+#blTop button{font:600 .95rem var(--ui);color:var(--ink);background:none;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;text-align:left}
+#blTop button:is(:hover,.on){background:color-mix(in srgb,var(--amber) 18%,transparent)}
+#blTop .blLogo{white-space:nowrap;font-size:1.3rem;font-weight:800;margin-right:14px}
+#blTop .blLogo b{color:var(--brand,#ff6b6b);text-shadow:0 0 14px var(--brand,#ff6b6b);margin-right:6px}
+.blM{position:relative}
+.blD{position:absolute;top:100%;left:0;min-width:210px;max-height:75vh;overflow:auto;display:flex;flex-direction:column;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--panel) 96%,transparent);border:1px solid var(--line);box-shadow:0 16px 40px #0007;opacity:0;visibility:hidden;transform:translateY(-6px);transition:.2s}
+.blM:is(:hover,:focus-within) .blD{opacity:1;visibility:visible;transform:none}
+#blTrain{position:fixed;inset:0;z-index:50;overflow:auto;padding:90px clamp(16px,5vw,64px) 30px;color:var(--ink)}
+#blTrain:not([hidden]){display:block}
+#blTrain h2{max-width:1100px;margin:0 auto 22px;font:800 2.4rem var(--ui)}
+#blTrain>div{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+#blTrain button{min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;text-align:left;padding:20px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--ink);font:700 1.2rem var(--ui);cursor:pointer;transition:.25s}
+#blTrain #blCont:not([hidden]){display:block;width:100%;max-width:1100px;min-height:0;margin:0 auto 18px;border-color:var(--amber)}#blTrain #blCont[hidden]{display:none}
+#blTrain button span{font-size:.85rem;font-weight:400;color:var(--muted)}
+#blTrain button:hover{transform:translateY(-6px);border-color:var(--amber);box-shadow:0 0 26px color-mix(in srgb,var(--amber) 45%,transparent)}
+html.bltrain .app{visibility:hidden}

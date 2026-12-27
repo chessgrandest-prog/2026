@@ -5,7 +5,7 @@
   const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; };
   const html = document.documentElement, phone = matchMedia('(max-width:960px)');   // phones and upright tablets
   const netPlaying = () => mode === 'net' && !!net && (alt.on ? !!alt.live && !alt.st.over : !over && (netReady || !!net.grace));
-  const botPlaying = () => mode === 'cpu' && (alt.on ? !alt.st.over && alt.notes.length >= 2 : !over && log.length >= 2);
+  const botPlaying = () => mode === 'cpu' && !window.blBots?.fight && (alt.on ? !alt.st.over && alt.notes.length >= 2 : !over && log.length >= 2);
 
   // ----- phones: the buttons that matter, under the board -----
   // Each one presses the real button in the panel, so there is only one place where anything happens.
@@ -38,6 +38,7 @@
     }
     if (mode === 'cpu' || mode === 'two') {
       if (alt.on ? alt.st.over : over) return [real('newBtn'), ...(alt.on ? [] : [real('anaBtn')])];
+      if (window.blBots?.fighting()) return [real('newBtn')];
       return [{src:$('undoBtn'), text:'Undo'}, ...(botPlaying() ? [real('resignBtn')] : []), {src:$('newBtn'), main:!botPlaying() && !(alt.on ? alt.notes : log).length}];
     }
     return [];
@@ -69,7 +70,7 @@
   // ----- the status line: green is for winning -----
   function tone() {
     let lost = false;
-    if (statusEl.classList.contains('over') && (mode === 'cpu' || mode === 'net' || mode === 'li')) {
+    if (statusEl.classList.contains('over') && (mode === 'cpu' && human || mode === 'net' || mode === 'li')) {
       const s = statusEl.textContent, won = s.match(/(\w+) wins/), me = !alt.on ? colorName(human) : alt.kind === 'fourp' ? FPN[alt.human] : colorName(alt.human);
       lost = won ? won[1] !== me : /computers win|finish last/.test(s);
     }
@@ -79,7 +80,7 @@
   for (const name of ['computeStatus', 'altStatus']) { const old = window[name]; window[name] = function () { old(); tone(); }; }
 
   // ----- the computer keeps the strength it started with -----
-  const LOCKED = ['level', 'cpuKind', 'maiaElo', 'leelaLevel', 'patLevel'];
+  const LOCKED = ['level', 'cpuKind', 'maiaElo', 'leelaLevel', 'patLevel', 'botWho'];
   const was = {};
   const note = () => { for (const id of LOCKED) if ($(id)) was[id] = $(id).value; };
   const ask = (yes, no) => confirmDialog({title:'Change the computer\u2019s strength?', text:'That starts a new game, and this one will be lost.', ok:'New game', cancel:'Keep playing', danger:true}).then(ok => ok ? yes() : no && no());

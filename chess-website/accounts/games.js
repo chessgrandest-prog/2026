@@ -14,11 +14,49 @@ const RESULTS = new Set(['1-0', '0-1', '1/2-1/2']);
 const CLASSES = ['bullet', 'blitz', 'rapid', 'classical', 'battle', 'fps'];
 // online variants that get their own rating, stored as 'v_<name>' (4-player is 'v_fourp', see fourplayer.js)
 const VARIANTS = new Set(['c960', 'koth', 'three', 'anti', 'atomic', 'horde', 'race', 'crazy', 'fog', 'dice', 'checkers']);
+// casual games that never get a rating, stored as 'v_odds' and 'v_army' (js/deals.js). 'v_slow' is written by slow.js alone
+const CASUAL = new Set(['odds', 'army']);
+const variantOf = (kind, v) => kind === 'chess' && (VARIANTS.has(v) || CASUAL.has(v)) ? v : null;
+const casual = cls => cls.startsWith('v_') && CASUAL.has(cls.slice(2));
 const KINDS = ['chess', 'battle', 'fps'];
 export const isClass = c => CLASSES.includes(c) || c === 'v_fourp' || (c.startsWith('v_') && VARIANTS.has(c.slice(2)));
 const MAX_PGN = 20000;
 export const GRACE_MS = 30000;   // how long a player has to come back before the game counts as a loss
 export const graceOf = env => +(env && env.GRACE_MS) || GRACE_MS;
+export const SAVE_MS = 30000;    // check-ins over the live connection reach the database this often (see beat() in hub.js, which knows the exact time)
+
+// What the live hub knows about who is still in this game: [{ uid, seat, at, plies }]. null when it does not answer
+export async function hubSeen(env, ask) {
+  if (!env.HUB) return [];   // no live connections here, so every check-in went straight to the database
+  try {
+    const r = await env.HUB.get(env.HUB.idFromName('hub')).fetch('https://hub/seen', { method: 'POST', body: JSON.stringify(ask) });
+    const list = r.ok ? await r.json() : null; return Array.isArray(list) ? list : null;
+  } catch (e) { return null; }
+}
+
+// How many moves each player's own page saw, written down with their check-ins (accounts/sturdy.sql).
+// Up to PROVEN moves the exact number matters, for ratings and XP. After that it is not written any more.
+export const PROVEN = 10;
+const noTable = e => /no such table/i.test(String(e && e.message));
+export const cleanPlies = v => Number.isInteger(v) && v >= 0 ? Math.min(1000, v) : null;   // null: a page that does not say
+async function notePlies(db, gid, uid, plies) {
+  if (plies == null) return;
+  try {
+    await db.prepare('INSERT INTO game_seen (gid, user_id, plies) VALUES (?, ?, ?) ON CONFLICT(gid, user_id) DO UPDATE SET plies = excluded.plies WHERE excluded.plies > plies AND plies < ' + PROVEN)
+      .bind(gid, uid, plies).run();
+  } catch (e) { if (!noTable(e)) throw e; }
+}
+async function pliesSeen(db, gid, uid) {
+  try { const r = await db.prepare('SELECT plies FROM game_seen WHERE gid = ? AND user_id = ?').bind(gid, uid).first(); return r ? r.plies : null; }
+  catch (e) { if (noTable(e)) return null; throw e; }
+}
+// the hub writes down the last check-in of a page that closed
+export async function saveBeat(db, uid, k) {
+  if (k.seat != null) return void await db.prepare("UPDATE fp_seats SET beat = ?1 WHERE gid = ?2 AND seat = ?3 AND user_id = ?4 AND status = 'live' AND beat < ?1").bind(k.at, k.gid, k.seat, uid).run();
+  await db.prepare(`UPDATE games SET w_beat = CASE WHEN white_id = ?1 THEN MAX(COALESCE(w_beat, 0), ?2) ELSE w_beat END, b_beat = CASE WHEN black_id = ?1 THEN MAX(COALESCE(b_beat, 0), ?2) ELSE b_beat END
+    WHERE gid = ?3 AND status = 'live' AND (white_id = ?1 OR black_id = ?1)`).bind(uid, k.at, k.gid).run();
+  await notePlies(db, k.gid, uid, k.plies);
+}
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -63,7 +101,7 @@ async function finalize(db, g, now) {
     await db.prepare("UPDATE games SET status = 'disputed' WHERE gid = ? AND status = 'pending'").bind(g.gid).run();
     return 'disputed';
   }
-  const rated = g.cls !== 'untimed' && (g.kind === 'battle' || g.plies >= 4) && g.white_id && g.black_id && g.white_id !== g.black_id && !(await haunted(db, g.gid)) && !(await tourCasual(db, g.gid));
+  const rated = g.cls !== 'untimed' && !casual(g.cls) && (g.kind === 'battle' || g.plies >= 4) && g.white_id && g.black_id && g.white_id !== g.black_id && !(await haunted(db, g.gid)) && !(await tourCasual(db, g.gid));
   let wb = null, bb = null, wa = null, ba = null, W, B;
   if (rated) {
     [W, B] = await Promise.all([ratingOf(db, g.white_id, g.cls), ratingOf(db, g.black_id, g.cls)]);
@@ -95,7 +133,7 @@ async function report(req, env, user, body, now) {
   const color = b.color === 'b' ? 'b' : b.color === 'w' ? 'w' : null;
   const res = String(b.result || '');
   const oppName = String(b.opp || '').trim().toLowerCase();
-  if (!/^[A-Za-z0-9._-]{6,48}$/.test(gid) || !color || !RESULTS.has(res) || !/^[a-z0-9_]{3,20}$/.test(oppName))
+  if (!/^[A-Za-z0-9._-]{6,48}$/.test(gid) || gid.startsWith('slow') || !color || !RESULTS.has(res) || !/^[a-z0-9_]{3,20}$/.test(oppName))
     return json({ error: 'Bad request.' }, 400);
   const opp = await playerNamed(db, oppName, gid, user.id);
   if (!opp || opp.id === user.id) return json({ error: 'Opponent not found.' }, 404);
@@ -103,8 +141,8 @@ async function report(req, env, user, body, now) {
   if (!(await tourAllows(db, gid, white, black))) return json({ error: 'That game id is already used.' }, 409);
   const min = Math.min(180, Math.max(0, +(b.tc && b.tc.min) || 0)), inc = Math.min(60, Math.max(0, +(b.tc && b.tc.inc) || 0));
   const plies = Math.min(1000, Math.max(0, +b.plies || 0));
-  const variant = kind === 'chess' && VARIANTS.has(b.variant) ? b.variant : null;
-  const pgn = kind === 'chess' && !variant ? String(b.pgn || '').slice(0, MAX_PGN) : '';
+  const variant = variantOf(kind, b.variant);
+  const pgn = kind === 'chess' && (!variant || CASUAL.has(variant)) ? String(b.pgn || '').slice(0, MAX_PGN) : '';
   const cls = variant ? 'v_' + variant : classOf(kind, min, inc);
 
   let g = await db.prepare('SELECT * FROM games WHERE gid = ?').bind(gid).first();
@@ -123,7 +161,7 @@ async function report(req, env, user, body, now) {
   if (g.status !== 'pending' && g.status !== 'live') return json({ ok: true, status: g.status });
   const mine = color === 'w' ? 'w_res' : 'b_res', theirs = color === 'w' ? 'b_res' : 'w_res';
   if (g[mine] == null) {
-    await db.prepare(`UPDATE games SET ${mine} = ?, pgn = CASE WHEN pgn = '' THEN ? ELSE pgn END, plies = MAX(plies, ?), status = 'pending' WHERE gid = ? AND ${mine} IS NULL AND status IN ('live', 'pending')`).bind(res, pgn, plies, gid).run();
+    await db.prepare(`UPDATE games SET ${mine} = ?, pgn = CASE WHEN pgn = '' THEN ? ELSE pgn END, plies = CASE WHEN ${theirs} IS NULL THEN ? ELSE MIN(plies, ?) END, status = 'pending' WHERE gid = ? AND ${mine} IS NULL AND status IN ('live', 'pending')`).bind(res, pgn, plies, plies, gid).run();   // when the two counts differ, the lower one decides whether the game was long enough
     g = await db.prepare('SELECT * FROM games WHERE gid = ?').bind(gid).first();
   }
   if (g.w_res == null || g.b_res == null) return json({ ok: true, status: g.status === 'live' ? 'pending' : g.status });
@@ -167,7 +205,8 @@ async function list(env, user, url, now) {
     if (!o) return json({ error: 'No such player.' }, 404);
     withId = o.id;
   }
-  await db.prepare("DELETE FROM games WHERE status IN ('pending', 'live') AND created < ?").bind(now - 30 * 864e5).run();
+  const old = await db.prepare("DELETE FROM games WHERE status IN ('pending', 'live') AND created < ?").bind(now - 30 * 864e5).run();
+  if (old.meta && old.meta.changes) try { await db.prepare('DELETE FROM game_seen WHERE gid NOT IN (SELECT gid FROM games)').run(); } catch (e) { if (!noTable(e)) throw e; }
   const q = `SELECT g.gid, g.kind, g.cls, g.status, g.reason, g.rated, g.plies, g.tc_min, g.tc_inc, g.created, g.white_id, g.black_id, g.w_res, g.b_res,
       g.w_before, g.b_before, g.w_after, g.b_after, wu.display AS wname, bu.display AS bname
     FROM games g LEFT JOIN users wu ON wu.id = g.white_id LEFT JOIN users bu ON bu.id = g.black_id
@@ -203,24 +242,25 @@ async function one(env, user, gid) {
 
 // A player's open game page checks in every few seconds. The first check-in creates the 'live' game.
 // If one player stops checking in for 30 seconds, the other may claim the game as a win.
-async function beat(env, user, b, now) {
+export async function beat(env, user, b, now) {
   const db = env.DB;
   b = b || {};
   const gid = String(b.gid || ''), kind = b.kind === 'fps' ? 'fps' : 'chess', color = b.color === 'b' ? 'b' : b.color === 'w' ? 'w' : null;
-  const variant = kind === 'chess' && VARIANTS.has(b.variant) ? b.variant : null;
+  const variant = variantOf(kind, b.variant);
   const oppName = String(b.opp || '').trim().toLowerCase();
-  if (!/^[A-Za-z0-9._-]{6,48}$/.test(gid) || !color || !/^[a-z0-9_]{3,20}$/.test(oppName)) return json({ error: 'Bad request.' }, 400);
+  if (!/^[A-Za-z0-9._-]{6,48}$/.test(gid) || gid.startsWith('slow') || !color || !/^[a-z0-9_]{3,20}$/.test(oppName)) return json({ error: 'Bad request.' }, 400);
   const opp = await playerNamed(db, oppName, gid, user.id);
   if (!opp || opp.id === user.id) return json({ error: 'Opponent not found.' }, 404);
   const white = color === 'w' ? user.id : opp.id, black = color === 'w' ? opp.id : user.id;
   if (!(await tourAllows(db, gid, white, black))) return json({ error: 'That game id is already used.' }, 409);
-  const min = Math.min(180, Math.max(0, +(b.tc && b.tc.min) || 0)), inc = Math.min(60, Math.max(0, +(b.tc && b.tc.inc) || 0));
+  const min = Math.min(180, Math.max(0, +(b.tc && b.tc.min) || 0)), inc = Math.min(60, Math.max(0, +(b.tc && b.tc.inc) || 0)), plies = cleanPlies(b.plies);
   let g = await db.prepare('SELECT * FROM games WHERE gid = ?').bind(gid).first();
   if (!g) {
     try {
       await db.prepare(
         "INSERT INTO games (gid, kind, cls, white_id, black_id, pgn, tc_min, tc_inc, plies, created, status, w_beat, b_beat) VALUES (?, ?, ?, ?, ?, '', ?, ?, 0, ?, 'live', ?, ?)"
       ).bind(gid, kind, variant ? 'v_' + variant : classOf(kind, min, inc), white, black, min, inc, now, color === 'w' ? now : null, color === 'b' ? now : null).run();
+      await notePlies(db, gid, user.id, plies);
       return json({ ok: true, status: 'live' });
     } catch (e) {
       g = await db.prepare('SELECT * FROM games WHERE gid = ?').bind(gid).first();
@@ -228,7 +268,10 @@ async function beat(env, user, b, now) {
     }
   }
   if (g.white_id !== white || g.black_id !== black || g.kind !== kind) return json({ error: 'That game id is already used.' }, 409);
-  if (g.status === 'live') await db.prepare(`UPDATE games SET ${color === 'w' ? 'w_beat' : 'b_beat'} = ? WHERE gid = ? AND status = 'live'`).bind(now, gid).run();
+  if (g.status === 'live') {
+    await db.prepare(`UPDATE games SET ${color === 'w' ? 'w_beat' : 'b_beat'} = ? WHERE gid = ? AND status = 'live'`).bind(now, gid).run();
+    await notePlies(db, gid, user.id, plies);
+  }
   // tell a player who left too long that the game is already over for them
   const out = { ok: true, status: g.status };
   if (g.status === 'final') {
@@ -257,14 +300,18 @@ async function claim(env, user, b, now) {
   }
   if (g.status !== 'live' || g.w_res != null || g.b_res != null) return json({ ok: false, error: 'This game already has a result.' }, 409);
   // Only the opponent's own signed-in page can check in for them. No check-in at all means the server has no proof they ever joined.
-  const oppBeat = white ? g.b_beat : g.w_beat;
-  if (oppBeat == null) return json({ ok: false, error: 'Your opponent never joined this game.' }, 409);
-  const age = now - oppBeat;
-  const grace = graceOf(env);
+  const saved = white ? g.b_beat : g.w_beat, opp = white ? g.black_id : g.white_id;
+  if (saved == null) return json({ ok: false, error: 'Your opponent never joined this game.' }, 409);
+  const hub = await hubSeen(env, { gid }), live = (hub || []).filter(s => s.uid === opp);
+  const age = now - Math.max(saved, ...live.map(s => s.at));
+  const grace = graceOf(env) + (hub ? 0 : SAVE_MS);   // without the hub, the time in the database can be that much behind
   if (age < grace) return json({ ok: false, wait: Math.ceil((grace - age) / 1000) });   // they may still come back
   const res = white ? '1-0' : '0-1';
-  const plies = Math.min(1000, Math.max(0, +b.plies || 0));
-  const pgn = g.kind === 'chess' && !g.cls.startsWith('v_') ? String(b.pgn || '').slice(0, MAX_PGN) : '';
+  // The number of moves decides whether this game is rated and gives XP, so the player who gains from it cannot simply say it:
+  // it is never more than the other player's own page saw before it left. A page that does not count moves (null) is taken at the claimer's word.
+  const seen = [await pliesSeen(db, gid, opp), ...live.map(s => s.plies)].filter(n => n != null), known = seen.length ? Math.max(...seen) : null;
+  const said = Math.min(1000, Math.max(0, +b.plies || 0)), plies = known != null && known < PROVEN ? Math.min(said, known) : said;
+  const pgn = g.kind === 'chess' && (!g.cls.startsWith('v_') || casual(g.cls)) ? String(b.pgn || '').slice(0, MAX_PGN) : '';
   const got = await db.prepare(
     "UPDATE games SET w_res = ?, b_res = ?, status = 'pending', reason = 'abandoned', plies = MAX(plies, ?), pgn = CASE WHEN pgn = '' THEN ? ELSE pgn END WHERE gid = ? AND status = 'live' AND w_res IS NULL AND b_res IS NULL"
   ).bind(res, res, plies, pgn, gid).run();

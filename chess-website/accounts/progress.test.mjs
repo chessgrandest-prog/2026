@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { handleApi } from './accounts.js';
-import { rankOf, SOLO_CAP } from './progress.js';
+import { partyFinished, rankOf, survMost, SOLO_CAP, ACHIEVEMENTS, weekOf, weekStart } from './progress.js';
+import { bestRun } from './streak.js';
 
 const BASE = ['schema.sql', 'google.sql', 'games.sql', 'games2.sql', 'games3.sql'];
 function memoryD1(files) {
@@ -168,6 +169,18 @@ test('endless rush has its own board and does not unlock the timed achievements'
   assert.equal((await runFor(ann, 100, 7, { kind: 'arm3', mins: 2 })).status, 200);
 });
 
+test('Borrowed Time has a board, and a run can only last as long as its solves pay for', async () => {
+  const surv = { kind: 'surv', mins: 1, strikes: 3 }, board = '/api/leaderboard?type=run&kind=surv&mins=1&strikes=3';
+  assert.equal((await runFor(ann, 150, 20, surv)).status, 200);
+  assert.equal((await ann.progress()).xp, 100);                              // only the achievement: every puzzle already paid its XP
+  assert.equal((await ann.get(board)).rows[0].value, 20);
+  assert.equal((await runFor(bob, 150, 2, surv)).status, 400);               // two solves buy 8 seconds, not 90
+  assert.equal((await runFor(bob, 15, 20, surv)).status, 400);               // too fast
+  assert.equal((await runFor(bob, survMost(30) / 1000, 30, surv)).status, 200);
+  assert.deepEqual((await ann.get(board)).rows.map(r => r.name), ['ann']);   // bob has not joined the public boards
+  for (const odd of [{ mins: 3 }, { mins: 0 }, { strikes: 1 }]) assert.equal((await ann.post('/api/progress/run/start', { ...surv, ...odd })).status, 400);
+});
+
 test('strangers appear on the leaderboards only if they chose to, and never past a block', async () => {
   await play(ann, bob, '1-0');
   const names = async (p, scope) => (await p.get('/api/leaderboard?type=xp&scope=' + scope)).rows.map(r => r.name);
@@ -195,7 +208,7 @@ test('rating boards need 5 rated games', async () => {
 });
 
 test('browser-reported feats give no XP, and checked achievements cannot be claimed', async () => {
-  await ann.post('/api/progress/feat', { ids: ['holyhell', 'win100', 'r1800', 'nope'] });
+  await ann.post('/api/progress/feat', { ids: ['holyhell', 'win100', 'r1800', 'rywin', 'nope'] });
   assert.deepEqual(await ann.got(), ['holyhell']);
   assert.equal((await ann.progress()).xp, 0);
 });
@@ -265,4 +278,216 @@ test('test players are never on a leaderboard, and the boards work without the o
   for (const q of all) assert.deepEqual(await names(ann, q), ['ann', 'bob'], q);
   env.DB.lite.prepare('INSERT INTO test_players (user_id, created) VALUES (?, 1)').run(idOf('bob'));
   for (const q of all) assert.deepEqual(await names(ann, q), ['ann'], q);
+});
+
+// ----- the weekly board, picked titles and progress (weekly.sql, tournaments.sql) -----
+const sql = f => env.DB.lite.exec(readFileSync(new URL('./' + f, import.meta.url), 'utf8'));
+const save = (p, data) => p.call('PUT', '/api/sync', { data: Object.fromEntries(Object.entries(data).map(([k, v]) => ['chessfile.' + k, { v: JSON.stringify(v), t: Date.now() }])) });
+const locked = async p => Object.fromEntries((await p.progress()).achievements.filter(a => a.of).map(a => [a.id, [a.n, a.of]]));
+
+test('a week starts on Monday at 06:00 UTC', () => {
+  const at = Date.UTC(2026, 11, 28, 6);   // a Monday
+  assert.equal(new Date(at).getUTCDay(), 1);
+  assert.equal(weekStart(weekOf(at)), at); assert.equal(weekOf(at - 1), weekOf(at) - 1); assert.equal(weekOf(at + 7 * 864e5 - 1), weekOf(at));
+});
+
+test('every achievement has its own id and name', () => {
+  for (const k of ['id', 'name', 'text']) assert.equal(new Set(ACHIEVEMENTS.map(a => a[k])).size, ACHIEVEMENTS.length, k);
+});
+
+test('the weekly board counts play, not achievements, and starts again on Monday', async () => {
+  sql('weekly.sql'); sql('weekly.sql'); await befriend(ann, bob);   // Thursday 1 January 2026
+  const board = p => p.get('/api/leaderboard?type=week&scope=friends'), list = async p => (await board(p)).rows.map(r => [r.name, r.value]);
+  for (let i = 0; i < 7; i++) await play(ann, bob, '1-0');            // only five pay
+  assert.deepEqual(await list(ann), [['ann', 250], ['bob', 100]]);
+  for (let i = 0; i < 50; i++) await bob.post('/api/progress/solo', { kind: 'puzzle' });   // the daily cap holds here too
+  assert.deepEqual(await list(ann), [['bob', 100 + SOLO_CAP], ['ann', 250]]);
+  assert.equal((await ann.progress()).week, 250);
+  const first = await board(ann);
+  assert.equal(first.last, null); assert.equal(first.resets, Date.UTC(2026, 0, 5, 6));
+  wait((first.resets - Date.now()) / 1000 - 60);
+  assert.equal((await list(ann)).length, 2);
+  wait(60);
+  assert.deepEqual(await list(ann), []);
+  assert.deepEqual((await board(ann)).last, { names: ['bob'], value: 100 + SOLO_CAP });
+  assert.equal((await ann.progress()).week, 0);
+  await play(ann, bob, '0-1');
+  assert.deepEqual(await list(ann), [['bob', 50], ['ann', 20]]);
+  assert.ok((await ann.progress()).xp > 250 + 20);                     // nothing is lost from the total
+});
+
+test('strangers and last week\u2019s winner are only named when they joined, and blocks count', async () => {
+  sql('weekly.sql'); await play(ann, bob, '1-0'); wait(7 * 86400); await play(ann, bob, '1-0');
+  const seen = async () => { const r = await cat.get('/api/leaderboard?type=week'); return [r.rows.map(x => x.name), r.last && r.last.names]; };
+  assert.deepEqual(await seen(), [[], null]);
+  await bob.post('/api/progress/board', { on: true });
+  assert.deepEqual(await seen(), [['bob'], ['bob']]);
+  await bob.post('/api/block', { username: 'cat' });
+  assert.deepEqual(await seen(), [[], null]);
+});
+
+test('a game from Sunday that is settled on Monday belongs to last week', async () => {
+  sql('weekly.sql'); await befriend(ann, bob); wait((Date.UTC(2026, 0, 5, 6) - Date.now()) / 1000 - 5);
+  const b = { gid: 'LATE-GAME', kind: 'chess', result: '1-0', tc: { min: 5, inc: 0 }, plies: 40 };
+  await ann.post('/api/games/report', { ...b, color: 'w', opp: 'bob' }); wait(30); await bob.post('/api/games/report', { ...b, color: 'b', opp: 'ann' });
+  const r = await ann.get('/api/leaderboard?type=week&scope=friends');
+  assert.deepEqual(r.rows, []); assert.deepEqual(r.last, { names: ['ann'], value: 50 });
+});
+
+test('haunted games give no weekly XP, and test players are not listed', async () => {
+  sql('weekly.sql'); withOwner(); haunt('GAME-' + (gid + 1), Date.now());
+  await play(ann, bob, '1-0'); await befriend(ann, bob);
+  const names = async () => (await ann.get('/api/leaderboard?type=week&scope=friends')).rows.map(r => r.name);
+  assert.deepEqual(await names(), []);
+  await play(ann, bob, '1-0');
+  assert.deepEqual(await names(), ['ann', 'bob']);
+  env.DB.lite.prepare('INSERT INTO test_players (user_id, created) VALUES (?, 1)').run(idOf('bob'));
+  assert.deepEqual(await names(), ['ann']);
+});
+
+test('a title can be picked once its level is reached, and friends and boards show it', async () => {
+  sql('weekly.sql'); await befriend(ann, bob);
+  env.DB.lite.prepare('INSERT INTO progress (user_id, online_xp) VALUES (?, ?)').run(idOf('ann'), 4500);   // level 10
+  const pick = level => ann.post('/api/progress/title', { level });
+  assert.equal((await ann.progress()).title, 'Accidental Tactician');
+  assert.equal((await pick(3)).body.title, 'Queen Donor');
+  for (const [bad, status] of [[14, 403], [4, 400], ['3', 400], [null, 400], [-1, 400]]) assert.equal((await pick(bad)).status, status, String(bad));
+  const p = await ann.progress();
+  assert.equal(p.title, 'Queen Donor'); assert.equal(p.pick, 3); assert.equal(p.level, 10);
+  const seen = (await bob.get('/api/profile/ann')).progress;
+  assert.equal(seen.title, 'Queen Donor'); assert.equal(seen.level, 10); assert.ok(!('pick' in seen));
+  assert.equal((await bob.get('/api/leaderboard?type=xp&scope=friends')).rows[0].title, 'Queen Donor');
+  assert.equal((await pick(0)).body.title, 'Accidental Tactician');
+  await ann.post('/api/delete-account', {});
+  for (const t of ['progress', 'title_pick', 'xp_week']) assert.equal(env.DB.lite.prepare(`SELECT COUNT(*) AS c FROM ${t} WHERE user_id = 1`).get().c, 0, t);
+});
+
+test('everything else works before weekly.sql has been run', async () => {
+  await befriend(ann, bob); await play(ann, bob, '1-0');
+  assert.equal((await bob.post('/api/progress/solo', { kind: 'puzzle' })).body.gained, 5);
+  const p = await ann.progress();
+  assert.equal(p.xp, 125); assert.equal(p.week, null); assert.equal(p.title, 'Professional Blunderer');
+  assert.equal((await ann.get('/api/leaderboard?type=xp&scope=friends')).rows.length, 2);
+  assert.equal((await ann.call('GET', '/api/leaderboard?type=week')).status, 503);
+  assert.equal((await ann.post('/api/progress/title', { level: 1 })).status, 503);
+  assert.equal((await ann.post('/api/delete-account', {})).status, 200);
+  assert.equal(env.DB.lite.prepare('SELECT COUNT(*) AS c FROM progress WHERE user_id = 1').get().c, 0);
+});
+
+test('locked achievements say how far along they are', async () => {
+  for (let i = 0; i < 3; i++) await play(ann, bob, '1-0');
+  const a = await locked(ann);
+  assert.deepEqual(a.win10, [3, 10]); assert.deepEqual(a.end10, [0, 10]);
+  for (const id of ['win1', 'giant', 'holyhell', 'draw1', 'r1400']) assert.ok(!(id in a), id);   // done, meaningless, unknown, a single step, too few rated games
+  env.DB.lite.exec("INSERT OR REPLACE INTO ratings SELECT id, 'rapid', 1312, 12 FROM users WHERE username = 'ann'");
+  assert.deepEqual((await locked(ann)).r1400, [1312, 1400]);
+});
+
+test('achievements from what the browser saved: right counts, no XP, and nonsense does no harm', async () => {
+  const many = (n, f) => Object.fromEntries(Array.from({ length: n }, (_, i) => f(i)));
+  await save(ann, {
+    train: { end: { ...many(9, i => ['e' + i, { solved: 1 }]), 'own-1': { solved: 4 }, kq: { tries: 3, solved: 0 } }, opn: { ...many(10, i => ['lib/x/' + i, { t: 2, c: 1, m: 0 }]), 'own/1': { c: 1 } },
+      rules: many(15, i => ['r' + i, 1]), now: many(20, i => ['p' + i, [i ? 1 : 0, 1]]), test: { kia: [1, 30, 2], caro: [0, 9, 0] } },
+    modes: { speed: { rook: { n: 2 } }, time: { w: [0, 1, 0], n: [1, 1, 0] }, knight: { best: 12 }, win: { best: 19 } },
+    bot: { crowns: { pip: 2, gary: 1, norm: 0 } }, reviews: [{ id: 'a', a: 96, r: 1500, full: 1 }, { id: 'b', a: 99, r: 1500, full: 0 }],
+    streak: { d: [100, 101, 102, 103, 104, 105, 106, 300] }, 'puz.daily': many(4, i => ['2026-01-0' + (i + 1), { ms: 1, miss: 0 }])
+  });
+  const p = await ann.progress(), got = await ann.got(), a = await locked(ann);
+  assert.equal(p.xp, 0);
+  assert.deepEqual(got.sort(), ['acc95', 'crown1', 'days7', 'exam1', 'knight10', 'line10', 'ontime1', 'review1', 'rules15', 'speedrun1'].sort());
+  assert.deepEqual([a.end10, a.plan20, a.crown6, a.judge20, a.review25, a.daily10, a.line100], [[9, 10], [19, 20], [2, 6], [19, 20], [1, 25], [4, 10], [10, 100]]);
+  for (const junk of [null, 5, 'x', [], [null, 1], { end: 7, opn: [null], now: { a: null, b: 'x' }, test: null, crowns: 'x', speed: { a: null }, time: { w: 'x' }, d: 'x' }])
+    { await save(bob, { train: junk, modes: junk, bot: junk, reviews: junk, streak: junk, 'puz.daily': junk, puz: junk }); assert.equal((await bob.call('GET', '/api/progress')).status, 200, JSON.stringify(junk)); wait(1); }
+});
+
+test('the longest streak, weekends included', () => {
+  const mon = 4 + 7 * 100;   // day 4 of 1970 was a Monday
+  assert.equal(bestRun(null), 0);
+  assert.equal(bestRun({ d: [mon, mon + 1, mon + 2, mon + 3, mon + 4, mon + 7, mon + 9] }), 6);
+  assert.equal(bestRun({ d: [mon, mon + 2, mon + 3, mon + 4] }), 3);
+});
+
+test('tournaments: taking part, winning, coming last and running one', async () => {
+  sql('tournaments.sql'); withOwner();
+  const dan = await signUp('dan'), id = Object.fromEntries(['ann', 'bob', 'cat', 'dan'].map(n => [n, idOf(n)]));
+  let k = 0;
+  const tour = (code, owner, players, games, kind = 'round') => {
+    env.DB.lite.prepare("INSERT INTO tours (id, name, owner, kind, tc_min, tc_inc, status, created, ended) VALUES (?, 'x', ?, ?, 5, 0, 'done', 1, ?)").run(code, owner, kind, ++k);
+    for (const [u, gone] of players) env.DB.lite.prepare('INSERT INTO tour_players (tour_id, user_id, joined, gone) VALUES (?, ?, 1, ?)').run(code, u, gone || 0);
+    for (const [w, b, res, how] of games) env.DB.lite.prepare('INSERT INTO tour_games (gid, tour_id, round, white_id, black_id, paired, due, res, how, ended) VALUES (?, ?, 1, ?, ?, 1, 1, ?, ?, 1)').run('tour' + code + (++k), code, w, b, res, how || 'played');
+  };
+  const { ann: A, bob: B, cat: C, dan: D } = id, all = [[A], [B], [C], [D]];
+  const full = [[A, B, '1-0'], [A, C, '1-0'], [A, D, '1-0'], [B, C, '1-0'], [B, D, '1-0'], [C, D, '1-0']];
+  tour('SMALL', A, [[A], [B]], [[A, B, '1-0']]);                                   // two people: taking part counts, winning does not
+  assert.deepEqual((await ann.got()).filter(x => /tour|host/.test(x)), ['tour1']);
+  tour('GHOST', C, all, full); haunt('tourGHOST' + (k - 5), Date.now());            // ann against bob was tampered with
+  assert.ok(!(await ann.got()).includes('tourwin'));
+  tour('NOSHOW', A, all, [[A, B, '1-0'], [A, C, '1-0', 'noshow'], [A, D, '1-0', 'noshow']]);
+  assert.ok(!(await ann.got()).includes('tourwin'));
+  tour('PUZZLE', A, all, full, 'puzzle');
+  assert.ok(!(await ann.got()).includes('tourwin'));
+  tour('REAL', B, all, full);
+  assert.ok((await ann.got()).includes('tourwin')); assert.ok((await dan.got()).includes('tourlast')); assert.ok((await bob.got()).includes('host1'));
+  assert.ok(!(await bob.got()).includes('tourwin')); assert.ok(!(await cat.got()).includes('tourlast'));
+  assert.deepEqual((await locked(ann)).tour10, [3, 10]);
+  assert.equal((await ann.progress()).xp, 25 + 150);
+});
+
+test('puzzle races count as tournaments, for those who tried', async () => {
+  sql('tournaments.sql'); sql('puzzle-tournaments.sql'); withOwner();
+  await signUp('dan'); const id = ['ann', 'bob', 'cat', 'dan'].map(idOf), run = (q, ...x) => env.DB.lite.prepare(q).run(...x);
+  const race = (code, scores) => {
+    run("INSERT INTO tours (id, name, owner, kind, tc_min, tc_inc, status, created, ended) VALUES (?, 'x', ?, 'puzzle', 0, 0, 'done', 1, 1)", code, id[1]);
+    for (const u of id) run('INSERT INTO tour_players (tour_id, user_id, joined, gone) VALUES (?, ?, 1, 0)', code, u);
+    scores.forEach((n, i) => n !== null && run('INSERT INTO tour_solves (tour_id, user_id, solved, missed) VALUES (?, ?, ?, 1)', code, id[i], n));
+  };
+  race('THREE', [9, 5, 3, null]);   // dan never touched a puzzle, so this was no crowd
+  assert.deepEqual((await ann.got()).filter(x => /tour|host/.test(x)), ['tour1']);
+  assert.ok(!(await bob.got()).includes('host1'));
+  race('FOUR', [9, 5, 3, 1]);
+  assert.ok((await ann.got()).includes('tourwin')); assert.ok((await bob.got()).includes('host1'));
+  assert.deepEqual((await locked(ann)).tour10, [2, 10]);
+});
+
+test('secret titles: only for who earned them, and nobody hears about the others', async () => {
+  sql('weekly.sql'); await befriend(ann, bob);
+  const pick = (p, level) => p.post('/api/progress/title', { level }), text = async p => JSON.stringify(await p.progress());
+  assert.deepEqual((await ann.progress()).secret, { of: 12, found: [] });
+  assert.deepEqual((await pick(ann, 1001)).body, (await pick(ann, 9999)).body); assert.equal((await pick(ann, 1001)).status, 400);
+  assert.ok(!/Elder Abuser|Horse Criminal/.test(await text(ann)));
+  await save(ann, { bot: { crowns: { granny: 1 } } });
+  assert.ok((await ann.got()).includes('granny'));
+  const p = await ann.progress();
+  assert.deepEqual(p.secret.found, [{ level: 1001, title: 'Elder Abuser' }]);
+  assert.equal(p.achievements.find(a => a.id === 'granny').title, 'Elder Abuser');
+  assert.equal(p.title, 'Professional Blunderer');                  // never put on by itself
+  assert.equal((await pick(ann, 1001)).body.title, 'Elder Abuser');
+  assert.equal((await ann.progress()).title, 'Elder Abuser');
+  assert.equal((await bob.get('/api/profile/ann')).progress.title, 'Elder Abuser');
+  await play(ann, bob, '1-0');
+  const row = (await bob.get('/api/leaderboard?type=xp&scope=friends')).rows.find(r => r.name === 'ann');
+  assert.equal(row.title, 'Elder Abuser'); assert.equal(row.level, 2);
+  assert.equal((await pick(bob, 1001)).status, 400); assert.ok(!/Elder Abuser/.test(await text(bob)));
+  assert.equal((await pick(ann, 0)).body.title, 'Professional Blunderer');
+});
+
+test('every secret title comes with an achievement that exists', async () => {
+  const src = readFileSync(new URL('./progress.js', import.meta.url), 'utf8'), ids = [...src.matchAll(/\[10\d\d, '[^']+', '(\w+)'\]/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, 12); for (const id of ids) assert.ok(ACHIEVEMENTS.some(a => a.id === id), id);
+});
+
+test('blunder achievements: counted from checked games, quick checks too, and worth no XP', async () => {
+  const g = (id, b, k) => ({ id, a: 60, r: 900, full: 0, b, k });
+  await save(ann, { reviews: [g('a', 4, 'qrt'), g('b', 6, 'ow'), g('c', 0, 'n'), { id: 'old', a: 50, r: 800, full: 1 }] });
+  const got = (await ann.got()).filter(x => x.startsWith('bl')), p = await locked(ann);
+  assert.deepEqual(got.sort(), ['bl1', 'bl5', 'blqueen', 'blrow', 'blthrow', 'blearly', 'blwin', 'blnone'].sort());
+  assert.deepEqual(p.bl25, [10, 25]); assert.equal((await ann.progress()).xp, 0);
+  await save(bob, { reviews: [g('a', -3, 'q'), g('b', 1e9, 'q'), g('c', '7', 5), g('d', 1, { includes: 1 }), g('e', null, 'q')] });
+  assert.deepEqual((await bob.got()).filter(x => x.startsWith('bl')), ['bl1']);
+});
+test('Bughouse and Puzzle Royale pay under the daily cap, and only hand out their own achievements', async () => {
+  const uid = env.DB.lite.prepare('SELECT id FROM users WHERE username = ?').get('ann').id, now = Date.now();
+  const r = await partyFinished(env.DB, uid, 30, ['rywin', 'win100'], now); assert.equal(r.gained, 30); assert.equal(r.xp, 30 + 75);
+  assert.deepEqual(await ann.got(), ['rywin']); await partyFinished(env.DB, uid, 0, ['rywin'], now); assert.equal((await ann.progress()).xp, 105);
+  const s = await partyFinished(env.DB, uid, 500, [], now); assert.equal(s.gained, SOLO_CAP - 30); assert.equal((await partyFinished(env.DB, uid, 30, [], now)).gained, 0);
 });

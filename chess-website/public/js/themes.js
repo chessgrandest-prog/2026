@@ -77,18 +77,38 @@ function matchTheme(light, dark){   // light and dark: the board's two square co
     bg:c(8), bgd:c(5), panel:c(14), line:c(29), ink:c(95, .5), muted:c(71, .55), field:c(9.5), surface:c(12),
     btn:c(22), 'btn-hover':c(28), card:c(17), 'card-on':c(25), hover:c(26), toast:c(19)})});
 }
+const mixHex = (a, b, t) => '#' + hexRgb(a).map((v, i) => Math.round(v + (hexRgb(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+const inkFor = (...on) => ['#f3f5f8', '#17191d'].map(c => [Math.min(...on.map(b => contrastOf(hexRgb(c), hexRgb(b)))), c]).sort((a, b) => b[0] - a[0])[0][1];   // light or dark text, whichever reads best on all of these
+function ownPage(t, page, panel){   // theme t with the player's own page and panel colors. Text, lines and buttons are worked out from those two
+  const ink = inkFor(page, panel), light = ink === '#17191d', scheme = light ? 'light' : 'dark', base = t.scheme === scheme ? t : THEMES[scheme];
+  const on = k => mixHex(panel, ink, k), read = hex => '#' + readableOn(hex, panel, light).map(v => v.toString(16).padStart(2, '0')).join('');
+  const colors = Object.assign({}, base.colors, {bg:page, bgd:mixHex(page, '#000000', light ? .1 : .35), panel, line:on(.22), ink, muted:read(on(.62)), field:mixHex(panel, light ? '#ffffff' : '#000000', .25), surface:mixHex(page, panel, .5),
+    btn:on(.12), 'btn-hover':on(.18), card:on(.04), 'card-on':on(.13), hover:on(.15), toast:on(.06)});
+  for (const k of ['warn', 'good', 'c-inacc', 'c-mistake', 'c-blunder']) colors[k] = read(colors[k]);
+  return Object.assign({}, t, {scheme, colors, tint:t.scheme === scheme ? t.tint : base.tint});
+}
+// Gradients. dir: down, side, diag or round
+const gradOf = (dir, a, b) => dir === 'round' ? 'radial-gradient(circle,' + a + ',' + b + ')' : 'linear-gradient(' + ({side:'90deg', diag:'135deg'}[dir] || '180deg') + ',' + a + ',' + b + ')';
+function fadeTo(hex, accent){   // a second color that goes well with the first, as a start
+  const [h, s, l] = hslOf(hex), gray = s < 8 || l > 97 || l < 3;
+  return hslHex(gray ? hslOf(accent)[0] : (h + 50) % 360, Math.max(gray ? 60 : 45, Math.min(80, s)), l > 80 ? 68 : l < 25 ? 38 : Math.max(24, l - 8));
+}
 const themeOf = (id, light, dark) => id === 'match' ? matchTheme(light, dark) : THEMES[id] || THEMES.frost;
 
+function themeCard(id, name, note, t, on){   // one card, also used for the player's own themes (js/my-themes.js)
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'thC' + (on ? ' on' : ''); b.dataset.id = id;
+  b.setAttribute('aria-pressed', on);
+  const v = b.style; v.setProperty('--tb', t.colors.bg); v.setProperty('--tp', t.colors.card); v.setProperty('--tl', t.colors.line);
+  v.setProperty('--ti', t.colors.ink); v.setProperty('--ta', t.accent); v.setProperty('--bl', t.board[0]); v.setProperty('--bd', t.board[1]);
+  b.innerHTML = '<span class="thP" aria-hidden="true"><i class="thB"></i><span><i></i><i></i><i></i></span></span><b></b><small></small>';
+  b.querySelector('b').textContent = name; b.querySelector('small').textContent = note;
+  return b;
+}
 function drawThemeCards(host, sel, light, dark, pick){   // the picker in Settings
   host.textContent = '';
   for (const id in THEMES){
-    const t = themeOf(id, light, dark), b = document.createElement('button');
-    b.type = 'button'; b.className = 'thC' + (id === sel ? ' on' : ''); b.dataset.id = id;
-    b.setAttribute('aria-pressed', id === sel);
-    const v = b.style; v.setProperty('--tb', t.colors.bg); v.setProperty('--tp', t.colors.card); v.setProperty('--tl', t.colors.line);
-    v.setProperty('--ti', t.colors.ink); v.setProperty('--ta', t.accent); v.setProperty('--bl', t.board[0]); v.setProperty('--bd', t.board[1]);
-    b.innerHTML = '<span class="thP" aria-hidden="true"><i class="thB"></i><span><i></i><i></i><i></i></span></span><b></b><small></small>';
-    b.querySelector('b').textContent = t.name; b.querySelector('small').textContent = t.note;
+    const t = themeOf(id, light, dark), b = themeCard(id, t.name, t.note, t, id === sel);
     b.onclick = () => pick(id);
     host.appendChild(b);
   }

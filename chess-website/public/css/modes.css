@@ -1,0 +1,50 @@
+/* Who is winning?, Knight paths, the speedrun and Win on time (js/modes.js, js/on-time.js) */
+.mdPage .pgWrap{max-width:1060px}
+.mdPage .pgTitle{margin-bottom:16px}
+.mdGrid{display:grid;grid-template-columns:min(560px,calc((100vh - 200px)/var(--z,1)),52vw) minmax(0,1fr);gap:32px;align-items:start}
+.mdBoard{touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.mdBoard.still{cursor:default;touch-action:auto}
+.mdBoard:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.mdMarks,.mdMen{position:absolute;inset:0;pointer-events:none}
+.mdMen>span{position:absolute;width:12.5%;height:12.5%}
+.mdMen>.drag{z-index:2;transform:scale(1.12)}
+.mdMarks>i{position:absolute;width:12.5%;height:12.5%;display:grid;place-items:center;font:700 5cqw/1 var(--ui);color:#14130f}
+.mdMarks .last{background:var(--hl-last)}.mdMarks .sel{background:var(--hl-sel)}.mdMarks .pre{background:var(--hl-pre)}
+.mdMarks .chk{background:radial-gradient(circle,var(--hl-check) 0,var(--hl-check2) 35%,var(--hl-check0) 75%)}
+.mdMarks .dot::after{content:"";width:28%;height:28%;border-radius:50%;background:var(--hint-col,#14130f);opacity:.35}
+.mdMarks .hit{box-shadow:inset 0 0 0 .8cqw var(--hint-col,#14130f)}
+.mdMarks .goal{background:color-mix(in srgb,var(--amber) 80%,transparent);font-size:8.5cqw}
+.mdMarks .way{background:color-mix(in srgb,var(--good) 65%,transparent)}
+.mdMarks .no{background:var(--hl-check0);box-shadow:inset 0 0 0 .8cqw #d9534f;animation:mdNo .5s forwards}
+.mdMarks .cursor{box-shadow:inset 0 0 0 .8cqw var(--amber)}
+@keyframes mdNo{to{opacity:0}}
+.mdSide{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0}
+.mdSide>*{margin:0}.mdSide>:empty{display:none}
+.mdSay{line-height:1.5;max-width:60ch;color:var(--muted)}.mdSay b{color:var(--ink)}
+.mdBest{color:var(--ink);font-weight:600}
+.mdTitle{font-size:1.6rem;line-height:1.2;text-wrap:balance}
+.mdHead{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%}
+.mdBig b{display:inline-block;font:700 3rem/1 var(--ui);font-variant-numeric:tabular-nums;margin-right:10px}.mdBig span{color:var(--muted)}
+.mdTime{font:700 3rem/1 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}.mdTime.late{color:var(--warn)}
+.mdLives{font-size:1.6rem;display:flex;gap:6px;color:color-mix(in srgb,var(--ink) 22%,transparent)}.mdLives .on{color:var(--warn)}
+.mdBar{width:100%;height:10px}.mdBar.low i{background:var(--warn)}
+.pgPage .mdGo{font-size:1.15rem;padding:13px 30px;min-width:180px}
+.mdAnswers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.pgPage .mdAnswers button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;font-size:1.1rem;padding:10px 6px}
+.mdAnswers kbd{font:600 .8rem var(--ui);color:var(--muted)}
+.pgPage .mdAnswers button:disabled{opacity:.55;cursor:default}.pgPage .mdAnswers button.good:disabled{opacity:1;border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}.pgPage .mdAnswers button.bad:disabled{opacity:1;border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.mdCourses{display:grid;gap:8px;width:100%}
+.pgPage .mdCourses button{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left}
+.pgPage .mdCourses .on{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 18%,transparent)}
+.mdCourses span{display:block;font-weight:400;font-size:.88rem;color:var(--muted);margin-top:2px}.mdCourses em{flex:none;font-style:normal;font-variant-numeric:tabular-nums}
+.mdStages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.mdStages>div{padding:8px 12px;border:1px solid var(--line);border-radius:12px;min-height:58px;box-sizing:border-box}.mdStages .on{border-color:var(--amber)}
+.mdStages span{display:block;color:var(--muted);font-size:.86rem}.mdStages b{font-variant-numeric:tabular-nums;font-size:.95rem}
+#pgOnTime .mdSay{margin:0 0 20px}#pgOnTime .pgWrap{max-width:1000px}
+@media (max-width:760px){
+  .mdGrid{grid-template-columns:minmax(0,1fr);gap:14px}.mdLeft{width:min(100%,calc(100vh - 330px));min-width:260px;margin:auto}
+  .mdPage .pgTitle{flex-direction:row;margin-bottom:10px;align-items:center}.mdPage .pgTitle p{display:none}.mdPage .pgTitle h2{font-size:1.35rem}
+  .mdTime,.mdBig b{font-size:2.2rem}.pgPage .mdGo{width:100%}.pgPage .mdAnswers button{min-height:60px}.mdAnswers kbd{display:none}
+  .mdSide{gap:10px}
+}
+@media (prefers-reduced-motion:reduce){.mdMarks .no{animation-duration:1ms}}

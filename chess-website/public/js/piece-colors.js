@@ -10,8 +10,8 @@ const PieceColors = (() => {
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
   // brightness (0 to 255) -> color, as a list of fixed points with straight lines between them
-  function points(c, m){
-    const main = hx(c === 'w' ? col.pieceW : col.pieceB), second = hx(c === 'w' ? col.pieceWL : col.pieceBL);
+  function points(c, m, two){   // two: the color a gradient fades to
+    const main = hx(col['piece' + c.toUpperCase() + (two ? 2 : '')]), second = hx(c === 'w' ? col.pieceWL : col.pieceBL);
     const p = [], out = m.line == null ? null : m.detail == null ? second : mix(main, [0, 0, 0], .55);
     if (out){
       const lo = m.line + (m.body - m.line) * .4;
@@ -23,7 +23,7 @@ const PieceColors = (() => {
     return p;
   }
   function paint(key){
-    const o = maps[key], p = points(key.slice(-1), o.m), t = [[], [], []];
+    const o = maps[key], p = points(o.c, o.m, o.two), t = [[], [], []];
     for (let i = 0; i < N; i++){
       const L = i * 255 / (N - 1);
       let k = 1; while (k < p.length - 1 && p[k][0] < L) k++;
@@ -63,15 +63,15 @@ const PieceColors = (() => {
       return r;
     });
   }
-  function filter(set, c){   // the CSS filter for one side of one set
-    const key = set.replace(/[^\w-]/g, '') + '-' + c;
+  function filter(set, c, two){   // the CSS filter for one side of one set
+    const key = set.replace(/[^\w-]/g, '') + '-' + c + (two ? 2 : '');
     if (!maps[key]){
       if (!host){ host = document.createElementNS(NS, 'svg'); host.setAttribute('width', 0); host.setAttribute('height', 0); host.setAttribute('aria-hidden', 'true'); host.style.position = 'absolute'; document.body.appendChild(host); }
       const el = document.createElementNS(NS, 'filter'); el.id = 'pcol-' + key; el.setAttribute('color-interpolation-filters', 'sRGB');
       const lum = '.2126 .7152 .0722 0 0 ';
       el.innerHTML = '<feColorMatrix type="matrix" values="' + lum + lum + lum + '0 0 0 1 0"/><feComponentTransfer><feFuncR type="table"/><feFuncG type="table"/><feFuncB type="table"/></feComponentTransfer>';
       host.appendChild(el);
-      maps[key] = {el, m: c === 'w' ? {body:255, line:0, detail:null} : {body:0, line:null, detail:255}};
+      maps[key] = {el, c, two, m: c === 'w' ? {body:255, line:0, detail:null} : {body:0, line:null, detail:255}};
       paint(key);
       measure(set, c).then(m => { if (m){ maps[key].m = m; paint(key); } }).catch(() => {});
     }
@@ -80,10 +80,14 @@ const PieceColors = (() => {
   return {
     maps, filter,
     update(s){   // called by applySettings
-      col = s; html.classList.toggle('pcol', !!s.pieceTint);
+      col = s; html.classList.toggle('pcol', !!s.pieceTint); html.classList.toggle('pgrad', !!(s.pieceTint && s.pieceGrad));
+      if (s.pieceTint && s.pieceGrad){   // the second color lies over the first, behind a mask
+        html.style.setProperty('--pfade', gradOf(s.pieceDir, '#0000 15%', '#000 85%'));
+        for (const c of ['W', 'B']) html.style.setProperty('--piece' + c + 'G', gradOf(s.pieceDir, s['piece' + c] + ' 15%', s['piece' + c + 2] + ' 85%'));
+      }
       for (const k of ['pieceW', 'pieceWL', 'pieceB', 'pieceBL']) html.style.setProperty('--' + k, s[k]);
-      if (s.pieceTint) for (const k in maps) paint(k);
+      if (s.pieceTint) for (const k in maps) if (!maps[k].two || s.pieceGrad) paint(k);
     },
-    mark(el, set, c){ if (col && col.pieceTint) el.style.setProperty('--pcol', filter(set, c)); }
+    mark(el, set, c){ if (col && col.pieceTint) el.style.setProperty('--pcol', filter(set, c)); if (col && col.pieceTint && col.pieceGrad) el.style.setProperty('--pcol2', filter(set, c, true)); }
   };
 })();

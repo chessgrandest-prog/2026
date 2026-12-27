@@ -9,15 +9,15 @@
   const html = document.documentElement, home = () => ({ puz: 'puzzle', train: 'drill', ana: 'analysis', edit: 'editor' })[mode] || 'game';
 
   // ----- shared parts -----
-  function page(id, title, line) {
+  function page(id, title, line, back, to) {   // back, to: a way back of its own, when that is not the board
     const root = el('div', 'pgPage'), wrap = el('div', 'pgWrap'), head = el('header', 'pgTitle'), words = el('div'), body = el('div', 'pgBody');
     root.id = id; root.hidden = true; root.append(wrap); wrap.append(head, body);
     words.append(el('h2', '', title), el('p', '', line));
-    head.append(words, button('pgBack', 'Back to the board', () => window.blBoard()));
+    head.append(words, button('pgBack', back || 'Back to the board', () => to ? window.blGo(to) : window.blBoard()));
     document.body.append(root);
-    return { root, head, body };
+    return { root, head, body, to };
   }
-  const show = p => { closeDrawer(); p.head.querySelector('.pgBack').textContent = window.blBoard.text(); p.root.hidden = false; html.classList.add('blpage'); };
+  const show = p => { closeDrawer(); if (!p.to) p.head.querySelector('.pgBack').textContent = window.blBoard.text(); p.root.hidden = false; html.classList.add('blpage'); };
   // Goes to the board in the wanted mode, then runs the pick. A game in progress asks first; "Keep playing" puts the address back.
   function enter(where, want, then) {
     window.blGo(where);
@@ -64,9 +64,10 @@
     ['surv', 'Borrowed Time', 'Solving buys seconds, mistakes cost them. The clock always wins.', [['+4', .3, 2.4, .3, .6], ['\u221210', 2, .6, 2, 2.4]]],
     ['grave', 'Puzzle Graveyard', 'Every puzzle you got wrong comes back for you.', [['\u2020', 1.5, 1.2], ['p', 0, 3, 0, 3, 'show'], ['n', 3, 3, 3, 3, 'show']]],
     ['battle', 'Puzzle Battle', 'Race a friend through the same puzzles.', [['N', 0, 3, 0, 0], ['n', 3, 3, 3, 1]]],
+    ['royale', 'Puzzle Royale', 'Up to ten players, one puzzle at a time. The slowest is out.', [['N', 0, 0], ['B', 1.5, 0], ['R', 3, 0, 3, 0, 'eaten'], ['p', 0, 3, 0, 1], ['p', 1.5, 3, 1.5, 1], ['p', 3, 3]]],
     ['themes', 'Puzzle themes', 'Pick one thing you are bad at. Forks, pins, back rank, all of it.', [['N', 1, 3, 2, 1], ['q', 3, 0], ['r', 1, 0]]],
-    ['puzzle-openings', 'By opening', 'Traps and tactics from the openings you play. Or lose to.', [['P', 1, 3, 1, 1], ['p', 2, 0, 2, 2], ['B', 3, 3, 0, 0]]],
-    ['puzzle-stats', 'Your stats', 'What you are good at, what beats you, and by how much.', [['#', 0, 3, 0, 2], ['#', 1, 3, 1, 1], ['#', 2, 3, 2, 2], ['#', 3, 3, 3, 0]]]
+    ['winning', 'Who is winning?', 'A position, five seconds, one guess.', [['K', 0, 3], ['?', 1.5, 1.2], ['k', 3, 0]]],   // js/modes.js. By opening and Your stats are tabs, so they have no card
+    ['knight-paths', 'Knight paths', 'The shortest route to the star, against the clock.', [['N', 0, 3, 1, 1], ['\u2605', 3, 0]]]
   ];
   let digging = false;
   $('puzKind').addEventListener('change', () => { if (!digging) graveOnly = null; }, true);
@@ -82,7 +83,7 @@
     if (mode !== 'puz') enter('puzzle', 'puz', () => {});
   }
   function openPuzzles(kind) {
-    if (kind === 'themes' || kind.startsWith('puzzle-')) return window.blGo(kind);
+    if (kind === 'themes' || kind === 'royale' || kind.startsWith('puzzle-') || PAGED[kind]) return window.blGo(kind);
     if (mode === 'puz') {
       window.blGo('puzzle');
       if (kind !== puzKind) set('puzKind', kind);
@@ -92,7 +93,9 @@
     if (kind !== puzKind) set('puzKind', kind);   // before the board opens, so it does not load a puzzle of the old kind first
     enter('puzzle', 'puz', () => {});
   }
+  const PAGED = { winning: 'win', 'knight-paths': 'knight' };   // modes with a page of their own, and where their score is kept
   function bestOf(kind) {
+    if (PAGED[kind]) { const s = window.blRace.part(PAGED[kind]).best; return s ? 'Your best: ' + s : 'Not played yet'; }
     if (kind === 'classic') return 'Your rating: ' + puzStats.rating;
     if (xIs(kind)) return XRUNS[kind].best();
     if (kind !== 'rush' && kind !== 'arm') return '';
@@ -140,23 +143,35 @@
     enter('drill', 'train', () => trEndStart(id));
   }
   function drawEndgames() {
-    const done = TR_END.filter(solved).length, bar = el('div', 'pgTools'), box = el('div');
-    bar.append(searchBox('Find an endgame: a name, a piece or a difficulty', endFind, v => { endFind = v; box.replaceChildren(...endCards()); }), button('primary', 'Surprise me', () => playEndgame('random')), segment('Show', [['all', 'All'], ['open', 'Not solved yet']], filter, v => { filter = v; drawEndgames(); }),
+    const done = TR_END.filter(solved).length, bar = el('div', 'pgTools pgOpnTools'), box = el('div');
+    bar.append(searchBox('Find an endgame: a name, a piece or a difficulty', endFind, v => { endFind = v; box.replaceChildren(...endCards()); }), button('primary', 'Surprise me', () => playEndgame('random')), button('', 'Set up your own', () => blEnds.make()), segment('Show', [['all', 'All'], ['open', 'Not solved yet']], filter, v => { filter = v; drawEndgames(); }),
       el('span', 'pgCount', done + ' of ' + TR_END.length + ' solved'), meter(done, TR_END.length));
-    box.append(...endCards()); E2.body.replaceChildren(resume('end'), bar, box);
+    box.append(...endCards()); E2.body.replaceChildren(resume('end'), againstClock(), bar, box);
+  }
+  function againstClock() {   // two modes with a page of their own (js/modes.js, js/on-time.js)
+    const row = el('div', 'pgClock'), S2 = window.blRace.part('speed'), t = window.blRace.part('time'), n = Object.keys(S2).length, won = (t.w || []).reduce((a, b) => a + b, 0);
+    for (const [to, name, words, note, art] of [
+      ['speedrun', 'Endgame speedrun', 'Mate a lone king as fast as you can.', n ? many(n, 'course') + ' finished' : 'No times yet', [['R', 0, 3, 0, 1], ['k', 2, 1], ['\u23F1', 2.4, 2.4]]],
+      ['on-time', 'Win on time', 'You are lost. Make the bot run out of time first.', won ? 'Flagged it ' + (won === 1 ? 'once' : won + ' times') : 'Not tried yet', [['K', 0, 3], ['q', 2, 1, 1, 2], ['\u23F1', 2.4, 0]]]]) {
+      const b = button('pgCard', undefined, () => window.blGo(to)), d = el('div'); d.append(el('strong', '', name), el('span', '', words), el('em', '', note)); b.append(window.blMini(art), d); window.blMiniPlay(b); row.append(b);
+    }
+    const sec = el('section', 'pgSec'); sec.append(row); return sec;
   }
   function endCards() {
-    const parts = [];
-    for (const lvl of TR_LEVELS) {
-      const all = TR_END.filter(p => p.lvl === lvl), list = all.filter(p => (filter !== 'open' || !solved(p)) && finds(endFind, endText(p)));
+    const parts = [], own = blEnds.list();
+    for (const lvl of own.length ? ['Yours', ...TR_LEVELS] : TR_LEVELS) {
+      const all = lvl === 'Yours' ? own : TR_END.filter(p => p.lvl === lvl), list = all.filter(p => (filter !== 'open' || !solved(p)) && finds(endFind, endText(p)));
       if (!list.length) continue;
       const sec = el('section', 'pgSec'), head = el('div', 'pgSecHead'), grid = el('div', 'pgBigs');
-      head.append(el('h3', '', lvl), el('span', 'pgCount', all.filter(solved).length + ' of ' + all.length), button('', 'Random ' + lvl.toLowerCase(), () => playEndgame('random:' + lvl)));
+      head.append(el('h3', '', lvl === 'Yours' ? 'Your own' : lvl), el('span', 'pgCount', all.filter(solved).length + ' of ' + all.length), lvl === 'Yours' ? '' : button('', 'Random ' + lvl.toLowerCase(), () => playEndgame('random:' + lvl)));
       for (const p of list) {
         const b = button('pgBig' + (solved(p) ? ' done' : ''), undefined, () => playEndgame(p.id)), t = el('div'), s = trSave.end[p.id];
         t.append(el('strong', '', p.name), el('span', '', goal(p) + ' as ' + (p.side === 'w' ? 'White' : 'Black')),
-          el('em', '', solved(p) ? '\u2713 Solved in ' + many(s.best, 'move') : s && s.tries ? many(s.tries, 'try').replace('trys', 'tries') + ', not solved yet' : ''));
-        b.append(board(fromFen(p.fen).b, p.side === 'b'), t); grid.append(b);
+          el('em', '', solved(p) ? '\u2713 Solved in ' + many(s.best, 'move') : s && s.tries ? many(s.tries, 'try').replace('trys', 'tries') + ', not solved yet' : p.own && !p.sure ? 'The goal is the engine\u2019s opinion, not proof' : ''));
+        b.append(board(fromFen(p.fen).b, p.side === 'b'), t);
+        if (!p.own) { grid.append(b); continue; }
+        const box = el('div', 'pgOwn'), del = button('pgDel', 'Delete', async () => { if (await confirmDialog({ title: 'Delete this endgame?', text: p.name, ok: 'Delete', cancel: 'Keep it', danger: true })) { blEnds.remove(p.id); drawEndgames(); } });
+        del.setAttribute('aria-label', 'Delete ' + p.name); box.append(b, del); grid.append(box);
       }
       sec.append(head, grid); parts.push(sec);
     }
@@ -167,7 +182,7 @@
   // ----- Openings -----
   const O = page('pgOpenings', 'Openings', 'Learn the book moves, so you can be lost on move 12 instead of move 4.');
   let level = 'all', color = 'all', asking = 0, opnFind = '';
-  const SIDES = [['w1', 'As White: 1. e4'], ['w2', 'As White: 1. d4'], ['w3', 'As White: other first moves'], ['e', 'As Black against 1. e4'], ['d', 'As Black against 1. d4'], ['t', 'Traps'], ['odd', 'Dubious, but funny']];
+  const SIDES = [['own', 'Your own'], ['w1', 'As White: 1. e4'], ['w2', 'As White: 1. d4'], ['w3', 'As White: other first moves'], ['e', 'As Black against 1. e4'], ['d', 'As Black against 1. d4'], ['t', 'Traps'], ['odd', 'Dubious, but funny']];
   const part = o => o.odd ? 'odd' : o.slot !== 'w' ? o.slot : { e4: 'w1', d4: 'w2' }[o.lines[0].pgn.split(' ')[0]] || 'w3';   // the section an opening is listed in. o.odd holds the honest warning.
   // the same opening on the Puzzles page: the file in puzzles/openings, and a variation where the opening is only a part of it
   const TACTICS = { kia: ['Kings_Indian_Attack'], caro: ['Caro-Kann_Defense'], italian: ['Italian_Game'], scotch: ['Scotch_Game'], vienna: ['Vienna_Game'], ruy: ['Ruy_Lopez'], kingsgambit: ['Kings_Gambit_Accepted'],
@@ -181,7 +196,8 @@
   }
   const pictures = new Map();
   function picture(o, list) {   // the position most lines pass through; for traps, the end of the first one
-    if (!pictures.has(o.id)) {
+    if (o.own || !pictures.has(o.id)) {   // your own lines change
+      if (!o.own && list.some(x => !x.own)) list = list.filter(x => !x.own);
       let at = list.map(x => x.root), k = 0;
       if (o.slot === 't') k = 99;
       else for (; k < 10; k++) {
@@ -215,6 +231,7 @@
     if (num) return all.filter(x => at(x, 2 * num[1] - 2 + (num[2] === '.' ? 0 : 1)));
     const first = all.filter(x => at(x, 0)); return first.length ? first : all.filter(x => sans(x).some((m, k) => at(x, k)));
   }
+  const PLANS = ['alapin', 'anti-e4', 'benko', 'benoni', 'caro', 'colle', 'dragon', 'dutch', 'e5', 'english', 'french', 'grandprix', 'grunfeld', 'italian', 'kia', 'kid', 'kingsgambit', 'larsen', 'london', 'nimzo', 'pirc', 'qgd', 'queensgambit', 'ruy', 'scotch', 'semislav', 'sicilian', 'slav', 'stonewallw'];   // the openings with a position in openings/plans.json
   const opnText = o => [o.name, o.id, o.level, o.side === 'w' ? 'White' : 'Black', o.slot === 't' ? 'traps' : '', o.odd ? 'dubious funny joke gambits' : ''].join(' ');
   function search(q, all, groups) {   // whole openings, and single lines of the others
     const moves = byMoves(q, all);
@@ -239,6 +256,7 @@
     bar.append(searchBox('Find an opening, a line or moves, like 1. e4 c6', opnFind, v => { opnFind = v; box.replaceChildren(...opnCards(all, groups)); }), button('primary', 'Surprise me', () => playOpening('all', 'random')), how(),
       segment('Difficulty', ['All', ...TR_LEVELS].map(l => [l === 'All' ? 'all' : l, l]).filter(([l]) => l === 'all' || groups.some(o => o.level === l)), level, v => { level = v; drawOpenings(); }),
       segment('Your color', [['all', 'Both colors'], ['w', 'White'], ['b', 'Black']], color, v => { color = v; drawOpenings(); }),
+      button('pgQuiet', 'Add your own line', () => blOwn.edit()), button('pgQuiet', 'What now?', () => window.blGo('what-now')), button('pgQuiet', 'Find your opening', () => window.blGo('find-opening')),   // js/line-editor.js, js/what-now.js, js/opening-quiz.js
       el('span', 'pgCount', done + ' of ' + all.length + ' lines clean'), meter(done, all.length));
     box.append(...opnCards(all, groups)); O.body.replaceChildren(resume('opn'), bar, box, credit());
   }
@@ -285,14 +303,18 @@
     const wrap = el('div', 'pgOne'), left = el('div', 'pgOneBoard'), right = el('div', 'pgOneText'), black = o.side === 'b', acts = el('div', 'pgActs'), lines = el('div', 'pgLines');
     const show = b => left.replaceChildren(board(b, black)), start = () => picture(o, list), ok = list.filter(clean).length; show(start());
     const other = black ? 'w' : 'b', drill = { kind: 'drill', id: o.id }, tac = TACTICS[o.id], game = (side, book) => window.blPlay.against(side, { book });
-    acts.append(button('primary', 'Practise the lines', () => playOpening(o.name, 'random')), button('', 'Play it against the computer', () => game(o.side, drill)), button('', 'Let the computer play it', () => game(other, drill)));
+    acts.append(button('primary', 'Practise the lines', () => playOpening(o.name, 'random')), button('', 'Test the whole opening', () => enter('drill', 'train', () => blTest.start(o))), button('', 'Play it against the computer', () => game(o.side, drill)), button('', 'Let the computer play it', () => game(other, drill)));
     if (tac) acts.append(button('', 'Puzzles from this opening', () => window.blPuzzlePage.byOpening(...tac)));
+    if (PLANS.includes(o.id)) acts.append(button('', 'What now? The plan after it', () => { history.pushState({ opening: o.id }, '', '#what-now'); window.blGo('what-now', false); }));
     for (const x of list) {
       const b = lineButton(x);
       b.onmouseenter = b.onfocus = () => show(after(x, 99)); b.onmouseleave = b.onblur = () => show(start());
-      lines.append(b);
+      if (!x.own) { lines.append(b); continue; }
+      const row = el('div', 'pgLineOwn'), ed = button('', 'Edit', () => blOwn.edit({ line: x.own })); ed.setAttribute('aria-label', 'Edit ' + x.title); row.append(b, ed); lines.append(row);
     }
-    right.append(el('h3', '', o.name), el('p', '', o.about), o.odd ? el('p', 'pgWarn', 'Honest warning: ' + o.odd) : '', el('p', 'pgCount', o.level + '. You are ' + (black ? 'Black' : 'White') + '. ' + ok + ' of ' + many(list.length, 'line') + ' clean.'), meter(ok, list.length), acts, how(), lines);
+    lines.append(button('pgLine pgAdd', '+ Add your own line', () => blOwn.edit({ opening: o.id })));
+    const top = blTest.best(o.id);
+    right.append(el('h3', '', o.name), el('p', '', o.about), o.odd ? el('p', 'pgWarn', 'Honest warning: ' + o.odd) : '', el('p', 'pgCount', o.level + '. You are ' + (black ? 'Black' : 'White') + '. ' + ok + ' of ' + many(list.length, 'line') + ' clean.' + (top ? ' Test: ' + (top[0] ? 'passed' + (top[2] === 3 ? ' without a miss' : '') : 'best ' + many(top[1], 'right move')) + '.' : '')), meter(ok, list.length), acts, how(), lines);
     const guides = [...new Set(list.map(x => x.guide).filter(Boolean))];
     if (guides.length) right.append(window.blGuide(...guides));
     wrap.append(left, right);
@@ -306,7 +328,7 @@
   const parkDrill = () => { if (mode === 'train' && TR.view !== 'menu') trPark(); };   // the same as the Train page: Continue brings it back
   const PAGES = { puzzles: [P, () => puzzleTab('puzzles', drawPuzzles)], endgames: [E2, () => { parkDrill(); drawEndgames(); }], openings: [O, () => { parkDrill(); if (OPN_DATA) drawOpenings(); else load(); }] };
   window.blPages = {};
-  window.blPuzzlePage = { el, button, many, segment, meter, board, enter, dig, practice, openPuzzles, add: (name, draw) => { window.blPages[name] = () => { puzzleTab(name, draw); P.root.scrollTop = 0; show(P); }; if (location.hash === '#' + name) dispatchEvent(new PopStateEvent('popstate')); } };
+  window.blPuzzlePage = { el, button, many, segment, meter, board, enter, dig, practice, openPuzzles, page, show, playOpening, playEndgame, add: (name, draw) => { window.blPages[name] = () => { puzzleTab(name, draw); P.root.scrollTop = 0; show(P); }; if (location.hash === '#' + name) dispatchEvent(new PopStateEvent('popstate')); } };
   for (const [name, [p, draw]] of Object.entries(PAGES)) window.blPages[name] = () => { draw(); if (p.root.hidden) p.root.scrollTop = 0; show(p); };
 
   // the panel's way to the Puzzles page, for phones and the classic style, where there is no top menu

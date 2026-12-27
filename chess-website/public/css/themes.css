@@ -2,20 +2,35 @@
    The colors are in js/themes.js. */
 
 /* ----- picker ----- */
-#themeCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;padding:4px 0}
-#themeCards .thC{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:8px 8px 11px;text-align:left;white-space:normal;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s}
-#themeCards .thC:hover{border-color:var(--amber);transform:translateY(-2px)}
-#themeCards .thC.on{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
-#themeCards .thC:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-#themeCards b{font:650 .93rem/1.25 var(--font,system-ui,sans-serif);padding:0 3px}
-#themeCards small{font:400 .78rem/1.35 var(--font,system-ui,sans-serif);color:var(--muted);padding:0 3px}
+#themeCards,.thGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;padding:4px 0}
+:is(#themeCards,#myThemes) .thC{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:8px 8px 11px;text-align:left;white-space:normal;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s}
+:is(#themeCards,#myThemes) .thC:hover{border-color:var(--amber);transform:translateY(-2px)}
+:is(#themeCards,#myThemes) .thC.on{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+:is(#themeCards,#myThemes) .thC:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+:is(#themeCards,#myThemes) b{font:650 .93rem/1.25 var(--font,system-ui,sans-serif);padding:0 3px}
+:is(#themeCards,#myThemes) small{font:400 .78rem/1.35 var(--font,system-ui,sans-serif);color:var(--muted);padding:0 3px}
 .thP{display:flex;align-items:center;gap:10px;width:100%;height:74px;margin-bottom:7px;padding:10px;border-radius:8px;border:1px solid var(--tl);background:var(--tb)}
 .thB{flex:none;width:52px;height:52px;border-radius:3px;background:repeating-conic-gradient(var(--bd) 0 25%,var(--bl) 0 50%) 0 0/26px 26px}
 .thP>span{flex:1;min-width:0;display:grid;gap:6px;padding:8px;border-radius:6px;background:var(--tp);border:1px solid var(--tl)}
 .thP>span i{height:5px;border-radius:3px;background:var(--ti);width:85%}
 .thP>span i:nth-child(2){width:60%;opacity:.5}
 .thP>span i:nth-child(3){width:45%;height:8px;background:var(--ta)}
-@media (max-width:520px){#themeCards{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){#themeCards,.thGrid{grid-template-columns:1fr 1fr}}
+
+/* ----- your own, under them (js/my-themes.js) ----- */
+.mtHead{display:block;margin-bottom:6px;font-weight:550;font-size:.95rem}
+.mtCard{position:relative;display:flex;min-width:0}
+.mtCard .thC{flex:1}
+#myThemes :is(b,small){max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+#myThemes .thC small{padding-right:56px}
+#settings .mtEdit{position:absolute;right:8px;bottom:9px;margin:0;padding:4px 10px;border-radius:99px;font:600 .74rem/1.4 var(--font,system-ui,sans-serif);background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+#settings .mtEdit:hover{border-color:var(--amber)}
+.mtNew{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:128px;margin:0;padding:10px;border:1px dashed var(--muted);border-radius:12px;background:transparent;color:var(--ink);text-align:center;white-space:normal;cursor:pointer}
+.mtNew:hover{border-color:var(--amber)}
+.mtNew i{font:300 1.9rem/1 var(--font,system-ui,sans-serif);color:var(--acc-text)}
+#mtBar[hidden]{display:none}
+#mtBar b{overflow-wrap:anywhere}
+@media (max-width:700px){#mtBar{flex-direction:column;align-items:stretch}#mtBar .mtActs{display:grid;grid-template-columns:1fr 1fr}#mtBar .primary{grid-column:1/-1;grid-row:1}#mtBar button{margin:0}}
 
 /* ----- every theme ----- */
 html{background-image:var(--backdrop,none);background-attachment:fixed;background-size:cover}
@@ -47,13 +62,13 @@ html[data-theme="library"][data-ui="modern"] #board{border-radius:2px;box-shadow
 html[data-theme="library"] #blMain .t{border-radius:6px;border-left:6px solid var(--amber)}
 
 html[data-theme="terminal"]{--backdrop:repeating-linear-gradient(0deg,#3dff8a0a 0 1px,transparent 1px 4px),radial-gradient(80% 80% at 50% 40%,#0f3a2066,transparent)}
-html[data-theme="terminal"] :is(#blMain .t,.panel,.modal .box,.sGrp,#themeCards .thC,:is(#blLobby,#blThemes,#blVariants) button,.blChips button){border-radius:0}
+html[data-theme="terminal"] :is(#blMain .t,.panel,.modal .box,.sGrp,:is(#themeCards,#myThemes) .thC,.mtNew,:is(#blLobby,#blThemes,#blVariants) button,.blChips button){border-radius:0}
 html[data-theme="terminal"] #blMain h2::before{content:"> ";color:var(--amber)}
 html[data-theme="terminal"] #blMain h2::after{content:"_";color:var(--amber);animation:thBlink 1.1s steps(1) infinite}
 @keyframes thBlink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){html[data-theme="terminal"] #blMain h2::after{animation:none}}
 
-html[data-theme="newspaper"] :is(#blMain .t,.panel,.modal .box,.sGrp,#themeCards .thC,:is(#blLobby,#blThemes,#blVariants) button,.blChips button){border-radius:0;box-shadow:none}
+html[data-theme="newspaper"] :is(#blMain .t,.panel,.modal .box,.sGrp,:is(#themeCards,#myThemes) .thC,.mtNew,:is(#blLobby,#blThemes,#blVariants) button,.blChips button){border-radius:0;box-shadow:none}
 html[data-theme="newspaper"] #blMain h2{border-block:3px double var(--ink);padding:.12em 0 .16em;text-align:center;font-size:clamp(2.4rem,7vw,4.6rem);line-height:1.1}
 html[data-theme="newspaper"] #blMain h2+p{text-align:center;font-style:italic;margin-top:10px}
 html[data-theme="newspaper"] #blMain .t:is(:hover,:focus-visible){transform:none;box-shadow:inset 0 0 0 2px var(--ink)}
@@ -63,3 +78,76 @@ html[data-theme="bubblegum"]{--backdrop:radial-gradient(circle,#ffffffb0 0 7px,t
 html[data-theme="bubblegum"]{background-size:64px 64px;background-position:0 0,32px 32px}
 html[data-theme="bubblegum"] :is(#blMain .t,.panel,.modal .box,.sGrp){border-radius:26px}
 html[data-theme="bubblegum"][data-ui="modern"] #board{border-radius:14px;box-shadow:0 0 0 6px #fff,0 0 0 8px #f3a9c8,0 16px 36px #d76aa640}
+
+/* ----- gradients (Settings, Board and pieces) ----- */
+/* --lightG and --darkG only exist while a gradient is on. Each square shows its own piece of it, or the whole of it */
+.sq.lt,.ac.lt,.lbSq{--sqg:var(--lightG,none)}
+.sq.dk,.ac.dk,.lbSq.dk{--sqg:var(--darkG,none)}
+html[data-bgrad="board"] :is(.sq,.ac,.lbSq){--sqs:calc(var(--n,8)*100%) calc(var(--n,8)*100%);--sqp:calc(var(--cx,0)*100%/(var(--n,8) - 1)) calc(var(--cy,0)*100%/(var(--n,8) - 1))}
+html[data-bgrad="board"] #altBoard.fp{--n:14}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(8n+1){--cx:0}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(8n+2){--cx:1}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(8n+3){--cx:2}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(8n+4){--cx:3}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(8n+5){--cx:4}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(8n+6){--cx:5}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(8n+7){--cx:6}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(8n+8){--cx:7}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(n+1){--cy:0}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(n+9){--cy:1}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(n+17){--cy:2}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(n+25){--cy:3}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(n+33){--cy:4}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(n+41){--cy:5}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(n+49){--cy:6}
+html[data-bgrad="board"] :is(.sq,.lbSq,.ck>.ac):nth-child(n+57){--cy:7}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+1){--cx:0}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+2){--cx:1}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+3){--cx:2}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+4){--cx:3}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+5){--cx:4}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+6){--cx:5}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+7){--cx:6}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+8){--cx:7}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+9){--cx:8}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+10){--cx:9}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+11){--cx:10}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+12){--cx:11}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+13){--cx:12}
+html[data-bgrad="board"] .fp>.ac:nth-child(14n+14){--cx:13}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+1){--cy:0}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+15){--cy:1}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+29){--cy:2}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+43){--cy:3}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+57){--cy:4}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+71){--cy:5}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+85){--cy:6}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+99){--cy:7}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+113){--cy:8}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+127){--cy:9}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+141){--cy:10}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+155){--cy:11}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+169){--cy:12}
+html[data-bgrad="board"] .fp>.ac:nth-child(n+183){--cy:13}
+html[data-bgrad] .sq.lt .co{color:color-mix(in srgb,var(--dark) 55%,#000)}html[data-bgrad] .sq.dk .co{color:color-mix(in srgb,var(--light) 60%,#fff)}   /* the corners fade too */
+/* boards drawn in one go, and the little boards on theme cards: dark below, light on top behind a checkered mask */
+html[data-bgrad] .pgBoard{--g1:var(--lightG);--g2:var(--darkG);--gt:12.5%;--gc:25%;background:var(--g2) 0 0/var(--gt) var(--gt)}
+html[data-bgrad="board"] .pgBoard{--gt:100%}
+.thB.grad{background:var(--g2) 0 0/var(--gt) var(--gt)}
+html[data-bgrad] .pgBoard,.thB.grad{isolation:isolate}
+html[data-bgrad] .pgBoard::before,.thB.grad::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:var(--g1) 0 0/var(--gt) var(--gt);-webkit-mask:repeating-conic-gradient(#0000 0 25%,#000 0 50%) 0 0/var(--gc) var(--gc);mask:repeating-conic-gradient(#0000 0 25%,#000 0 50%) 0 0/var(--gc) var(--gc)}
+.thB.grad{position:relative;--gc:50%}
+/* pieces: the art twice, once in each color, the second one behind a mask */
+html.pgrad .pc.svg.tc[data-c]{filter:none;background-size:0 0}
+html.pgrad .pc.svg.tc[data-c]::before,html.pgrad .pc.svg.tc[data-c]::after{content:"";position:absolute;inset:0;background:inherit;background-size:var(--pz,94%);filter:var(--pcol,none);pointer-events:none}
+html.pgrad .pc.svg.tc[data-c]::after{filter:var(--pcol2,var(--pcol,none));-webkit-mask:var(--pfade);mask:var(--pfade)}
+html.pgrad .pc.tc[class]:not(.svg):is(.w,.b){background:var(--pieceWG);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;paint-order:normal}
+html.pgrad .pc.b.tc[class]:not(.svg){background-image:var(--pieceBG)}
+html[data-ownpage]{--backdrop:none!important}
+#inkWarn :is(b,small){color:var(--warn)}#settings #inkFix{background:var(--warn);color:var(--panel);border-color:transparent}   /* these must be readable when nothing else is */
+@media (max-width:700px){.sRow:has(.gradCtl){flex-direction:column;align-items:stretch}.gradCtl select{flex:1}}
+/* the pieces you drew (js/my-pieces.js) */
+.mpCard{position:relative;display:flex;flex-direction:column;gap:5px;min-width:0}.mpCard .pt{width:100%;margin:0}
+.mpCard .pt>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#settings .mpEdit{margin:0;padding:4px 10px;font-size:.78rem}
+#settings .mpNew{min-height:78px;font-size:.8rem}

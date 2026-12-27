@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { handleApi } from './accounts.js';
-import { schedule, standings, pairArena } from './tour-rules.js';
+import { schedule, standings, pairArena, puzzleTable, highlights } from './tour-rules.js';
 
 const BEFORE = ['schema.sql', 'google.sql', 'games.sql', 'games2.sql', 'games3.sql', 'progress.sql', 'admin.sql', 'recovery.sql', 'lookup.sql', 'logins.sql'];
 const SEC = 1000, MIN = 60 * SEC, real = Date.now;
@@ -21,10 +21,11 @@ function start(files) {
     return st;
   };
   const batch = list => Promise.all(list.map(s => s.run()));   // nothing can come in between, like D1
-  const HUB = { idFromName: () => 1, get: () => ({ fetch: async (url, o) => { const b = JSON.parse(o.body); if (b.msg) sent.push(b); return Response.json({ sent: (b.to || []).length }); } }) };
-  env = { DB: { prepare, batch }, HUB };
+  const HUB = { idFromName: () => 1, get: () => ({ fetch: async (url, o) => { const b = JSON.parse(o.body); if (url.endsWith('/seen')) return Response.json([]); if (b.msg) sent.push(b); return Response.json({ sent: (b.to || []).length }); } }) };
+  const ASSETS = { fetch: async url => new Response(readFileSync(new URL('../public' + new URL(url).pathname, import.meta.url))) };
+  env = { DB: { prepare, batch }, HUB, ASSETS };
 }
-beforeEach(() => start([...BEFORE, 'tournaments.sql']));
+beforeEach(() => start([...BEFORE, 'tournaments.sql', 'puzzle-tournaments.sql']));
 afterEach(() => { Date.now = real; });
 
 async function player(name) {
@@ -217,4 +218,77 @@ test('deleting an account in the middle, and a site where the database step was 
   start(BEFORE); const eve = await player('eve');
   assert.equal((await eve.get('/api/tournaments')).status, 503); assert.equal((await eve.post('/api/games/beat', { gid: 'ABCDEF123', color: 'w', opp: 'nobody' })).status, 404);
   assert.equal((await eve.post('/api/delete-account')).status, 200);
+});
+
+// ----- puzzle races -----
+const race = o => ({ kind: 'puzzle', mins: 10, open: true, ...o });
+test('a puzzle race: the same puzzles for everybody, and not before the start', async () => {
+  const [ann, bob, cat] = await crowd(['ann', 'bob', 'cat']), id = await ann.make(race()); await bob.t(id, 'join');
+  assert.equal((await bob.get(`/api/tournaments/${id}/puzzles`)).status, 409); assert.equal((await bob.post(`/api/tournaments/${id}/solve`, { marks: '1' })).status, 409);
+  assert.equal(lite.prepare('SELECT rated FROM tours').get().rated, 0);
+  let t = await ann.t(id, 'start'); assert.equal(t.status, 'on'); assert.equal(t.began, now + 8 * SEC); assert.equal(t.ends - t.began, 10 * MIN);
+  const [p, q] = [(await ann.get(`/api/tournaments/${id}/puzzles`)).body, (await bob.get(`/api/tournaments/${id}/puzzles`)).body];
+  assert.equal(p.list.length, 90); assert.deepEqual(p.list, q.list); assert.equal(new Set(p.list.map(x => x.id)).size, 90); assert.ok(p.list[0].rating < 600 && p.list[89].rating > 2400); assert.ok(p.list[0].moves.length > 1 && p.list[0].themes.length);
+  assert.equal((await cat.get(`/api/tournaments/${id}/puzzles`)).status, 409); assert.equal((await (await player()).get(`/api/tournaments/${id}/puzzles`)).status, 401);
+  now += 8 * SEC; const solve = (who, marks, last, more) => who.post(`/api/tournaments/${id}/solve`, { marks, last, ...more });
+  assert.equal((await solve(ann, '1'.repeat(30), 100)).status, 400);   // thirty in no time
+  now += MIN; assert.equal((await solve(ann, '1101', 55000)).status, 200); assert.equal((await solve(bob, '111', 50000)).status, 200);
+  assert.equal((await solve(ann, '1111', 55000)).status, 400);   // no taking back a mistake
+  assert.equal((await solve(ann, '110', 40000)).status, 400);
+  t = await cat.t(id, 'join'); assert.deepEqual(t.table.map(r => [r.name, r.place, r.solved, r.missed]), [['bob', 1, 3, 0], ['ann', 2, 3, 1], ['cat', 3, 0, 0]]);
+  assert.deepEqual((await ann.get(`/api/tournaments/${id}/puzzles`)).body.marks, '1101');   // a reload goes on where it was
+  now = t.ends - 1000; await solve(ann, '11011', 9 * MIN); now += 11 * SEC; assert.equal((await solve(bob, '1111', 99 * MIN)).status, 200);   // on its way when the time ran out
+  assert.equal((await bob.t(id)).table.find(r => r.name === 'bob').last, 10 * MIN);
+  now += 6 * SEC; t = await ann.t(id); assert.equal(t.status, 'done'); assert.deepEqual(t.table.map(r => r.name), ['bob', 'ann', 'cat']); assert.deepEqual(t.facts.streak, { a: 'bob', n: 4 });
+  assert.equal((await solve(ann, '110111', 1)).status, 409);
+  const past = (await ann.get('/api/tournaments')).body.past[0]; assert.deepEqual(past.winners, ['bob']); assert.equal(past.place, 2); assert.equal(past.kind, 'puzzle');
+});
+test('a puzzle race ends early when everybody has stopped, and is off when nobody tried', async () => {
+  const [ann, bob] = await crowd(['ann', 'bob']), id = await ann.make(race({ mins: 5 })); await bob.t(id, 'join'); await ann.t(id, 'start'); now += 30 * SEC;
+  await ann.t(id, 'solve', { marks: '11', last: 9000, done: true }); assert.equal((await ann.t(id)).status, 'on');
+  await ann.t(id, 'solve', { marks: '1111', last: 9000 }); assert.equal((await ann.t(id)).table[0].solved, 2);   // stopped is stopped
+  assert.equal((await bob.t(id, 'solve', { marks: '1', last: 9000, done: true })).status, 'done');
+  const two = await ann.make(race({ mins: 5 })); await ann.t(two, 'start'); now += 6 * MIN; assert.equal((await ann.t(two)).status, 'off');
+  const late = await ann.make(race({ starts: now + MIN })); now += 17 * MIN; assert.equal((await ann.t(late)).status, 'off');
+  const cut = await ann.make(race()); await ann.t(cut, 'start'); now += MIN; await ann.t(cut, 'solve', { marks: '1', last: 5 }); assert.equal((await ann.t(cut, 'cancel')).status, 'done');
+});
+test('puzzle races: bad requests, and a database without their tables', async () => {
+  const [ann] = await crowd(['ann']); assert.equal((await ann.post('/api/tournaments', { name: 'Race', ...race({ mins: 7 }) })).status, 400);
+  start([...BEFORE, 'tournaments.sql']); const [bob] = await crowd(['bob']), r = await bob.post('/api/tournaments', { name: 'Race', ...race() });
+  assert.equal(r.status, 503); assert.match(r.body.error, /puzzle-tournaments\.sql/); await bob.make({}); assert.equal((await bob.get('/api/tournaments')).body.live.length, 1);   // the other kinds do not notice
+});
+test('the order of a puzzle race', () => {
+  const S = (user_id, solved, missed, last_ms) => ({ user_id, solved, missed, last_ms, marks: '' }), t = puzzleTable(P(1, 2, 3, 4, 5, 6), [S(1, 5, 2, 9), S(2, 5, 1, 99), S(3, 5, 1, 50), S(5, 0, 3, 0), S(6, 5, 1, 50)]);
+  assert.deepEqual(t.map(r => [r.uid, r.place]), [[3, 1], [6, 1], [2, 3], [1, 4], [5, 5], [4, 6]]);
+});
+
+// ----- the podium -----
+const H = (w, b, res, at, plies, wr, br) => ({ ...G(w, b, res, at), plies, w_before: wr, b_before: br });
+test('facts for the podium: longest game, biggest upset, best run', () => {
+  const t = { kind: 'round' }, f = highlights(t, P(1, 2, 3), [H(1, 2, '1-0', 1, 41), H(3, 1, '1-0', 2, 90), H(1, 3, '1/2-1/2', 3, 120), H(2, 3, '0-1', 4, 9), { ...G(1, 2, '1-0', 5, 'noshow'), plies: null }], new Map([[1, 1500], [3, 1200]]));
+  assert.deepEqual(f.longest, { a: 1, b: 3, draw: true, moves: 60 }); assert.deepEqual(f.quickest, { a: 3, b: 2, moves: 5 }); assert.deepEqual(f.upset, { a: 3, b: 1, gap: 300 }); assert.equal(f.streak, undefined);
+  const g = highlights(t, P(1, 2, 3), [H(1, 2, '1-0', 1, 41), H(1, 3, '1-0', 2, 41), H(2, 3, '1-0', 3, 41), H(1, 2, '1-0', 4, 41), H(3, 1, '1-0', 5, 41), H(2, 3, '1-0', 6, 41)]);
+  assert.deepEqual(g.upset, { a: 3, b: 1, places: [3, 1] }); assert.deepEqual(g.streak, { a: 1, n: 3 }); assert.deepEqual(highlights(t, P(1, 2), []), {});
+});
+test('a finished tournament shows them with names', async () => {
+  const all = await crowd(['ann', 'bob']), [ann, bob] = all, id = await ann.make({}); await bob.t(id, 'join'); await ann.t(id, 'start'); await play(id, ann, all, 'w');
+  const t = await bob.t(id); assert.equal(t.status, 'done'); assert.equal(t.facts.longest.moves, 15); assert.deepEqual(new Set([t.facts.longest.a, t.facts.longest.b]), new Set(['ann', 'bob']));
+});
+
+test('a rematch: one for everybody, same rules, only once', async () => {
+  const all = await crowd(['ann', 'bob', 'cat', 'eve']), [ann, bob, cat, eve] = all, id = await ann.make({ open: true, variant: 'koth' }); await bob.t(id, 'join'); await cat.t(id, 'join');
+  assert.equal((await bob.post(`/api/tournaments/${id}/again`)).status, 409);   // not over yet
+  await ann.t(id, 'start'); await play(id, ann.t && (await ann.t(id)).game ? ann : bob, all, 'w'); await ann.t(id, 'remove', { name: 'cat' }); await ann.post(`/api/tournaments/${id}/cancel`);   // over already when ann and bob had just played
+  assert.equal((await bob.t(id)).status, 'done'); assert.equal((await bob.t(id)).again, undefined);
+  assert.equal((await eve.post(`/api/tournaments/${id}/again`)).status, 403); assert.equal((await cat.post(`/api/tournaments/${id}/again`)).status, 403);
+  sent = []; const r = await bob.t(id, 'again'); assert.equal(r.name, 'Friday Fights 2'); assert.equal(r.variant, 'koth'); assert.equal(r.open, true); assert.equal(r.status, 'new'); assert.equal(r.mine, true); assert.equal(r.joined, true); assert.match(r.id, /^[A-Z2-9]{8}$/);
+  assert.deepEqual(sent.filter(m => m.msg.what === 'again').map(m => [m.to, m.msg.id, m.msg.by, m.msg.of]), [[[ann.id], r.id, 'bob', id]]);
+  assert.deepEqual((await ann.t(id)).again, { id: r.id, by: 'bob', n: 1, status: 'new', me: false });
+  const s = await ann.t(id, 'again'); assert.equal(s.id, r.id); assert.equal(s.joined, true); assert.equal(s.mine, false); assert.equal((await bob.t(id)).again.n, 2); assert.equal((await ann.t(id)).again.me, true);
+  await bob.t(r.id, 'cancel'); assert.equal((await ann.t(id)).again, undefined); const q = await ann.t(id, 'again'); assert.notEqual(q.id, r.id); assert.equal(q.mine, true);   // that one was called off
+});
+test('a rematch of a puzzle race gets new puzzles', async () => {
+  const [ann, bob] = await crowd(['ann', 'bob']), id = await ann.make(race()); await bob.t(id, 'join'); await ann.t(id, 'start'); now += 60 * SEC; await ann.t(id, 'solve', { marks: '11', last: 9000 }); await ann.t(id, 'cancel');
+  const [x, y] = await Promise.all([ann.t(id, 'again'), bob.t(id, 'again')]); assert.equal(x.id, y.id); assert.equal(x.kind, 'puzzle'); assert.equal((await ann.t(x.id)).table.length, 2);
+  const lists = lite.prepare('SELECT list FROM tour_puzzles').all(); assert.equal(lists.length, 2); assert.notEqual(lists[0].list, lists[1].list);
 });

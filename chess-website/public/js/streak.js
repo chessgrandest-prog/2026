@@ -28,7 +28,7 @@
   }
 
   // ----- what counts -----
-  const hit = () => { C.hit(); draw(); };
+  const hit = window.blStreakHit = () => { C.hit(); draw(); };   // js/modes.js calls it too
   const ended = onGameEnd;   // computer, online, one screen, Lichess: ten moves each, or a checkmate
   onGameEnd = function () { const real = log.length >= C.PLIES || !!log.length && /#/.test(log[log.length - 1].san), r = ended.apply(this, arguments); if (real) hit(); return r; };
   const kept = altKeep;   // checkers and 4-player chess

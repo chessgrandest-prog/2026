@@ -1,0 +1,30 @@
+/* Take-your-time games (js/slow.js). The page uses the shared parts of css/pages.css and css/lessons.css */
+.slTop{margin-bottom:22px}
+.pgPage .slCard{align-items:center}.slCard .pgBoard{width:118px}
+.slCard strong{overflow-wrap:anywhere}
+.slAsk{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;padding:14px 18px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--card) 75%,transparent)}
+.slAsk:has(.primary){border-color:var(--amber)}
+.slAsk b,.slAsk span{display:block}.slAsk b{font-size:1.1rem}.slAsk span{margin-top:3px;color:var(--muted);font-size:.93rem;line-height:1.4}.slAsk .pgActs{flex:none;margin:0}
+.slAsk+.pgSec{margin-top:28px}
+.slForm{display:grid;gap:20px;max-width:640px}
+.slField{display:grid;gap:8px;min-width:0;justify-items:start}.slField small{color:var(--muted);font-size:.93rem;line-height:1.45}
+.slField select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--ink);font:500 1rem var(--ui)}
+.slField select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.slPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pgPage .slGo{justify-self:start;padding:12px 28px;font-size:1.05rem}
+.slOne{grid-template-columns:minmax(0,1fr) minmax(280px,380px)}
+.slOne .pgOneBoard{width:100%;max-width:min(100%,calc(100vh - 200px));margin:0 auto}
+.slOffer{font-weight:650}
+.slPromo{margin-top:12px;text-transform:capitalize}.pgPage .slPromo button{padding:8px 12px;text-transform:capitalize}
+.slSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}.pgPage .slSteps button{padding:6px}
+.slMoves{display:grid;gap:2px;max-height:min(260px,34vh);margin-top:10px;overflow:auto}
+.slMoves>div{display:grid;grid-template-columns:2.6em 1fr 1fr;align-items:center}.slMoves span{color:var(--muted);font-variant-numeric:tabular-nums}
+.pgPage .slMoves button{min-height:32px;padding:4px 10px;border-color:transparent;background:none;text-align:left}.pgPage .slMoves button.on{background:color-mix(in srgb,var(--amber) 28%,transparent)}
+#slHome[hidden]{display:none}
+#slHome{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:12px 18px;border:1px solid var(--amber);border-radius:18px;background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--ink);font-family:var(--ui)}
+#slHome.calm{border-color:var(--line)}
+#slHome b,#slHome span{display:block}#slHome span{margin-top:2px;color:var(--muted);font-size:.9rem;line-height:1.35}
+#slHome button{flex:none;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:650 .95rem var(--ui);cursor:pointer}
+#slHome button.primary{border-color:var(--amber);background:var(--amber);color:var(--on-acc,#14171c)}
+@media (max-width:960px){.slOne{grid-template-columns:minmax(0,1fr)}.slOne .pgOneBoard{position:static;max-width:min(100%,calc(100vh - 260px))}}
+@media (max-width:720px){.slAsk{align-items:stretch;flex-direction:column}.slAsk .pgActs button{flex:1}.slPair{grid-template-columns:minmax(0,1fr)}.slField .pgSeg{width:100%}.pgPage .slField .pgSeg button{flex:1;padding:8px 6px}.pgPage .slGo{justify-self:stretch}.slCard .pgBoard{width:100px}}

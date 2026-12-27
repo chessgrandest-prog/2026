@@ -132,11 +132,11 @@
     return (list.find(s => (r -= s[1]) < 0) || list[0])[0];
   }
   let patGame = null;
-  async function ask(id){
-    const left = ck ? ckRemain(cur.turn) / 25 : Infinity;
+  async function ask(id, o = {}){   // o.power, o.left and o.game: a bot that brings its own strength (js/bots.js)
+    const left = o.left != null ? o.left / 25 : ck ? ckRemain(cur.turn) / 25 : Infinity;
     if (id === 'patricia'){
-      const at = SKILL.indexOf(+pref.patricia) + 1 || FULL, ms = Math.max(80, Math.min(at === FULL ? 1500 : 250 + 40 * at, left));
-      const lines = [`setoption name Skill_Level value ${at}`, 'setoption name MultiPV value 1', gameLine(), `go movetime ${Math.round(ms) + 50}`];
+      const at = SKILL.indexOf(+(o.power || pref.patricia)) + 1 || FULL, ms = Math.max(80, Math.min(at === FULL ? 1500 : 250 + 40 * at, left));
+      const lines = [`setoption name Skill_Level value ${at}`, 'setoption name MultiPV value 1', o.game || gameLine(), `go movetime ${Math.round(ms) + 50}`];
       if (patGame !== gameSeq){ patGame = gameSeq; lines.unshift('ucinewgame'); }
       return E.patricia.ask(lines);
     }
@@ -191,6 +191,7 @@
   }
   window.Engines = {
     on:isOn, move,
+    play: async (id, power, legal, o) => { const r = await ask(id, {...o, power}); return r.move && legal.find(x => uci(x) === r.move) || null; },
     stop(){ E.leela.stopLive(); E.patricia.stopLive(); },
     live(st, o, onInfo){   // false when Stockfish should do it
       const id = pref.ana;

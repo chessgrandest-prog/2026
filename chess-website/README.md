@@ -19,6 +19,11 @@ npx wrangler d1 execute chess-accounts --local --file=accounts/admin.sql
 npx wrangler d1 execute chess-accounts --local --file=accounts/recovery.sql
 npx wrangler d1 execute chess-accounts --local --file=accounts/lookup.sql
 npx wrangler d1 execute chess-accounts --local --file=accounts/logins.sql
+npx wrangler d1 execute chess-accounts --local --file=accounts/tournaments.sql
+npx wrangler d1 execute chess-accounts --local --file=accounts/sturdy.sql
+npx wrangler d1 execute chess-accounts --local --file=accounts/weekly.sql
+npx wrangler d1 execute chess-accounts --local --file=accounts/puzzle-tournaments.sql
+npx wrangler d1 execute chess-accounts --local --file=accounts/slow.sql
 ```
 
 Each should say `Resource location: local`. Running `google.sql` or `games2.sql` a second time gives a "duplicate column" error, which means that step is already done.
@@ -65,7 +70,20 @@ Stop the site, delete the `.wrangler/state` folder, and repeat step 1. That fold
 
 `npx wrangler deploy` publishes to the live site, which uses the live database. The local setting does not change that.
 
-New SQL files go to the live database first, with `--remote` instead of `--local`, and then the site is deployed. `games3.sql`, `progress.sql`, `admin.sql`, `recovery.sql`, `lookup.sql` and `logins.sql` only add tables, so running them again does no harm. The owner panel lists any that are missing.
+New SQL files go to the live database first, with `--remote` instead of `--local`, and then the site is deployed. `games3.sql`, `progress.sql`, `admin.sql`, `recovery.sql`, `lookup.sql`, `logins.sql`, `tournaments.sql`, `sturdy.sql`, `weekly.sql`, `puzzle-tournaments.sql` and `slow.sql` only add tables, so running them again does no harm. The owner panel lists any that are missing.
+
+## Where things are
+
+There is no build step. `public/index.html` holds the page itself and loads everything else in a fixed order.
+
+- `public/js/core/`: what used to be inside `index.html`, one file per subject (`board.js`, `clocks.js`, `online.js`, `puzzles.js`, `train.js`, `account.js` and so on). They share their names with each other, like one long script, and **the order in `index.html` matters**: code that runs while a file loads may only use files above it.
+- `public/css/core/`: the styles that used to be inside `index.html`.
+- `public/js/lazy.js`: the files that load only when somebody needs them (player lookup, stats, tournaments, the connection for online games, and others). Its first lines explain how to add one.
+- `public/js/oops.js` and `accounts/problems.js`: the error catcher. What breaks for players shows up in the owner panel, without names.
+- `public/js/full.js`: what players see when Cloudflare's free limit for the day is used up.
+- `public/sw.js` and `public/js/offline.js`: working without internet. The network always goes first, so a deploy reaches everybody on their next visit. To switch it off for everybody, follow the note at the top of `sw.js`.
+
+`node --test accounts/site.test.mjs` checks that no file was forgotten.
 
 ## Leaving Leela out
 

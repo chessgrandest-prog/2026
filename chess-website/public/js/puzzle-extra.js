@@ -258,7 +258,7 @@ function xHud(left){   // after the usual timer panel has been drawn
   $('runBarFill').style.width = Math.max(0, Math.min(100, X.bar(run, left) * 100)) + '%';
   const note = $('xNote'), text = live ? X.note(run) : '';
   if (note.textContent !== text) note.textContent = text;
-  note.classList.toggle('bad', run.gain < 0 && performance.now() - run.gainAt < 1200);
+  note.classList.toggle('bad', run.gain < 0 && performance.now() - run.gainAt < 1200 || run.kind === 'tour' && run.stuck > performance.now());
 }
 const xStatus = left => [XRUNS[run.kind].clock(run, left), run.kind === 'surv' ? 'Score ' + run.score : '', XRUNS[run.kind].note(run)].filter(Boolean).join(' \u00B7 ');
 const xIdleText = () => XRUNS[run.kind].name + (XRUNS[run.kind].ready && !XRUNS[run.kind].ready() ? '. Nothing to dig up right now.' : '. Press Start when you are ready.');

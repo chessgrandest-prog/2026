@@ -250,7 +250,8 @@
   }
   async function bots(){ fill('bots', player(who(), {bots:true, games:(await history('cpu')).sort((a, b) => b.t - a.t)})); }
 
-  function open(){
+  function open(at){
+    if (at) pile = at;
     box.style.setProperty('--stPad', getComputedStyle(box).paddingTop);
     if (V[pile] && V[pile].player && V[pile].player.user !== who()) for (const v of Object.values(V)) v.clear();   // someone else signed in
     people(); bots(); choose(pile); drawShare();

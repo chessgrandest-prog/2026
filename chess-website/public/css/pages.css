@@ -188,5 +188,11 @@ button.pgAll{min-height:40px}
   .pgPage .pgTabs button{padding:10px 12px}
   .pgPage .pgVars button{min-height:40px}
 }
+.pgClock{display:grid;grid-template-columns:repeat(2,minmax(0,440px));gap:14px}   /* Speedrun and Win on time, on the Endgames page */
+@media (max-width:600px){.pgClock{grid-template-columns:1fr}}
 #stNote .pgCredit{margin:6px 0 0;font-size:.74rem}
 #pgEndgames .pgFind,#pgOpenings .pgFind{grid-column:1/-1;width:100%;max-width:520px;box-sizing:border-box}
+@media (min-width:961px) and (max-width:1120px){
+  #blTop button{padding:9px 6px;font-size:.84rem}
+  #blTop .blLogo{font-size:1.05rem}
+}

@@ -17,6 +17,7 @@
 #ownDlg .ownNums div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.78rem;color:var(--muted)}
 #ownDlg .ownNums b{display:block;font-size:1.4rem;color:var(--ink)}
 #ownDlg ul{margin:4px 0;padding-left:18px;font-size:.85rem}#ownDlg .bad{color:var(--warn)}#ownDlg .good{color:var(--good)}
+#ownDlg details{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0;font-size:.85rem}#ownDlg summary{cursor:pointer;overflow-wrap:anywhere}#ownDlg summary small{display:block;color:var(--muted)}#ownDlg pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.75rem;max-height:200px;overflow:auto}
 #ownDlg code{user-select:all;color:var(--acc-text)}#ownMsg{min-height:1.3em}
 #ownBar{position:fixed;right:14px;bottom:14px;z-index:95;width:min(330px,94vw);padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px #0008;font:.85rem system-ui,sans-serif;color:var(--ink)}
 #ownBar .ownRow{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:6px 0}#ownBar select{flex:1;min-width:90px}#ownBar button{padding:5px 8px}#ownBar p{margin:4px 0 0;min-height:1.3em;color:var(--muted)}
@@ -71,10 +72,31 @@
     over.append(el('h3', 'Database check'), missing.length
       ? el('p', 'Not run on this database yet: ' + missing.join(', ') + '. Parts of the site that need it will not work.', 'bad')
       : el('p', 'Every update has been run on this database.', 'good'));
+    problems(d.problems);
     const ul = el('ul'); for (const l of d.log) ul.appendChild(el('li', new Date(l.t).toLocaleString() + ': ' + l.action + ', ' + l.detail));
     over.append(el('h3', 'What you did lately'), d.log.length ? ul : el('p', 'Nothing yet. Suspiciously innocent.'));
     signed.textContent = 'Pops up for signed-in players who have the site open right now. ' + (d.secret ? 'It is signed Blunderland, so nobody sees it came from you.' : 'It shows your name.');
     tests(d.testers);
+  }
+
+  // what went wrong in players' browsers and on the server lately (js/oops.js, accounts/problems.js)
+  function problems(list) {
+    if (!list) return;   // sturdy.sql has not been run, and the database check above says so
+    const card = el('div', null, 'ownOops'), ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? Math.max(1, m) + ' min ago' : m < 2880 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
+    const clear = id => run(async () => { await api('problems/clear', id ? { id } : {}); problemsLeft(id); });
+    const problemsLeft = id => { list = id ? list.filter(p => p.id !== id) : []; draw(); };
+    const text = p => p.msg + '\n' + p.place + '\nPage: ' + p.page + '. Browser: ' + p.browser + '. ' + p.n + ' times, first ' + new Date(p.first).toLocaleString() + ', last ' + new Date(p.last).toLocaleString() + (p.stack ? '\n' + p.stack : '');
+    const copy = t => run(async () => { await navigator.clipboard.writeText(t); say('Copied.'); });
+    function draw() {
+      card.replaceChildren();
+      if (!list.length) return void card.append(el('p', 'Nothing broke. Enjoy it while it lasts.', 'good'));
+      card.append(row(btn('Copy all', copy(list.map(text).join('\n\n'))), btn('Clear all', clear())));
+      for (const p of list) {
+        const d = el('details'), s = el('summary', p.msg); s.append(el('small', p.n + (p.n === 1 ? ' time, ' : ' times, last ') + ago(p.last) + ' \u00B7 ' + (p.page || '/') + (p.browser ? ' \u00B7 ' + p.browser : '')));
+        d.append(s, el('pre', (p.place + '\n' + p.stack).trim()), row(btn('Copy', copy(text(p))), btn('Clear', clear(p.id)))); card.append(d);
+      }
+    }
+    draw(); over.append(el('h3', 'What broke lately'), card);
   }
 
   // ----- fun -----
@@ -101,7 +123,7 @@
     }
     if (w === 'game' && op.do === 'clock' && !ck) { note.textContent = 'This game has no clock.'; return; }
     note.textContent = 'Boo\u2026';
-    try { await api('haunt', { ...op, where: w }); note.textContent = 'Sent. It happens when the player to move has the board.'; }
+    try { const r = await api('haunt', { ...op, where: w }); note.textContent = 'Sent. It happens when the player to move has the board.' + (r.named ? ' Careful: you already threw something in this game, so they know you are watching.' : ''); }
     catch (e) { note.textContent = e.status ? e.message : 'Could not reach the server.'; }
   };
   const pcs = el('div', null, 'ownRow');

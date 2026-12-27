@@ -2,7 +2,7 @@
 // The main script runs the engine over the game (startReview to reviewDone). This file does the second, closer look, the grading
 // (gradeMoves, also used by game-summary.js), and draws the box. The sums are in review-math.js.
 //
-// On a node: ev and best (engine), alt (its second-best move, where that was looked up), cls (inaccuracy, mistake or blunder, for
+// On a node: ev, best and pv (engine: score, best move, the whole line; js/explain.js reads the line), alt (its second-best move, where that was looked up), cls (inaccuracy, mistake or blunder, for
 // "Learn from your mistakes"), kind (what the review calls the move), left and spent (seconds on the clock, and used for the move).
 const blReview = (() => {
   'use strict';
@@ -112,7 +112,7 @@ const blReview = (() => {
         const l = last && last.lines;
         if (quick) { const c = st.turn; return setTimeout(l && l.length > 1 && povWin(lineEv(l[0], c), c) - povWin(lineEv(l[1], c), c) >= 6 ? () => ask(false) : next, 0); }
         if (what === 'gift') move.gave = !!l && staysGiven(move, st, l[0]);
-        else if (l && l.length > 1) { node.two = { best:l[0].pv[0], ev:lineEv(l[0], st.turn), alt:lineEv(l[1], st.turn) }; node.ev = node.two.ev; node.best = node.two.best; }   // the longer look counts
+        else if (l && l.length > 1) { node.two = { best:l[0].pv[0], ev:lineEv(l[0], st.turn), alt:lineEv(l[1], st.turn) }; node.ev = node.two.ev; node.best = node.two.best; node.pv = l[0].pv.slice(0, 12); }   // the longer look counts
         setTimeout(next, 0);
       }); };
       ask(what !== 'gift' && !(move.gift >= 0));
@@ -179,14 +179,45 @@ const blReview = (() => {
 
   // ----- kept for the Stats page: your accuracy and game rating in every reviewed game of your own -----
   // One entry per game: id (made from the moves), t (when it was played), m (cpu, net or li), s (speed), a (accuracy), r (game rating),
-  // full (1 after a whole review, 0 after the quick check at the end of a game). Synced with the account, the newest KEEP_GAMES games.
+  // full (1 after a whole review, 0 after the quick check at the end of a game), b and k (see blunders below; games saved before that have neither). Synced with the account, the newest KEEP_GAMES games.
   const KEPT = 'chessfile.reviews', saved = () => { const a = lsGet(KEPT, []); return Array.isArray(a) ? a.filter(x => x && x.id && isFinite(x.a) && isFinite(x.r)) : []; };
   const idOf = (nodes, c) => { let h = 5381, g = 52711; for (const ch of c + nodes.map(n => n.uci).join(' ')) { const k = ch.charCodeAt(0); h = (h * 33 ^ k) >>> 0; g = (g * 31 + k) >>> 0; } return h.toString(36) + g.toString(36); };
-  function save(nodes, R, c, own, full) {   // own = {t, m, id}: only games you played yourself have it
-    if (!own || !c || !R.rating[c] || !isFinite(R.acc[c])) return;
+  // For the blunder achievements: b = how many blunders you made, k = a letter for each special thing that happened.
+  function blunders(nodes, c, res) {
+    const mine = [], k = new Set(), queens = st => st.b.filter(p => p === (c === 'w' ? 'Q' : 'q')).length;
+    for (let i = 1; i < nodes.length; i++) if (nodes[i - 1].st.turn === c) mine.push(i);
+    const bad = i => nodes[i] && nodes[i].cls === 'blunder', all = mine.filter(bad);
+    for (const i of all) {
+      const next = nodes[i + 1], n = mine.indexOf(i);
+      if (next && queens(next.st) < queens(nodes[i].st)) k.add('q');                              // the queen went right after it
+      if (n < 5) k.add('o');                                                                      // in the first five moves
+      if (bad(mine[n + 1])) k.add('r');                                                           // two moves in a row
+      if (povWin(nodes[i - 1].ev, c) >= 85 && povWin(nodes[i].ev, c) <= 55) k.add('t');           // it was as good as won
+      if (bad(i + 1)) k.add('a');                                                                 // the opponent blundered right back
+    }
+    if (all.length && res === (c === 'w' ? '1-0' : '0-1')) k.add('w');                       // and still won
+    if (!all.length && mine.length >= 25) k.add('n');                                             // none at all in a long game
+    return { b:all.length, k:[...k].join('') };
+  }
+  // the two about checkmate are told to the server at once, because they also happen in games too short to be saved here
+  function mates(nodes, c) {
+    const ids = [], ends = st => !genLegal(st).length && inCheck(st);
+    for (let i = 1; i < nodes.length; i++) {
+      const a = nodes[i - 1], b = nodes[i], next = nodes[i + 1]; if (a.st.turn !== c || ends(b.st)) continue;
+      if (b.cls === 'blunder' && next && ends(next.st)) ids.push('blmate');
+      if (povWin(a.ev, c) >= 90 && genLegal(a.st).some(m => ends(makeMove(a.st, m)))) ids.push('blmiss');
+    }
+    if (ids.length) window.blProgress?.feat([...new Set(ids)]);
+  }
+  function save(nodes, R, c, own, full, res) {   // own = {t, m, id}: only games you played yourself have it
+    if (!own || !c) return;
     const id = idOf(nodes, c); if (own.id && own.id !== id) return;   // moves were added or taken off on the board, so it is another game now
+    // against the computer only whole games count for blunders: played to the end, or at least 20 moves. Otherwise you could throw queens at Pip all day
+    const st = nodes[nodes.length - 1].st, whole = own.m !== 'cpu' || !genLegal(st).length || nodes.length >= 40;
+    if (whole) mates(nodes, c);
+    if (!R.rating[c] || !isFinite(R.acc[c])) return;
     const all = saved(), old = all.find(x => x.id === id); if (old && old.full && !full) return;
-    const x = { id, t:old ? old.t : own.t || Date.now(), m:own.m, s:R.speed, a:Math.round(R.acc[c] * 10) / 10, r:R.rating[c].r, full:full ? 1 : 0 };
+    const x = { id, t:old ? old.t : own.t || Date.now(), m:own.m, s:R.speed, a:Math.round(R.acc[c] * 10) / 10, r:R.rating[c].r, full:full ? 1 : 0, ...(whole ? blunders(nodes, c, res) : null) };
     lsSet(KEPT, [x, ...all.filter(y => y.id !== id)].sort((a, b) => b.t - a.t).slice(0, KEEP_GAMES));
   }
   const speedNow = () => AN && AN.tc ? classOfTC({ min:AN.tc.base / 60, inc:AN.tc.inc }) : 'untimed';

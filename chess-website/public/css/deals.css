@@ -1,0 +1,31 @@
+/* Build your army (js/army.js), and what the Play page has for odds, armies and slow games. The squares are those of css/lessons.css */
+#blArmy{z-index:70;padding:22px 24px 30px;background:var(--bg)}
+html.blarmy{overflow:hidden}
+.arWrap{display:grid;gap:12px;width:min(100%,680px);min-height:100%;align-content:center;margin:auto}
+.arHead{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.arHead h2{margin:0;font-size:1.9rem;line-height:1.15}
+.arPts{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}.arPts b{color:var(--ink);font-size:1.7rem}
+.arNote{margin:0;color:var(--muted);line-height:1.45}.arNote.news{color:var(--ink);font-weight:650}
+.arBoard{aspect-ratio:8/3}
+.pgPage .arBoard .lbSq{min-height:0;cursor:pointer;border-radius:0!important}
+.pgPage .arBoard .lbSq .pc{cursor:pointer}
+.pgPage .arBoard .lbSq.off{opacity:.45}
+.pgPage .arBoard .lbSq.need{box-shadow:inset 0 0 0 .5cqw #d9534f}
+.pgPage .arBoard .lbSq:hover{box-shadow:inset 0 0 0 .5cqw var(--amber)}
+.arShop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;container-type:inline-size}
+.pgPage .arBuy{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;padding:6px 4px}
+.arBuy .pc{display:block;width:44px;height:44px;font-size:39px;line-height:44px;text-align:center}
+.arBuy small{position:absolute;top:5px;right:8px;color:var(--muted);font-size:.82rem}
+.pgPage .arBuy[aria-pressed="true"]{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 24%,transparent);box-shadow:inset 0 0 0 1px var(--amber)}
+.arBuy.dear b{color:color-mix(in srgb,#d9534f 70%,var(--ink))}
+.arSay{min-height:1.4em;margin:0;font-weight:600;line-height:1.4}.arSay.bad{color:color-mix(in srgb,#d9534f 60%,var(--ink))}
+.arPresets{display:flex;flex-wrap:wrap;gap:8px}.pgPage .arPresets button{min-height:38px;padding:6px 12px;font-size:.9rem}
+.arWrap .pgActs{margin:4px 0 0}.pgPage .arWrap .pgActs button{flex:0 1 auto}.pgPage .arWrap .pgActs .primary{flex:1;font-size:1.05rem}
+#blLobby .pp-who .ppRow{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ppSlow{margin:4px 0 16px;color:var(--ink);line-height:1.5}
+@media (max-width:720px){
+  #blArmy{padding:14px 12px 24px}.arWrap{gap:10px;align-content:start}.arHead h2{font-size:1.45rem}.arPts{font-size:.88rem}.arPts b{font-size:1.35rem}
+  .arShop{gap:6px}.arBuy .pc{width:36px;height:36px;font-size:32px;line-height:36px}.arBuy small{top:2px;right:4px;font-size:.7rem}
+  #blLobby .pp-who .ppRow{grid-template-columns:repeat(2,minmax(0,1fr))}#blLobby .pp-who .ppPick:last-child{grid-column:1/-1}
+}
+html.blarmy.blarmy.blarmy #toasts{top:12px;bottom:auto}   /* the button to go to battle is at the bottom */

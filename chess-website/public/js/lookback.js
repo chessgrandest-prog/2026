@@ -131,7 +131,7 @@
     const keep = cur; cur = log[view].prev;
     try { return material(); } finally { cur = keep; }
   };
-  fxAfterMove = function (m) { if (view === null) burst(m); };   // effects belong to a move that is not on the screen
+  fxAfterMove = function (...a) { if (view === null) burst(...a); };   // effects belong to a move that is not on the screen
   const drawAlt = draw => function () {
     check();
     const h = view === null ? null : alt.hist.find(x => x._n === view);

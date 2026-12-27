@@ -39,13 +39,17 @@
   move.append(row('askMove', 'Confirm each move online', 'Shows the move first and waits for your yes. Your clock keeps running. Normal-size boards only.'));
   fold(move, [old('optMarks'),
     row('showType', 'Box for typing moves', 'On computers.'), row('showTips', 'Tip under the buttons')], ['marks', 'showType', 'showTips']);
-  games.append(row('botTime', 'Bots think like people', 'They take longer when it is hard and hurry when time is short.'),
+  games.append(row('botPause', 'Bots think like people', 'They stop and think when it is hard and answer quickly when it is easy.'),
+    row('botTalk', 'Bots talk', 'The ones with a face comment on the game. Not always kindly.'),
+    row('crowd', 'Hear from the crowd', 'People who watch your game can throw tomatoes and applause at it. You see them land, with a name on each.'),
+    row('budget', 'Move budget', 'With a clock against the computer: shows how long each move may take, and says so when you overspend.'),
     row('hideFor', 'Blindfold', 'Hides pieces while you play. They come back when the game is over.', [['off', 'Off'], ['theirs', 'Hide their pieces'], ['all', 'Hide every piece']]),
     row('autoFlip', 'Turn the board after each move', 'For two players on one screen.'));
   fold(games, [row('askResign', 'Ask before resigning'), row('askLeave', 'Ask before leaving a game', 'Online games always ask.')]);
   newGroup('gameplay', 'Puzzles', games.nextSibling,
     row('puzNext', 'Next puzzle by itself', 'After you solve one in Classic.', [['0', 'Off'], ['1', 'After 1 second'], ['2', 'After 2 seconds'], ['4', 'After 4 seconds']]),
-    row('puzRating', 'Show the rating while you solve', 'Off keeps it secret until the end.'));
+    row('puzRating', 'Show the rating while you solve', 'Off keeps it secret until the end.'),
+    row('raceBest', 'Race your best run', 'In timed runs, a marker shows where your record run was at this second.'));
 
   const snd = group('sound', 'Sound');
   const which = newGroup('sound', 'Which sounds', null, row('sndMove', 'Moves and captures'), row('sndCheck', 'Check and checkmate'), row('sndEnd', 'Winning, losing and draws'), row('sndPuz', 'Puzzles, right and wrong'));
@@ -66,6 +70,7 @@
     row('startPage', 'Open the site on', '', [['home', 'Home'], ['play', 'Play'], ['puzzles', 'Puzzles'], ['train', 'Train'], ['analysis', 'Analysis']]),
     row('homeStrip', 'Pick up where you left off', 'Your unfinished game, the Daily Dozen and your puzzle rating on the home page.'),
     row('streak', 'Daily streak', 'The little flame with a number. Friends see yours too. Off hides it from everyone, and it keeps counting.'),
+    row('weekPlan', 'Plan for this week', 'Three things to practice, on the Train page.'),
     row('menuBar', 'Menu bar on phones', 'Play, Puzzles, Train, Analysis and More at the bottom.'),
     row('pageFade', 'Fade between pages', 'A quick fade when you go to another page.'),
     row('calm', 'Keep the pages still', 'Buttons and menus stop sliding and glowing. Pieces have their own switch in Gameplay.'));
@@ -74,6 +79,23 @@
   fold(group('appearance', 'Text'), ['optLh', 'optLs', 'optBold', 'optItal', 'cText'].map(old), ['lineH', 'letterSp', 'fontBold', 'fontItal', 'textCol']);
   fold(group('effects', 'Highlights'), ['cHlCheck', 'cHlPre', 'optFxOutline'].map(old), ['hlCheck', 'hlPre', 'fxOutline']);
   fold(group('effects', 'Moving a piece'), ['optFxHover', 'optFxDrop'].map(old), ['fxHover', 'fxDrop']);
+
+  // ----- effects: the rest of the rows, and buttons that play them on the sample board -----
+  for (const [v, t] of blFx.MATES) $('optFxMate').add(new Option(t, v));
+  $('fxTryMate').parentNode.before(row('fxSnd', 'Sounds for effects', 'Booms, zaps and aliens. Checkmate sounds have to be on too.'));
+  old('optFxBurst').after(row('fxCapKind', 'What a capture looks like', '', [['sparks', 'Sparks'], ['broken', 'Falls to pieces'], ['smoke', 'Smoke'], ['coins', 'Coins']]));
+  $('fxTry').before(row('fxPromo', 'Promotions', 'A beam of light for the new piece.'), row('fxBlunder', 'Blunders', 'In a game review, when you step to one. The square cracks under a big ??.'));
+  const sample = settingsEl.querySelector('.pvBoard');   // the black king is on e8, a rook on e5, a knight on g5
+  const tryIt = fn => {
+    if (blFx.reduced()) return toast('Your device asks for less motion, so effects do not play here.', { ms: 5000 });
+    if (!sample.offsetWidth) return;
+    setTimeout(fn, 30);   // the sample board has been drawn again by then
+  };
+  const tryMate = () => tryIt(() => { if (S.fxMate !== 'off') blFx.mate(sample, 4); }), tryCap = () => tryIt(() => blFx.capture(sample, 28, 'R', look('fxBurstCol')));
+  $('fxTryMate').onclick = tryMate; $('optFxMate').addEventListener('change', tryMate); $('mo_fxCapKind').addEventListener('change', tryCap);
+  for (const [name, fn] of [['Try a capture', tryCap], ['Check', () => tryIt(() => blFx.check(sample, 4))], ['Promotion', () => tryIt(() => blFx.small('promo', sample, 19, look('fxDropCol')))], ['Blunder', () => tryIt(() => blFx.small('blunder', sample, 30))]]) {
+    const b = el('button', 'small', name); b.type = 'button'; b.onclick = fn; $('fxTry').append(b);
+  }
 
   // ----- take a setup to a friend -----
   const share = newGroup('account', 'Share your setup', group('account', 'Start over'));
@@ -84,6 +106,8 @@
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   copy.onclick = async () => {
     const o = {}; for (const k in DEFAULTS) if (!same(S[k], DEFAULTS[k])) o[k] = S[k];
+    delete o.myTheme;   // your own themes have codes of their own
+    if (blDrawn.is(o.pieces)) o.pieces = blDrawn.get(o.pieces)?.base || 'theme';   // and drawings are only for the one who drew them
     if (S.look) o.look = S.look;   // says which kind of save this is (themes)
     code.value = 'BL1.' + btoa(JSON.stringify(o)).replace(/=+$/, '');
     try { await navigator.clipboard.writeText(code.value); toast('Copied. Your friend pastes it in the same place.'); } catch (e) { code.select(); toast('Press Ctrl+C to copy the code.'); }
@@ -101,7 +125,7 @@
   function show() {
     for (const [i, k] of inputs) if (i.type === 'checkbox') i.checked = !!S[k]; else i.value = S[k];
     for (const [b, keys] of folds) { const n = keys.filter(k => !same(S[k], DEFAULTS[k])).length; b.textContent = 'More options' + (n ? ' (' + n + ' changed)' : ''); }
-    $('sndWhich').hidden = !S.sound;
+    $('sndWhich').hidden = !S.sound; $('fxTryMate').disabled = S.fxMate === 'off'; $('mo_fxSnd').closest('.sRow').hidden = !S.sound;
     on('noCaps', !S.showCaps); on('noOpening', !S.showOpening); on('noType', !S.showType); on('noTips', !S.showTips); on('noEval', !S.evalBar);
     on('swapSides', S.side === 'left'); on('calm', S.calm); html.dataset.clock = S.clockSize; fit();
   }
