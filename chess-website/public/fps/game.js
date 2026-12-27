@@ -183,6 +183,7 @@ function botMove(){
 // the game is decided: show it, and online report it for the rating
 function gameOver(score, title, text){
   over = true; busy = false; rateText = ''; if (!net) lsWrite(BOTSAVE, null);
+  if (ply >= 10) window.StreakCore?.hit();   // keeps the daily streak going. Shorter here than on the flat board: duels end games fast
   const show = () => showOv(title, text + (rateText ? '\n' + rateText : '') + (net && !net.c ? '\nYour opponent is gone.' : net && net.oppWants ? '\nYour opponent wants a rematch.' : ''), net && net.c ? 'Rematch' : 'New game', newGame);
   if (net){ net.showEnd = show; report(score); setTimeout(drain, 0); }
   show(); paintBar();

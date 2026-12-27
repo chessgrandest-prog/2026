@@ -16,7 +16,7 @@
       if (TR.view === 'result') return trTimedStart();
       if (TR.view === 'mem') return TR.mem.state === 'look' ? trMemBuild() : TR.mem.state === 'build' ? trMemCheck() : trMemNew();
       if (endOn()) return TR.E.done ? trEndNext() : false;
-      if (opnOn()) return TR.O.wait ? trOpnContinue() : TR.O.done ? trOpnNextLine() : false;
+      if (opnOn()) return TR.O.done ? trOpnNextLine() : false;
       return false;
     },
     again: () => endOn() ? trEndStart(TR.E.pos.id) : opnOn() ? trOpnStart(true) : false,
@@ -38,7 +38,7 @@
     { name: 'Train', when: () => mode === 'train', enter: () => true, keys: [
       ['N', 'Start, or next', train.next], ['R', 'Try again from the start', train.again], ['H', 'Show the idea, or the book move', train.hint],
       ['E', 'Engine move, in endgames', () => endOn() ? trEndHint() : false], ['U', 'Take back, in endgames', () => endOn() ? trEndTakeback() : false],
-      ['L', 'Back to the list', () => window.blGo(TR.game === 'end' ? 'endgames' : TR.game === 'opn' ? 'openings' : 'train')],
+      ['L', 'Back to the list', () => TR.game === 'end' || TR.game === 'opn' ? trToList() : window.blGo('train')],
       ['A\u2013H 1\u20138', 'Name the square'], ['L D', 'Light or dark, in Square colour']] },
     { name: 'Playing', when: () => playMode(), enter: finished, keys: [
       ['N', 'New game, or rematch', () => mode === 'net' && !finished() ? false : press('newBtn')], ['U', 'Take back your move', () => mode !== 'net' && press('undoBtn')],

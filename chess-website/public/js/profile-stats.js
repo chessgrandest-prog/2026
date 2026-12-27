@@ -47,7 +47,7 @@
   const make = (id, tabs) => {
     const root = h('div'), top = h('div', 'luTop');
     const V = PlayerReport({root, top, tabs, scroller:box, stick:0, save:async p => keep(p), visible:() => isOpen() && pile === id, leave,
-      drawTop:() => drawTop(V, top), before:(tab, put) => tab === 'overview' && put(h('div', 'luTwo', lately(V), work(V))), after:(tab, put) => tab === 'weaknesses' && put(gaps(V)), empty,
+      drawTop:() => drawTop(V, top), before:(tab, put) => tab === 'overview' && put(h('div', 'luTwo', lately(V), work(V)), progress(V.player.bots)), after:(tab, put) => tab === 'weaknesses' && put(gaps(V)), empty,
       tools(kids){ if (!V.player.all){ const b = btn('Load 1,000 more', () => more(1000)); b.disabled = loading; kids.push(b); } }});
     return Object.assign(V, {root});
   };
@@ -106,7 +106,7 @@
   }
   function empty(p){
     const play = p.bots ? ['No finished standard games against bots yet. They are waiting, and they have no feelings to hurt.', 'Play a bot'] : ['No finished standard games against people yet. Win one, or lose one. The graphs like both.', 'Play online'];
-    return [note(play[0]), btn(play[1], () => leave('play')), !p.bots && !who() ? btn('Sign in', () => { histDlg.hidden = true; $('acctBtn').click(); }) : null];
+    return [note(play[0]), btn(play[1], () => leave('play')), !p.bots && !who() ? btn('Sign in', () => { histDlg.hidden = true; $('acctBtn').click(); }) : null, saved(p.bots).length ? progress(p.bots) : null];
   }
 
   // ----- lately: the last 20 games against the ones before -----
@@ -126,6 +126,56 @@
       if (l.length >= 3 && r && d) out.push(`${speedName(s)} rating: ${d > 0 ? 'up' : 'down'} ${Math.abs(d)} in 30 days.`);
     }
     return card('Lately', row, h('ul', 'luFacts', out.map(x => h('li', '', x))));
+  }
+
+  // ----- accuracy and game rating over time, from the game reviews (blReview.save in game-review.js) -----
+  const saved = bots => blReview.saved().filter(x => (x.m === 'cpu') === !!bots).sort((a, b) => a.t - b.t);
+  const shown = {what:'a', speed:'all'}, SHOW = {a:['Accuracy', v => v.toFixed(1) + '%', [1, 2, 5, 10, 20, 25]], r:['Game rating', v => num(Math.round(v)), [50, 100, 200, 500, 1000]]};
+  const mean = l => l.reduce((s, v) => s + v, 0) / l.length;
+  function progress(bots){
+    const every = saved(bots), out = card('Are you getting better?'), again = () => out.replaceWith(progress(bots));
+    if (every.length < 3){
+      out.append(note(`Every game of 8 moves or more that you finish or review from now on adds a point here: your accuracy and your game rating. ${every.length ? plural(every.length, 'game') + ' so far. ' : ''}It takes 3 to draw a line.`)); return out;
+    }
+    const speeds = [...L.group(every, x => x.s)].filter(x => x[1].length >= 3).map(x => x[0]).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+    const speed = speeds.includes(shown.speed) ? shown.speed : 'all', all = speed === 'all' ? every : every.filter(x => x.s === speed), [name, text, steps] = SHOW[shown.what], val = x => x[shown.what];
+    const seg = h('div', 'luSeg'), pick = (label, on, fn) => { const b = btn(label, () => { fn(); again(); }); b.setAttribute('aria-pressed', on); seg.append(b); };
+    for (const k in SHOW) pick(SHOW[k][0], shown.what === k, () => { shown.what = k; });
+    if (speeds.length > 1){
+      const s = h('select'); s.setAttribute('aria-label', 'Time control'); for (const [v, t] of [['all', 'All time controls'], ...speeds.map(x => [x, speedName(x)])]) s.add(new Option(t, v));
+      s.value = speed; s.onchange = () => { shown.speed = s.value; again(); }; seg.append(s);
+    }
+    // one game says little, so the line is the average of the last ten
+    const line = all.map((x, i) => mean(all.slice(Math.max(0, i - 9), i + 1).map(val))), last = all.slice(-10).map(val), rest = all.slice(0, -10).map(val), now = mean(last);
+    let say = `Your last ${plural(last.length, 'game')}: ${text(now)} on average.`;
+    if (rest.length >= 10){
+      const was = mean(rest), sq = (l, m) => l.reduce((s, v) => s + (v - m) ** 2, 0) / (l.length - 1) / l.length, z = (now - was) / Math.sqrt(sq(last, now) + sq(rest, was) || 1e-9);
+      say += ` The ${num(rest.length)} before them: ${text(was)}. ` + (Math.abs(z) < 2 ? 'That gap can still be plain luck.' : z > 0 ? 'That looks like real progress.' : 'That looks like a real slump. Take a walk.');
+    } else say += ' After 20 games this can tell luck from progress.';
+    const box = h('div', 'luGraph stProg'), H = 220, l = 50, r = 12, tp = 12, b = 26, ys = all.map(val);
+    let lo = Math.min(...ys), hi = Math.max(...ys); const step = steps.find(s => (hi - lo) / s <= 4) || steps[steps.length - 1];
+    lo = Math.floor(lo / step) * step; hi = Math.max(lo + step, Math.ceil(hi / step) * step);
+    const draw = () => {
+      const w = Math.max(280, box.clientWidth || 1000), X = i => l + 6 + (w - l - r - 12) * i / (all.length - 1), Y = v => tp + (H - tp - b) * (hi - v) / (hi - lo);
+      let s = `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" aria-hidden="true">`;
+      for (let v = lo; v <= hi; v += step) s += `<line class="grid" x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l - 8}" y="${Y(v) + 4}" text-anchor="end">${shown.what === 'a' ? v + '%' : num(v)}</text>`;
+      s += `<text x="${l}" y="${H - 6}">${date(all[0].t)}</text><text x="${w - r}" y="${H - 6}" text-anchor="end">${date(all[all.length - 1].t)}</text>`;
+      s += all.map((x, i) => `<circle class="game" cx="${X(i).toFixed(1)}" cy="${Y(val(x)).toFixed(1)}" r="4"/>`).join('') + `<path d="M${line.map((v, i) => X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L')}"/><line class="cross" y1="${tp}" y2="${H - b}" hidden/></svg>`;
+      box.innerHTML = s;   // numbers and dates only
+      const tip = h('div', 'luTip'), cross = box.querySelector('.cross'); tip.hidden = true; box.append(tip);
+      box.onpointermove = e => {
+        const at0 = box.getBoundingClientRect(), i = Math.max(0, Math.min(all.length - 1, Math.round(((e.clientX - at0.left) * (box.offsetWidth / at0.width || 1) - l - 6) / (w - l - r - 12) * (all.length - 1)))), x = X(i);
+        cross.removeAttribute('hidden'); cross.setAttribute('x1', x); cross.setAttribute('x2', x);
+        tip.replaceChildren(h('b', '', text(val(all[i]))), ' ' + date(all[i].t), h('br'), 'average ' + text(line[i])); tip.hidden = false; tip.style.left = Math.min(w - 150, Math.max(0, x - 75)) + 'px';
+      };
+      box.onpointerleave = () => { tip.hidden = true; cross.setAttribute('hidden', ''); };
+    };
+    out.append(seg, note(say), box, note(`Each dot is one game, oldest on the left. The line is the average of the last ten.${shown.what === 'r' ? ' The rating is a rough guess on Lichess\u2019s scale.' : ''}`),
+      h('details', '', h('summary', '', 'Show as a table'), h('table', 'luTable', h('tr', '', h('th', '', 'Date'), h('th', '', 'Time control'), h('th', '', 'Accuracy'), h('th', '', 'Game rating')),
+        all.slice(-50).reverse().map(x => h('tr', '', h('td', '', date(x.t)), h('td', '', speedName(x.s)), h('td', '', SHOW.a[1](x.a)), h('td', '', num(x.r)))))));
+    requestAnimationFrame(draw);
+    new ResizeObserver((e, o) => { if (!box.isConnected) return o.disconnect(); if (box.firstChild && +box.firstChild.getAttribute('width') !== Math.max(280, box.clientWidth)) draw(); }).observe(box);
+    return out;
   }
 
   // ----- what to work on: the clearest problems, each with the place on this site to fix it -----
@@ -194,9 +244,9 @@
     loading = false; drawPicks(); if (V.people.player === p) V.people.refresh();
   }
   function fill(id, p){
-    const v = V[id], old = v.player, same = old && old.user === p.user;
-    if (same && old.games.length === p.games.length && old.all === p.all && D.gameKey(old.games[0] || {}) === D.gameKey(p.games[0] || {})){ if (pile === id) v.refreshTop(); drawPicks(); return; }   // nothing new: leave the page as you left it
-    v.show(p, true, same); drawPicks();
+    const v = V[id], old = v.player, same = old && old.user === p.user, mark = JSON.stringify(saved(p.bots));
+    if (same && old.games.length === p.games.length && old.all === p.all && D.gameKey(old.games[0] || {}) === D.gameKey(p.games[0] || {}) && v.reviews === mark){ if (pile === id) v.refreshTop(); drawPicks(); return; }   // nothing new: leave the page as you left it
+    v.reviews = mark; v.show(p, true, same); drawPicks();
   }
   async function bots(){ fill('bots', player(who(), {bots:true, games:(await history('cpu')).sort((a, b) => b.t - a.t)})); }
 

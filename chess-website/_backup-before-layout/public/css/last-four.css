@@ -1,0 +1,35 @@
+/* the summary at the end of a game (js/game-summary.js) */
+#goSum:not([hidden]){display:grid;gap:7px;margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:.88rem/1.4 system-ui,sans-serif}
+.gsRow{display:grid;grid-template-columns:6.2em 1fr;gap:8px;align-items:baseline}
+.gsRow b{font-weight:600;color:var(--muted)}
+.gsRow strong.inaccuracy{color:var(--c-inacc)}.gsRow strong.mistake{color:var(--c-mistake)}.gsRow strong.blunder{color:var(--c-blunder)}
+.gsGo{display:block;margin-top:7px;padding:6px 12px;font-size:.84rem}
+.gsLost{margin-top:10px}.gsLost button{margin:6px 6px 0 0;padding:6px 10px;font-size:.8rem}
+#puzAna{margin-top:4px}#puzBack[hidden],#puzMine[hidden]{display:none}
+/* recovery codes (js/recovery.js) */
+#rcDlg{z-index:120}
+#rcDlg .box{width:min(92vw,400px);max-height:92vh;overflow:auto;text-align:left;font-family:system-ui,sans-serif}
+#rcDlg h2{margin:0 0 8px;font-size:1.3rem}
+#rcDlg .aSub,#rcBox .aSub{margin:0 0 12px;font-size:.88rem;line-height:1.45;color:var(--muted)}
+#rcDlg .aFields,#rcBox .aFields{display:flex;flex-direction:column;gap:8px}
+#rcDlg .aFields input,#rcBox .aFields input{font:.9rem system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:5px;padding:9px 10px;width:100%;box-sizing:border-box}
+#rcDlg .aRow,#rcBox .aRow{display:flex;gap:8px;margin-top:4px}#rcDlg .aRow button,#rcBox .aRow button{flex:1}
+#rcDlg .aErr,#rcBox .aErr{margin:0;min-height:1.2em;font-size:.84rem;color:var(--warn)}
+.rcCode{display:block;margin:0 0 10px;padding:14px 8px;border:1px dashed var(--amber);border-radius:8px;text-align:center;font:700 1.12rem/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;user-select:all;-webkit-user-select:all}
+.rcTick{display:flex;align-items:center;gap:8px;margin:14px 0 12px;font-size:.9rem}
+#rcBox{margin-top:16px}
+/* small windows: the board first, everything else in one column beside it */
+@media (min-width:961px) and (max-width:1240px){
+  html[data-ui="modern"].blone:not(.focus) body{--gone:384px;--bd:min(calc(var(--bdmax) * var(--bscale)),calc(100vw - var(--gone)),max(calc(100vh - 190px),min(calc((100vh - 190px) * var(--bscale)),calc(100vh - 140px))))}
+  html[data-ui="modern"].blone:not(.focus) body.mode-ana{--gone:416px}
+  html[data-ui="modern"].blone:not(.focus) .app{grid-template-columns:var(--bd) 320px}
+  html[data-ui="modern"].blone:not(.focus) body.mode-ana .app{grid-template-columns:calc(var(--bd) + 30px) 320px}
+  html[data-ui="modern"].blone:not(.focus) .app>.stage{grid-column:1}
+  html[data-ui="modern"].blone:not(.focus) .app>#blL{display:none}
+  html[data-ui="modern"].blone:not(.focus) .app>#blR{grid-column:2}
+  /* the menus at the top already do these */
+  html.blone:not(.focus) #blR :is(label:has(>#opp),label:has(>#variant),label:has(>#puzKind),label:has(>#theme),#setupToggle,.trGames){display:none!important}
+  /* once a game is on, its setup makes room for the moves */
+  #blTop{padding:0 12px}#blTop button{white-space:nowrap;padding:9px;font-size:.88rem}#blTop .blLogo{font-size:1.15rem;margin-right:4px}
+  html.blone:not(.focus) body.gameOn #setupCard{display:none!important}
+}

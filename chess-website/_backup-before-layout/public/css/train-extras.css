@@ -1,0 +1,6 @@
+/* Big square name in the middle of the board (Find the square, Square colour). Clicks go straight through it. */
+#trBig{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;pointer-events:none;user-select:none;-webkit-user-select:none}
+#trBig[hidden]{display:none}
+#trBig span{font:800 calc(var(--bd,60vmin)*.36)/1 system-ui,sans-serif;letter-spacing:-.02em;color:#fff;-webkit-text-stroke:calc(var(--bd,60vmin)*.014) #10151c;paint-order:stroke fill;opacity:.78}
+#trBig span.pop{animation:trBigPop .16s ease-out}
+@keyframes trBigPop{from{transform:scale(1.16)}to{transform:none}}

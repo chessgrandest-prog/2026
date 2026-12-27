@@ -249,7 +249,7 @@
     if (e.key === 'Escape' && !e.defaultPrevented && isOpen() && !html.classList.contains('blsettings') && !document.querySelector('.modal:not([hidden]):not(.blInline)')) close();
   }, true);
   document.addEventListener('click', e => {   // leaving through the top menu
-    const b = isOpen() && e.target.closest('#blTop button');
+    const b = isOpen() && e.target.closest('#blTop button,[data-leave]');
     if (!b || b === topBtn() || b.textContent === 'Settings') return;
     if (/^(Flip|Focus)/.test(b.textContent)) close(); else hide();
   }, true);

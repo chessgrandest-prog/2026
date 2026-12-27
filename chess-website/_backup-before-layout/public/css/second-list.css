@@ -1,0 +1,65 @@
+/* The second round of improvements */
+/* variants: the name and the rules (js/variant-extras.js) */
+#varTag{flex:none;display:inline-flex;align-items:center;gap:6px;max-width:100%;height:30px;padding:0 6px 0 11px;border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);border-radius:15px;background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--ink);font:650 .82rem/1 var(--font,system-ui,sans-serif);white-space:nowrap;cursor:pointer}
+#varTag i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--amber);color:#1b1408;font:800 .74rem/1 system-ui,sans-serif}
+#clockTop #varTag{margin-left:auto}
+#clockTop #varTag+.tm{margin-left:0}
+#altTop{display:flex;justify-content:center;margin-bottom:7px}
+#altTop:empty{display:none}
+#vrDlg{z-index:120}
+#vrDlg .box{width:min(92vw,400px);font-family:system-ui,sans-serif}
+#vrDlg h2{margin:0 0 8px;font-size:1.3rem}
+#vrDlg p{margin:0 0 16px;font-size:1rem;line-height:1.5}
+#vrDlg button{width:100%;min-height:42px}
+/* settings that do nothing in a variant */
+html.vAlt body :is(.tcOpt,.tcCustom){display:none!important}
+html.vOther body :is(label:has(#cpuKind),#maiaRow,#maiaMsg,#engBotMsg,#eloRow,#adaptRow,label:has(#leelaLevel),label:has(#patLevel)){display:none!important}
+html.vOther body.mode-cpu #setupBody>.sfOnly{display:flex!important}
+html.vFour body label:has(>#side){display:none!important}
+/* nobody to play a rematch with yet */
+html.netAlone body.mode-net #newBtn,html body.mode-net:not(.netPlaying) :is(.resignBtn,.netBtn){display:none!important}
+/* phones and upright tablets (js/small-screens.js) */
+#stNote:not([hidden]){order:1;flex:none;overflow:auto;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 92%,transparent);font:.93rem/1.45 system-ui,sans-serif;color:var(--ink)}
+@media (min-width:961px){#stNote{display:none!important}}
+html.focus #stNote{display:none!important}
+@media (max-width:720px){
+  html:not(.nodrawer):not(.focus) body:is(.mode-cpu,.mode-two,.mode-net){--bdmax:calc(min(96vw,calc(100vh - 215px),720px) - var(--give,0px))}
+  html:not(.nodrawer) body:is(.mode-cpu,.mode-two,.mode-net) .stage{margin:0 auto;width:min(96vw,720px);align-items:center}
+  html:not(.nodrawer) body:is(.mode-cpu,.mode-two,.mode-net) .stage>:not(.boardWrap){align-self:stretch}
+  html:not(.nodrawer) body:is(.mode-cpu,.mode-two,.mode-net) #altBoard{margin:0 auto}
+  html.tight[data-ui] body .stage{gap:5px}
+  html.tight[data-ui] body .stage>.strip:not(.vpk,.vdice){height:38px}
+  html.tight[data-ui] body .stage>.vpk{height:34px}
+  html.tight[data-ui] body .vpk button{height:28px}
+  html.tight[data-ui] body .vpk .pc{width:23px;height:23px}
+  html.tight[data-ui] body .vdice{min-height:44px;height:44px;padding:3px 12px}
+  html.tight[data-ui] body .die{width:34px;height:34px}
+  html.tight[data-ui] body .die .pc{width:27px;height:27px}
+  html.tight #varTag{height:26px}
+  html.tight .lbNav button{min-height:32px}
+  html.tight body #actBar button{min-height:40px;padding:6px 10px}
+  /* two short lines instead of one that is cut off */
+  html:not(.nodrawer) .drawerHandle #drawerStatus{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.25}
+}
+@media (min-width:721px) and (max-width:960px){
+  html[data-ui="modern"] body:not(.mode-edit){--bdmax:min(94vw,66vh,720px)}
+  html[data-ui="modern"] body.mode-ana{--bdmax:min(88vw,62vh,720px)}
+  html[data-ui="modern"] #panel{width:min(94vw,720px);height:auto}
+  #panel{display:flex;flex-direction:column}
+  #panel>#status{order:-1;margin-top:0}
+  #actBar:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;flex:none;order:1}
+  html.focus #actBar{display:none!important}
+  #actBar button{flex:1 1 0;min-width:fit-content;min-height:46px;font-weight:600}
+}
+/* watching a friend: no evaluation unless you ask for it */
+.evalbar.off{visibility:hidden}
+/* playing with the keyboard (js/keyboard.js) */
+#board:focus,#altBoard:focus{outline:none}
+#board:focus-visible,#altBoard:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.kcur{outline:4px solid var(--amber)!important;outline-offset:-4px;z-index:3}
+#kbBox{display:none;flex:1 1 100%;gap:8px;align-items:center}
+#kbBox input{flex:1;min-width:0;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:.95rem var(--font,system-ui,sans-serif)}
+#kbBox input.bad{border-color:var(--warn)}
+@media (min-width:961px){body:is(.mode-cpu,.mode-two,.mode-net,.mode-puz,.mode-ana):not(.alt) #kbBox{display:flex}}
+html.focus #kbBox{display:none!important}
+#kbSay{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -7,6 +7,7 @@ import { gameFinished } from './progress.js';
 import { fourBeat, fourReport, fourList, fourHistory, fourRecord } from './fourplayer.js';
 import { haunted } from './admin.js';
 import { playerNamed } from './logins.js';
+import { tourAllows, tourCasual } from './tournaments.js';
 
 export const START = 1200;
 const RESULTS = new Set(['1-0', '0-1', '1/2-1/2']);
@@ -62,7 +63,7 @@ async function finalize(db, g, now) {
     await db.prepare("UPDATE games SET status = 'disputed' WHERE gid = ? AND status = 'pending'").bind(g.gid).run();
     return 'disputed';
   }
-  const rated = g.cls !== 'untimed' && (g.kind === 'battle' || g.plies >= 4) && g.white_id && g.black_id && g.white_id !== g.black_id && !(await haunted(db, g.gid));
+  const rated = g.cls !== 'untimed' && (g.kind === 'battle' || g.plies >= 4) && g.white_id && g.black_id && g.white_id !== g.black_id && !(await haunted(db, g.gid)) && !(await tourCasual(db, g.gid));
   let wb = null, bb = null, wa = null, ba = null, W, B;
   if (rated) {
     [W, B] = await Promise.all([ratingOf(db, g.white_id, g.cls), ratingOf(db, g.black_id, g.cls)]);
@@ -99,6 +100,7 @@ async function report(req, env, user, body, now) {
   const opp = await playerNamed(db, oppName, gid, user.id);
   if (!opp || opp.id === user.id) return json({ error: 'Opponent not found.' }, 404);
   const white = color === 'w' ? user.id : opp.id, black = color === 'w' ? opp.id : user.id;
+  if (!(await tourAllows(db, gid, white, black))) return json({ error: 'That game id is already used.' }, 409);
   const min = Math.min(180, Math.max(0, +(b.tc && b.tc.min) || 0)), inc = Math.min(60, Math.max(0, +(b.tc && b.tc.inc) || 0));
   const plies = Math.min(1000, Math.max(0, +b.plies || 0));
   const variant = kind === 'chess' && VARIANTS.has(b.variant) ? b.variant : null;
@@ -211,6 +213,7 @@ async function beat(env, user, b, now) {
   const opp = await playerNamed(db, oppName, gid, user.id);
   if (!opp || opp.id === user.id) return json({ error: 'Opponent not found.' }, 404);
   const white = color === 'w' ? user.id : opp.id, black = color === 'w' ? opp.id : user.id;
+  if (!(await tourAllows(db, gid, white, black))) return json({ error: 'That game id is already used.' }, 409);
   const min = Math.min(180, Math.max(0, +(b.tc && b.tc.min) || 0)), inc = Math.min(60, Math.max(0, +(b.tc && b.tc.inc) || 0));
   let g = await db.prepare('SELECT * FROM games WHERE gid = ?').bind(gid).first();
   if (!g) {

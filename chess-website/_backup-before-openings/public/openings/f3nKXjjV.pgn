@@ -1,0 +1,161 @@
+[Event "KIA shell: 1. KIA"]
+[Site "https://lichess.org/study/m57bcs2Y/UPzoNVIr"]
+[Date "2021.01.20"]
+[Result "*"]
+[Annotator "https://lichess.org/@/Nightro_G"]
+[Variant "Standard"]
+[ECO "A04"]
+[Opening "Zukertort Opening"]
+[StudyName "King's Indian Attack! 🤺"]
+[ChapterName "1. KIA"]
+[ChapterURL "https://lichess.org/study/f3nKXjjV/CwiHx0xB"]
+[UTCDate "2021.01.20"]
+[UTCTime "18:27:37"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Welcome to another brief opening lesson! This study intended for beginning players looking to play a reliable system as white without having to memorize too much.
+
+Playing the King's Indian Attack (KIA) means you aren't trying to steamroll your opponent right away. Instead, it brings out the pieces in a way that makes sense, almost regardless of what black does.
+
+Play the move marked by an arrow. I will ask you to repeat these moves without my help as the lesson goes on. } { [%csl Gf3][%cal Gg1f3] } 1. Nf3 { You are ready to begin our journey. Nf3 is an important move in that it stops an immediate ...e5.
+It's worth noting that if you like this opening, you may be interested in the King's Indian Defense (KID), but that opening is vastly more complicated. } { [%csl Re5][%cal Re7e5,Rd6f4,Rf6d4,Rf4d6,Rd4f6] } *
+
+
+[Event "KIA shell: 2. Basic Development"]
+[Site "https://lichess.org/study/m57bcs2Y/Yx3FDchJ"]
+[Date "2021.01.20"]
+[Result "*"]
+[Annotator "https://lichess.org/@/Nightro_G"]
+[Variant "Standard"]
+[ECO "A05"]
+[Opening "King's Indian Attack"]
+[StudyName "King's Indian Attack! 🤺"]
+[ChapterName "2. Basic Development"]
+[ChapterURL "https://lichess.org/study/f3nKXjjV/Y7NchsdR"]
+[UTCDate "2021.01.20"]
+[UTCTime "18:27:50"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Play our beginning move. } 1. Nf3 d5 { Next we play the key component of the KIA -- a kingside fianchetto. } { [%csl Gg3][%cal Gg2g3] } 2. g3 Nf6 { By the way, you may notice me change the order of black's moves here and there. Don't worry! Many of the positions you see will transpose. It is more important to know the basic plans for white.
+Complete the fianchetto to advance. } { [%csl Gg2][%cal Gf1g2] } 3. Bg2 { It may occur to you that this bishop is presently blocked by white's f3-knight. That knight will move some time! But this bishop will have its day if it ever safely goes to e4, and sometimes it can later drop back to f1 to reroute or play defense. } { [%csl Gf3][%cal Gg2f3,Yg2e4,Yg2f1] } 3... c5 { And now the final piece of kingside development. You get to castle on move 4 in this opening, a feature not to be underrated. } { [%csl Gg1][%cal Ge1g1] } 4. O-O { I once had a student who played this formation every game, for no other reason than it looks cool. } *
+
+
+[Event "KIA shell: 3. The Battle of e4"]
+[Site "https://lichess.org/study/m57bcs2Y/evOULYMk"]
+[Date "2021.01.20"]
+[Result "*"]
+[Annotator "https://lichess.org/@/Nightro_G"]
+[Variant "Standard"]
+[ECO "A07"]
+[Opening "King's Indian Attack, with Bf5"]
+[StudyName "King's Indian Attack! 🤺"]
+[ChapterName "3. The Battle of e4"]
+[ChapterURL "https://lichess.org/study/f3nKXjjV/xFgvI2yw"]
+[UTCDate "2021.01.20"]
+[UTCTime "18:28:01"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Start off with those first 4 moves you learned. } 1. Nf3 Nf6 2. g3 d5 3. Bg2 c6 4. O-O { Great! Now we move to the second phase of operations, and fight to play e4.
+It's important that we find a way to strike at the center, and to be able to open a file for our rooks later on. } 4... Bf5 { Black meanwhile has adopted a strategy of trying to control the critically important e4 square. Now white will counter this by developing their queenside forces in a way to support e2-e4. It starts with d3. } { [%csl Re4,Gd3][%cal Rf6e4,Rf5e4,Rd5e4,Gd2d3] } 5. d3 e6 { Next, this knight comes to d2, where it supports e4. } { [%cal Gb1d2] } 6. Nbd2 h6 { This next move is a little surprising and unusual if you are new to chess, but this queen move is the most played by masters! We support e4 with a powerful piece. } { [%csl Ge1][%cal Gd1e1] } 7. Qe1 { Why put the queen here, and not the rook? It's because when you play e4, in some lines black may interfere with your plans by trading queens after the pawns. } { [%cal Rf1e1] } 7... Be7 { Now, with three defenders, you can finally play e4! } { [%csl Ge4][%cal Ge2e4] } 8. e4 { Good. Now let's check to see what you remember. } *
+
+
+[Event "KIA shell: 4. A Useful Trick to Know"]
+[Site "https://lichess.org/study/m57bcs2Y/5HuXqYTA"]
+[Date "2021.01.20"]
+[Result "*"]
+[Annotator "https://lichess.org/@/Nightro_G"]
+[Variant "Standard"]
+[ECO "A07"]
+[Opening "King's Indian Attack, with Bf5"]
+[StudyName "King's Indian Attack! 🤺"]
+[ChapterName "4. A Useful Trick to Know"]
+[ChapterURL "https://lichess.org/study/f3nKXjjV/F41gpmdk"]
+[UTCDate "2021.01.20"]
+[UTCTime "18:28:39"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Now you must play the moves from your memory. But I will also throw in a common beginner mistake you can punish easily. } 1. Nf3 Nf6 2. g3 d5 3. Bg2 c6 4. O-O Bf5 { Good so far. Now execute the queenside plan. } 5. d3 e6 6. Nbd2 Bd6 { This move is considered inaccurate, though it looks fine at first. White should still play the same move here -- let's see if you remember this unusual-looking move. } { [%csl Rd6][%cal Rf8d6] } 7. Qe1 { Good. Now white's e4 threat is very powerful because black's bishop is on d6. } 7... O-O { Black still had time to save the day, but now is in a losing position on move 7. } { [%csl Rg8,Ge4][%cal Re8g8,Ge2e4] } 8. e4 { Here comes this break! But you will win a piece because you will next play e4-e5. } 8... dxe4 { Recapture with the pawn, this preserves your threat. } { [%csl Ge4][%cal Gd3e4] } 9. dxe4 Bg6 { Now you play e5, and black will be down a minor piece. } { [%csl Ge5][%cal Ge4e5] } 10. e5 Bxe5 { If you're brand new to chess -- you should know that losing a bishop or a knight like this is a big deal and should cost the game. } { [%csl Ge5][%cal Gf3e5] } 11. Nxe5 { White should win without great difficulty. } *
+
+
+[Event "KIA shell: 5. What if they go ...e5?"]
+[Site "https://lichess.org/study/m57bcs2Y/wW4Tilic"]
+[Date "2021.01.20"]
+[Result "*"]
+[Annotator "https://lichess.org/@/Nightro_G"]
+[Variant "Standard"]
+[ECO "A05"]
+[Opening "King's Indian Attack"]
+[StudyName "King's Indian Attack! 🤺"]
+[ChapterName "5. What if they go ...e5?"]
+[ChapterURL "https://lichess.org/study/f3nKXjjV/e0TTgfnv"]
+[UTCDate "2021.01.20"]
+[UTCTime "18:28:50"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Now will we consider a different idea for black. What if they play for ...e5 in the style of the white side of the King's Indian Defense? Your starting moves remain the same. } 1. Nf3 Nf6 2. g3 d5 3. Bg2 c5 4. O-O Nc6 5. d3 e5 { Now black has adopted a reasonable setup, seizing a lot of space in the center. But it comes at a cost-- control of e4. You should play that right now, even though it looks like black can win that pawn! } { [%csl Ge4][%cal Ge2e4] } 6. e4 { This strike at the center is very important. } 6... dxe4 { It seems like black is winning a pawn here. Do not worry, your bishop on g2 will become the hero! } { [%csl Ge4][%cal Gd3e4,Rf6e4] } 7. dxe4 Qxd1 { You don't mind this trade of queens at all. } { [%csl Gd1][%cal Gf1d1] } 8. Rxd1 Nxe4 { This move doesn't work here as you can just win the pawn back! Black should have gone ...Bg4. } { [%csl Ge5][%cal Gf3e5] } 9. Nxe5 { Your bishop has become a beast! } { [%csl Be4,Bc6][%cal Bg2e4,Be4c6] } 9... Nxe5 { [%csl Ge4][%cal Gg2e4] } 10. Bxe4 { White enjoys a great position, better developed for the endgame than black. } *
+
+
+[Event "KIA shell: 6. What if they go ...e5 but don't take on e4?"]
+[Site "https://lichess.org/study/m57bcs2Y/V0u8nZcr"]
+[Date "2021.01.20"]
+[Result "*"]
+[Annotator "https://lichess.org/@/Nightro_G"]
+[Variant "Standard"]
+[ECO "A05"]
+[Opening "King's Indian Attack"]
+[StudyName "King's Indian Attack! 🤺"]
+[ChapterName "6. What if they go ...e5 but don't take on e4?"]
+[ChapterURL "https://lichess.org/study/f3nKXjjV/P4AZTgH4"]
+[UTCDate "2021.01.20"]
+[UTCTime "18:29:05"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ I will make you play all these moves, you know. } 1. Nf3 d5 2. g3 Nf6 3. Bg2 c5 4. O-O Nc6 5. d3 e5 { Now remember, you can play our key idea against this right away. } 6. e4 d4 { Now black has committed to locking the center. Our next move is surprising but strong! } { [%csl Ga4][%cal Ga2a4] } 7. a4 { Why this move? Because we control b5, and now we're making sure our knight can plant itself on c4. Plan A is to go through a3, but also you can consider Nbd2 still. } { [%cal Gb1a3,Ga3c4,Yb1d2,Yd2c4,Rb7b5] } 7... Be7 { [%csl Ga3][%cal Gb1a3] } 8. Na3 O-O { [%csl Gc4][%cal Ga3c4] } 9. Nc4 { Black's position is now rather difficult to play, and you have schemed a way to focus on e5. Let's see an example of further play. } { [%cal Gc4e5,Gf3e5] } 9... Qc7 { Now your next idea is to play f2-f4. You start with Ne1. You will probably return that knight to f3 after you get f4 in. } { [%csl Ge1][%cal Gf3e1] } 10. Ne1 Nd7 { Now you can play this strong idea. } { [%csl Gf4][%cal Gf2f4] } 11. f4 b6 { Now you finish our plan and return the knight to f3. } { [%csl Gf3][%cal Ge1f3] } 12. Nf3 { We will stop here and leave you with this pleasant position, where you exert a lot of pressure on e5. } *
+
+
+[Event "KIA shell: 7. Back to that exchange on e4 line."]
+[Site "https://lichess.org/study/m57bcs2Y/yg9rqyOJ"]
+[Date "2021.01.20"]
+[Result "*"]
+[Annotator "https://lichess.org/@/Nightro_G"]
+[Variant "Standard"]
+[ECO "A08"]
+[Opening "King's Indian Attack: French Variation"]
+[StudyName "King's Indian Attack! 🤺"]
+[ChapterName "7. Back to that exchange on e4 line."]
+[ChapterURL "https://lichess.org/study/f3nKXjjV/g4wh8PYn"]
+[UTCDate "2021.01.20"]
+[UTCTime "18:29:18"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ I must alert you to an important idea that can be played against you in the reverse-KID. } 1. Nf3 d5 2. g3 c5 3. Bg2 Nc6 4. O-O e5 5. d3 Nf6 6. e4 { Here, remember, black can choose between ...dxe4, ...d4, or neither. } 6... dxe4 7. dxe4 Qxd1 8. Rxd1 { You are ready to meet ...Nxe4 with Nxe5, remember. } 8... Bg4 { Now black intends to hurt your feelings with ...Nd4. You must stop this idea. } { [%csl Gc3][%cal Gc2c3] } 9. c3 Nxe4 { It looks like a disaster as you have lost a pawn. Fear not! You just need to not panic and know how to handle this. } { [%csl Gh3][%cal Gh2h3] } 10. h3 { First, we are asking the bishop to leave. If it does, we can play Nxe5 and be fine. } 10... Bxf3 { [%csl Gf3][%cal Gg2f3] } 11. Bxf3 { Now black has to make a decision to save this knight. Note you are not winning the pawn back right away! Instead, black will have to let a pawn go at some point, or suffer with their pieces tied up. } 11... Nf6 { Your next move starts the knight's journey to various good squares. } { [%csl Ga3][%cal Gb1a3,Ya3b5,Ya3c4] } 12. Na3 Be7 { To make this easier to play, you can ruin black's structure here. } { [%csl Gc6][%cal Gf3c6] } 13. Bxc6+ bxc6 { Your knight will triumphantly return to the center. } { [%csl Gc4][%cal Ga3c4] } 14. Nc4 Nd7 { Now your development will finish. } { [%csl Ge3][%cal Gc1e3] } 15. Be3 { We will stop here. White is down a pawn, but they are in a preferable position because of the range of their pieces, and that black's pawns are very weak and will fall one day. It is important to realize this is a fine way to play chess! } *
+
+
+[Event "KIA shell: 8. Memory check!"]
+[Site "https://lichess.org/study/m57bcs2Y/4YM9dEgv"]
+[Date "2021.01.20"]
+[Result "*"]
+[Annotator "https://lichess.org/@/Nightro_G"]
+[Variant "Standard"]
+[ECO "A07"]
+[Opening "King's Indian Attack, with Bf5"]
+[StudyName "King's Indian Attack! 🤺"]
+[ChapterName "8. Memory check!"]
+[ChapterURL "https://lichess.org/study/f3nKXjjV/pgBeEPqO"]
+[UTCDate "2021.01.20"]
+[UTCTime "18:29:45"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ This is an attempt to confuse you, the reader. Let's see if you remember one of our previous ideas. } 1. Nf3 Nf6 2. g3 d5 3. Bg2 c6 4. O-O Bf5 { Oh, right-- the strategy where black tries to control e4. Do you remember what to do? } 5. d3 e6 6. Nbd2 Be7 7. Qe1 O-O 8. e4 { Good! You have made it so far. I will show you a sample of how to play against this strategy. } 8... dxe4 { Taking back with the pawn wins an extra move against the bishop. } { [%csl Ge4][%cal Gd3e4] } 9. dxe4 Bg6 { Now you will seek and destroy that bishop. } { [%csl Ge5][%cal Gf3e5] } 10. Ne5 Nbd7 { Finish this idea to gain a long-term advantage of the bishop pair, plus somewhat weakening black's castled king. } { [%csl Gg6][%cal Ge5g6] } 11. Nxg6 hxg6 { Next you must stop black from freeing their position by playing ...e5, so play e5 yourself. } { [%csl Ge5][%cal Ge4e5] } 12. e5 Nd5 { It may seem like we gave up the d5 square, but we can always play c4 and kick that knight away when it suits us.
+Our last project here is to free up our rook and improve our queen. } { [%csl Ge2][%cal Ge1e2] } 13. Qe2 { We will stop here for now. White has a great position to work with and we can responsibly say we are out of the opening.
+That's all for this study for now. I may put a couple more chapters in later! } *
+
+

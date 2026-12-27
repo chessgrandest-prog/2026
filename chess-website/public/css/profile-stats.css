@@ -14,6 +14,8 @@
 .stRun{display:grid;grid-template-columns:repeat(20,minmax(0,24px));gap:3px;margin-bottom:10px}
 .stRun i{display:grid;place-items:center;height:26px;border-radius:5px;font:700 .75rem/1 var(--font,system-ui,sans-serif);color:#14171c}
 .stRun .w{background:var(--good)}.stRun .d{background:var(--muted)}.stRun .l{background:var(--warn)}
+.stProg{min-height:220px}
+.luGraph circle.game{fill:color-mix(in srgb,var(--muted) 55%,transparent);stroke:none}
 .stWork{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--field)}
 .stWork+.stWork{margin-top:10px}
 .stWork p{color:var(--muted);font-size:.88rem}

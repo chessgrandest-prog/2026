@@ -181,7 +181,7 @@
     closeSettings();
   }, true);
   document.addEventListener('click', e => {   // leaving through the top menu
-    const b = isOpen() && e.target.closest('#blTop button');
+    const b = isOpen() && e.target.closest('#blTop button,[data-leave]');
     if (!b || b === topBtn()) return;
     if (b.id || /^(Flip|Focus)/.test(b.textContent)) closeSettings(); else hide();
   }, true);

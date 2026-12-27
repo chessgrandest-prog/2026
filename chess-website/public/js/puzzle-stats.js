@@ -157,5 +157,9 @@
     body.replaceChildren(bar, box, none);
   }
 
+  // from the Openings page: an opening, or one variation of it
+  window.blPuzzlePage.byOpening = async (id, name) => {
+    try { const f = (await openIndex()).find(x => x.id === id); playOpen(f, name ? f.vars.indexOf(name) : -1); } catch (e) { toast('Those puzzles did not load. Check your connection.'); }
+  };
   add('puzzle-stats', drawStats); add('puzzle-history', drawHistory); add('puzzle-openings', drawOpen);
 })();

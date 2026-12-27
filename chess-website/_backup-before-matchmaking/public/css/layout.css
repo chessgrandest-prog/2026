@@ -1,0 +1,185 @@
+/* Where things sit and how much room they get, on every page. Loaded last. Colors and fonts come from the theme's variables. */
+
+/* ----- the board pages on a computer ----- */
+@media (min-width:961px){
+  /* big screens: the board uses the height that is there, instead of stopping at 720 pixels */
+  html[data-ui="modern"].blcols:not(.focus) body{--bdmax:min(calc(100vh - 190px),940px)}
+  html[data-ui="modern"].blcols:not(.focus) body.mode-train{--bdmax:min(calc(100vh - 235px),940px)}
+  /* pockets and dice stand under and over the board: it gives them the room, so nothing falls off the screen */
+  html[data-ui="modern"].blcols:not(.focus) body:has(#diceBar:not([hidden])){--bdmax:min(calc(100vh - 262px),940px)}
+  html[data-ui="modern"].blcols:not(.focus) body:has(#pkTop:not([hidden])){--bdmax:min(calc(100vh - 300px),940px)}
+}
+@media (min-width:1241px){
+  /* analysis: the evaluation bar gets a place of its own, so the right column no longer touches the board */
+  html[data-ui="modern"].blcols:not(.focus) body.mode-ana{--bd:min(calc(var(--bdmax) * var(--bscale)),calc(100vw - 760px),max(calc(100vh - 190px),min(calc((100vh - 190px) * var(--bscale)),calc(100vh - 140px))))}
+  html[data-ui="modern"].blcols:not(.focus) body.mode-ana .app{grid-template-columns:310px calc(var(--bd) + 30px) 330px}
+}
+@media (min-width:1700px){
+  html[data-ui="modern"].blcols:not(.focus) .app{grid-template-columns:360px var(--bd) 380px;gap:32px}
+  html[data-ui="modern"].blcols:not(.focus) body.mode-ana .app{grid-template-columns:360px calc(var(--bd) + 30px) 380px}
+}
+@media (min-width:1241px){
+  /* the right column is as tall as the board: moves in the middle, buttons always in the same place at the bottom */
+  html[data-ui="modern"].blcols:not(.blone):not(.focus) body:is(.mode-cpu,.mode-two,.mode-net):not(.alt) .app>#blR{height:min(calc(var(--bd) + 108px),calc(100vh - 96px))}
+  html[data-ui="modern"].blcols:not(.blone):not(.focus) body:is(.mode-cpu,.mode-two,.mode-net):not(.alt) #blR>#moves{flex:1 1 0;min-height:120px;max-height:none}
+}
+
+/* ----- the top menu ----- */
+/* Flip and Focus only while there is a board to flip */
+html:is(.blhome,.blpage,.bltrain,.blsettings,.bllookup) #blTop .needBoard{display:none}
+/* these pages scroll under the menu, so it needs a floor */
+html:is(.blsettings,.blpage,.bltrain) #blTop{background:var(--bg)}
+
+/* ----- the Play page (js/play-page.js) ----- */
+#blLobby .ppWrap{max-width:760px;margin:auto}
+.ppHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ppHead h2{margin:0;font-size:2.2rem;line-height:1.15}
+#blLobby .ppBack,#blLobby .ppLinks button{padding:8px;border:0;background:none;box-shadow:none;color:var(--muted);font-size:.95rem;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+#blLobby :is(.ppBack,.ppLinks button,.ppGo,.hsCard button,.ppCode button):hover{transform:none;color:var(--ink)}
+#blLobby .pp{min-width:0;margin:0 0 14px;padding:0;border:0}
+.pp legend{margin:0 0 8px;padding:0;color:var(--muted);font-weight:600;font-size:.95rem}
+.ppRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pp-tc .ppRow{grid-template-columns:repeat(6,minmax(0,1fr))}
+#blLobby .ppPick{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;margin:0;padding:8px 6px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--ink);text-align:center;cursor:pointer}
+.ppPick b{font-size:1.05rem;font-weight:650}
+.pp-tc .ppPick b{font-size:1.2rem}
+.ppPick small{color:var(--muted);font-size:.84rem;font-weight:400}
+.ppPick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#blLobby .ppPick:hover{border-color:var(--amber);transform:none}
+#blLobby .ppPick:has(:checked){border-color:var(--amber);background:color-mix(in srgb,var(--amber) 22%,var(--card));box-shadow:inset 0 0 0 1px var(--amber)}
+.ppPick:has(:focus-visible){outline:3px solid var(--amber);outline-offset:3px}
+.pp-side .ppPick{min-height:48px!important}
+.ppLists{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:-2px 0 14px}
+.ppList{display:flex;flex:1 1 180px;flex-direction:column;gap:5px;color:var(--muted);font-size:.9rem}
+.ppList :is(select,input){width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;box-sizing:border-box;background:var(--field);color:var(--ink);font:1rem var(--ui,var(--font,system-ui,sans-serif))}
+#blLobby .ppCode button{flex:none;min-height:44px;padding:8px 22px;border-radius:12px}
+.ppCode input{text-transform:uppercase}
+#blLobby .ppGo,#blLobby .hsCard .primary,#hsStrip .primary{border-color:var(--amber);background:var(--amber);color:var(--on-acc,#14171c)}
+#blLobby .ppGo{display:block;width:100%;min-height:56px;margin-top:20px;padding:12px;font-size:1.15rem;font-weight:700}
+#blLobby .ppGo:hover{color:var(--on-acc,#14171c);filter:brightness(1.08)}
+.ppLinks{margin:12px 0 0;color:var(--muted);font-size:.95rem;text-align:center}
+@media (max-height:760px) and (min-width:721px){
+  #blLobby{padding-top:76px}
+  #blLobby .pp{margin-bottom:10px}
+  #blLobby .ppPick{min-height:54px}
+  #blLobby .ppGo{min-height:50px;margin-top:14px}
+}
+
+/* ----- home: where you left off (js/home-strip.js) ----- */
+#hsStrip{display:grid;grid-template-columns:2fr 1fr 1fr;gap:18px;margin:0 0 18px}
+#hsStrip[hidden]{display:none}
+.hsCard{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:14px 18px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--ink);font-family:var(--ui,var(--font,system-ui,sans-serif))}
+.hsMain{border-color:var(--amber)}
+.hsText{min-width:0}
+.hsText :is(small,span){display:block;color:var(--muted);font-size:.86rem;line-height:1.35}
+.hsText b{display:block;margin:2px 0;font-size:1.12rem;line-height:1.25}
+.hsActs{display:flex;flex:none;gap:8px}
+#hsStrip button,#blLobby .hsCard button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:650 .95rem var(--ui,var(--font,system-ui,sans-serif));cursor:pointer}
+#hsStrip button:hover{border-color:var(--amber)}
+#hsStrip .primary:hover,#blLobby .hsCard .primary:hover{color:var(--on-acc,#14171c);filter:brightness(1.08)}
+#hsStrip .hsQuiet,#blLobby .hsCard .hsQuiet{border-color:transparent;color:var(--muted)}
+#blLobby .hsCard{margin-bottom:14px}
+@media (max-width:1100px) and (min-width:721px){#hsStrip{grid-template-columns:1fr 1fr}.hsMain{grid-column:1/-1}}
+
+#mBar,#mMore{display:none}
+
+/* ----- phones ----- */
+@media (max-width:720px){
+  /* home: the whole menu fits on one screen, and the links under it line up */
+  #home{padding:16px 16px 28px}
+  #blMain{display:flex;flex-direction:column}
+  #blMain header{display:contents}
+  #blMain h2{margin:18px 0 2px;font-size:2rem}
+  #blMain p{margin:0 0 16px}
+  #blMain .blGrid{gap:10px}
+  #blMain .t{padding:14px;gap:3px;border-radius:16px}
+  #blMain .t i{font-size:2rem}
+  #blMain .t strong{font-size:1.15rem}
+  #blMain .t span{font-size:.84rem;line-height:1.35}
+  #blMain nav{order:9;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  #blMain nav button{min-height:46px;padding:6px 4px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--card) 60%,transparent);font-size:.88rem;font-weight:600}
+  #blMain nav button[hidden]{display:none}
+  /* settings: a lower menu, so the first setting is higher up */
+  .setTabs{margin-bottom:14px}
+  .setTabs button{min-height:50px;padding:6px 2px;gap:3px}
+  .setTabs svg{width:18px;height:18px}
+  /* the way back is a small link above the title instead of a big button */
+  .pgPage .pgTitle .pgBack,#blVariants #blVarBack,#blThemes #blThBack{align-self:flex-start;min-height:44px;margin:-8px 0 -4px;padding:8px 0;border:0;background:none;box-shadow:none;color:var(--muted);font-size:.95rem}
+  :is(.pgBack,#blVarBack,#blThBack)::before{content:"\2039";margin-right:8px;font-size:1.25em;line-height:1}
+}
+
+/* ----- the extra settings (js/more-settings.js) ----- */
+#settings .sMoreBtn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;padding:8px 0;border:0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:0;background:none;color:var(--muted);font:600 .88rem var(--ui,var(--font,system-ui,sans-serif));text-align:left;cursor:pointer}
+#settings .sMoreBtn:hover{color:var(--ink)}
+#settings .sMoreBtn::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#settings .sOpen>.sMoreBtn::after{margin-top:3px;transform:rotate(-135deg)}
+.sMore{display:none}
+.sOpen>.sMore,.setBody.finding .sMore{display:block}
+#settings .setBody.finding .sMoreBtn{display:none}
+#settings .moShare{flex-wrap:wrap;max-width:340px}
+#settings .moShare input{flex:1 1 150px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:.88rem var(--ui,var(--font,system-ui,sans-serif))}
+html.noCaps .strip .cap,html.noOpening #opening,html.noTips .panel>.tip,html.noEval .evalbar,html.noType #kbBox{display:none!important}
+html[data-clock="large"] body .strip .tm{font-size:1.5rem;padding-block:0}
+html[data-clock="huge"] body .strip .tm{font-size:2rem;line-height:1.2;padding-block:0}
+#board[data-blind="all"] .pc,#board[data-blind="w"] .pc:is([data-c="w"],.w),#board[data-blind="b"] .pc:is([data-c="b"],.b){opacity:0!important}
+html.calm :is(#blTop,#home,#blLobby,#blVariants,#blThemes,#blTrain,#blProfile,.pgPage,#settings,.panel,.modal) :is(*,*::before,*::after){transition:none!important;animation:none!important}
+html.calm :is(#home .t,#blLobby button,#blVariants button,#blThemes button,#blTrain button,.pgCard,.blChips button,.trCard,#anaBottom button):hover{transform:none!important;box-shadow:none!important}
+@media (min-width:961px){
+  html[data-ui="modern"].swapSides.blcols:not(.blone):not(.focus) #blL{grid-column:3}
+  html[data-ui="modern"].swapSides.blcols:not(.blone):not(.focus) #blR{grid-column:1}
+  html[data-ui="modern"].swapSides.blone:not(.focus) .app{grid-template-columns:320px var(--bd)}
+  html[data-ui="modern"].swapSides.blone:not(.focus) body.mode-ana .app{grid-template-columns:320px calc(var(--bd) + 30px)}
+  html[data-ui="modern"].swapSides.blone:not(.focus) .app>.stage{grid-column:2}
+  html[data-ui="modern"].swapSides.blone:not(.focus) .app>#blR{grid-column:1}
+}
+@media (max-width:720px){
+  #settings .moShare{max-width:none;width:100%}
+  .sRow:has(.moShare){flex-direction:column;align-items:stretch}
+}
+
+/* ----- phones: the menu bar (js/menu-bar.js), and room for it on every page ----- */
+@media (max-width:720px){
+  /* Play, home strip and Train on a small screen */
+  #blLobby{padding:20px 16px 28px}
+  .ppRow,.pp-tc .ppRow{gap:8px}
+  .pp-tc .ppRow{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #blLobby .ppPick{min-height:56px}
+  .pp-who small{font-size:.76rem}
+  .pp-who b{font-size:.98rem}
+  #hsStrip{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .hsMain{grid-column:1/-1}
+  .hsCard{padding:12px 14px;border-radius:16px}
+  #hsStrip .hsCard:not(.hsMain){flex-direction:column;align-items:stretch;gap:8px}
+  #hsStrip .hsCard:not(.hsMain) span{display:none}
+  .hsCard:has(.hsQuiet){flex-direction:column;align-items:stretch;gap:10px}
+  .hsCard:has(.hsQuiet) .hsActs button{flex:1}
+  .ppList{flex-basis:130px}
+  #blLobby .ppGo{position:sticky;bottom:-14px;z-index:1;margin-top:16px;box-shadow:0 0 0 10px color-mix(in srgb,var(--bg) 85%,transparent)}
+  #blTrain{padding:22px 16px 28px}
+  #blTrain h2{font-size:1.7rem;margin-bottom:16px}
+  #blTrain>div{grid-template-columns:minmax(0,1fr);gap:10px}
+  #blTrain div button{min-width:0;min-height:0;padding:12px}
+}
+@media (max-width:720px) and (min-height:421px){   /* not while a keyboard takes half the screen */
+  html.mbar{--mb:calc(58px + env(safe-area-inset-bottom,0px))}
+  html.mbar:not(.focus) #mBar{position:fixed;left:0;right:0;bottom:0;z-index:59;display:grid;grid-template-columns:repeat(5,1fr);height:var(--mb);padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid var(--line);box-sizing:border-box;background:linear-gradient(var(--panel),var(--panel)) var(--bg)}
+  #mBar button,.mmBox button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;margin:0;padding:4px 2px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--muted);font:600 .74rem/1.2 var(--ui,var(--font,system-ui,sans-serif));cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #mBar i,.mmBox i{height:26px;font:normal 1.5rem/26px "Segoe UI Symbol","Noto Sans Symbols 2",serif}
+  #mBar svg{width:26px;height:26px;fill:currentColor}
+  #mBar [aria-current]{color:var(--amber);box-shadow:inset 0 2px 0 var(--amber)}
+  #mBar button:focus-visible,.mmBox button:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
+  html.mbar:not(.focus) #mMore:not([hidden]){position:fixed;inset:0 0 var(--mb);z-index:59;display:flex;align-items:flex-end;background:#0008}
+  .mmBox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;padding:16px;border-radius:18px 18px 0 0;box-sizing:border-box;background:linear-gradient(var(--panel),var(--panel)) var(--bg)}
+  .mmBox button{min-height:72px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:.86rem}
+  .mmBox button[hidden]{display:none}
+  html.mbar:has(#mMore:not([hidden])) #toasts{top:12px;bottom:auto}
+  html.mbar:not(.focus) :is(#home,.pgPage,#settings,#lookup,#blLobby,#blVariants,#blThemes,#blTrain){padding-bottom:calc(var(--mb) + 24px)}
+  html.mbar.nodrawer:not(.focus) body{padding-bottom:calc(var(--mb) + 12px)}
+  html.mbar:not(.nodrawer):not(.focus) body:not(.mode-edit){--bdmax:calc(min(96vw,calc(100vh - 215px - var(--mb)),720px) - var(--give,0px));padding-bottom:calc(70px + var(--mb))}
+  html.mbar:not(.nodrawer):not(.focus) body.mode-ana{--bdmax:min(90vw,calc(100vh - 215px - var(--mb)),720px)}
+  html.mbar:not(.nodrawer):not(.focus) body.mode-train{--bdmax:min(96vw,calc(100vh - 310px - var(--mb)),720px)}
+  html.mbar:not(.nodrawer):not(.focus) .panel{bottom:var(--mb);height:min(calc(80vh - var(--mb)),580px)}
+  html.mbar:not(.focus) body.mode-edit{padding-bottom:calc(var(--mb) + 24px)}
+  html.mbar:not(.focus) #toasts{bottom:calc(72px + var(--mb))}
+  html.mbar #blMain nav{display:none}   /* all of it is under More */
+}

@@ -1,0 +1,34 @@
+/* the daily streak: a little flame with a number (js/streak.js). Grey until today counts */
+.stFlame{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:6px 10px;border:0;border-radius:10px;background:none;color:var(--ink);font:700 .95rem var(--ui,var(--font,system-ui,sans-serif));cursor:pointer}
+.stFlame[hidden]{display:none!important}
+.stFlame:hover{background:color-mix(in srgb,var(--amber) 18%,transparent)}
+.stFlame svg{width:22px;height:22px;fill:var(--muted);opacity:.55}
+.stFlame .in{fill:var(--bg)}
+.stFlame.lit svg{fill:#ff8a1f;opacity:1}
+.stFlame.lit .in{fill:#ffd54a}
+/* beside a friend's name */
+.stFriend{display:inline-flex;align-items:center;gap:2px;margin-left:8px;color:var(--muted);font-size:.86rem;vertical-align:middle}
+.stFriend svg{width:16px;height:16px;fill:var(--muted);opacity:.55}
+.stFriend .in{fill:var(--panel)}
+.stFriend.lit{color:var(--ink)}
+.stFriend.lit svg{fill:#ff8a1f;opacity:1}
+.stFriend.lit .in{fill:#ffd54a}
+/* Home: the flame and Tournaments, beside the title. On a phone the flame goes up beside the logo */
+.hTop{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#homeSide{display:flex;flex:none;align-items:center;gap:10px}
+#homeSide .stFlame{font-size:1.25rem}
+#homeSide .stFlame svg{width:28px;height:28px}
+#homeSide #homeTour{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--ink);font:650 1rem var(--ui,var(--font,system-ui,sans-serif));cursor:pointer}
+#homeTour:hover{border-color:var(--amber)}
+#homeSide i{color:var(--amber);font:400 1.4rem/1 serif}
+@media (max-width:720px){
+  #blMain{position:relative}
+  .hTop{display:grid;grid-template-columns:1fr auto;gap:0 8px}
+  .hTop>div:first-child{display:contents}
+  .hTop p{grid-column:1/-1}
+  #homeSide{grid-area:1/2;margin-top:14px}
+  #homeSide #homeTour{padding:8px 12px;font-size:.92rem}
+  #homeSide .stFlame{position:absolute;top:0;right:-10px;font-size:1.05rem}
+  #homeSide .stFlame svg{width:22px;height:22px}
+}
+@media (max-width:365px){#blMain .hTop h2{font-size:1.6rem}}

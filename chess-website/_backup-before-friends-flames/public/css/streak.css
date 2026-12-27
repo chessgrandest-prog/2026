@@ -1,0 +1,10 @@
+/* the daily streak: a little flame with a number (js/streak.js). Grey until today counts */
+.stFlame{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:6px 10px;border:0;border-radius:10px;background:none;color:var(--ink);font:700 .95rem var(--ui,var(--font,system-ui,sans-serif));cursor:pointer}
+.stFlame[hidden]{display:none!important}
+.stFlame:hover{background:color-mix(in srgb,var(--amber) 18%,transparent)}
+.stFlame svg{width:22px;height:22px;fill:var(--muted);opacity:.55}
+.stFlame .in{fill:var(--bg)}
+.stFlame.lit svg{fill:#ff8a1f;opacity:1}
+.stFlame.lit .in{fill:#ffd54a}
+#home header .stFlame{margin-right:auto;font-size:1.05rem}
+@media (max-width:720px){#blMain{position:relative}#home header .stFlame{position:absolute;top:0;right:-10px;margin:0}}

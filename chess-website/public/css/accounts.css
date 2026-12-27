@@ -4,10 +4,10 @@
 .acList>p{margin:0 0 2px;font-size:.8rem;color:var(--muted)}
 .acRow{display:flex;gap:6px;align-items:stretch}
 #acctDlg .acRow button{border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);cursor:pointer}
-#acctDlg .acGo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:7px 12px;font:600 .92rem system-ui,sans-serif;text-align:left}
+#acctDlg .acGo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:7px 12px;font:600 .92rem var(--ui);text-align:left}
 .acGo .avatar{width:28px;height:28px;font-size:.8rem}
 .acGo b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acGo i{font:400 .8rem system-ui,sans-serif;color:var(--muted)}
+.acGo i{font:400 .8rem var(--ui);color:var(--muted)}
 #acctDlg .acRow button:hover{border-color:var(--amber)}
 #acctDlg .acOff{width:42px;font-size:1rem;color:var(--muted)}
 .acRow button:disabled{opacity:.55}

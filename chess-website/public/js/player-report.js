@@ -216,7 +216,7 @@
         const cross = box.querySelector('.cross'), dot = box.querySelector('circle');
         const at = i => { const g = pts[i], x = X(g.t); for (const e of [cross, dot]) e.removeAttribute('hidden'); cross.setAttribute('x1', x); cross.setAttribute('x2', x); dot.setAttribute('cx', x); dot.setAttribute('cy', Y(g.mine));
           tip.replaceChildren(h('b', '', num(g.mine)), ' ' + date(g.t)); tip.hidden = false; tip.style.left = Math.min(w - 150, Math.max(0, x - 70)) + 'px'; };
-        box.onpointermove = e => { const x = e.clientX - box.getBoundingClientRect().left; let best = 0; pts.forEach((g, i) => { if (Math.abs(X(g.t) - x) < Math.abs(X(pts[best].t) - x)) best = i; }); at(best); };
+        box.onpointermove = e => { const at0 = box.getBoundingClientRect(), x = (e.clientX - at0.left) * (box.offsetWidth / at0.width || 1); let best = 0; pts.forEach((g, i) => { if (Math.abs(X(g.t) - x) < Math.abs(X(pts[best].t) - x)) best = i; }); at(best); };
         box.onpointerleave = () => { tip.hidden = true; for (const e of [cross, dot]) e.setAttribute('hidden', ''); };
       };
       const first = all[0], last = all[all.length - 1], peak = all.reduce((a, g) => g.mine > a.mine ? g : a);
@@ -499,7 +499,7 @@
         const pgn = g ? g.pgn : L.lineText(san || []) + ' *';
         if (!g && !(san && san.length)) return toast('Pick a move first.');
         modeSel.value = 'ana'; newGame(); syncModeUI(); leave('analysis');
-        if (g) analyzeRecord({pgn, you:g.color});
+        if (g) analyzeRecord({pgn, you:g.color, own:you && P.site === 'bl' ? {t:g.t, m:P.bots ? 'cpu' : 'net'} : null});
         else { anaLoadText(pgn); flipped = (color || opColor) === 'b'; let n = AN.root; while (n.kids.length) n = n.kids[0]; anaGo(n); }
         if (ply != null && AN){ AN.engineOn = false; let n = AN.root; for (let i = 0; i < ply && n.kids.length; i++) n = n.kids[0]; anaGo(n); toast('Find the better move.'); }
       });

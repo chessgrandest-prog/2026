@@ -1,0 +1,6 @@
+The explanations are adapted from the opening guides on ChessDoctrine (https://chessdoctrine.com) by Anton Shuravin.
+Used with Anton Shuravin's permission, given by email in December 2026, for the opening guides only. Some sentences were shortened or reworded.
+81 of the lines also come from those guides. The link to the full guide is the "guide" field of each line in library.json; keep the credit wherever the text is shown.
+Moves without a note are not explained in the guides. The short introductions and line titles were written for this site.
+Opening names and ECO codes: lichess-org/chess-openings, CC0 1.0 (public domain).
+How often moves are played was checked with the Lichess game database (CC0). Lines were checked with Stockfish 16.

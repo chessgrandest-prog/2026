@@ -6,6 +6,8 @@ import { DurableObject } from 'cloudflare:workers';
 const MAX_MSG = 24000;
 const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const STATUSES = new Set(['online', 'playing', 'puzzles', 'battle', 'analysis', 'watching']);
+const CODE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const makeCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(n => CODE[n % CODE.length]).join('');
 const send = (ws, obj) => { try { ws.send(typeof obj === 'string' ? obj : JSON.stringify(obj)); } catch (e) {} };
 
 function cleanGame(g) {
@@ -27,6 +29,7 @@ export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.friends = new Map();   // uid -> { set, at }
+    this.told = new WeakMap();   // browser -> what it last heard about who is looking for a game
     try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); } catch (e) {}
   }
 
@@ -89,6 +92,77 @@ export class Hub extends DurableObject {
     if (a.live) { a.live = false; this.save(ws, a); await this.broadcastPresence(a.uid, a.name); }
   }
 
+  // ----- matchmaking: players looking for the same clock and the same kind of game are put together, whoever waited longest first -----
+  // a.mm = { key, at, id }. id is set once an opponent is found; both then say mm_ok, the host opens the game and says mm_up.
+  async pair(ws) {
+    const db = this.env.chess_accounts, free = x => x.a.mm && !x.a.mm.id;
+    const me = () => { const a = ws.deserializeAttachment(); return ws.readyState === 1 && a && free({ a }) ? a : null; };
+    let a = me(); if (!a) return;
+    const list = this.socks(ws).filter(x => free(x) && x.a.mm.key === a.mm.key && x.a.uid !== a.uid).sort((x, y) => x.a.mm.at - y.a.mm.at);
+    for (const { ws: other, a: { uid } } of list) {
+      try { if (await db.prepare('SELECT 1 AS x FROM blocks WHERE user_id = ?1 AND blocked_id = ?2 OR user_id = ?2 AND blocked_id = ?1').bind(a.uid, uid).first()) continue; } catch (e) { return; }
+      a = me(); const b = other.readyState === 1 && other.deserializeAttachment();   // either may have left or been paired during that question
+      if (!a) return;
+      if (!b || !free({ a: b }) || b.mm.key !== a.mm.key) continue;
+      const id = crypto.randomUUID(), code = makeCode(), white = Math.random() < .5;
+      b.mm = { ...b.mm, id, code, host: true, color: white ? 'w' : 'b', ok: false };   // the one who waited longer hosts
+      a.mm = { ...a.mm, id, code, host: false, ok: false };
+      this.save(ws, a); this.save(other, b);
+      send(ws, { t: 'mm_found', opp: b.name }); send(other, { t: 'mm_found', opp: a.name });
+      return;
+    }
+  }
+  partner(ws, a) { return a.mm && a.mm.id ? this.socks(ws).find(x => x.a.mm && x.a.mm.id === a.mm.id) : null; }
+  // this player is no longer looking. Someone who was already paired with them goes back to looking, with their place in the queue
+  async unseek(ws, a) {
+    const p = this.partner(ws, a);
+    delete a.mm; this.save(ws, a);
+    if (!p) return;
+    p.a.mm = { key: p.a.mm.key, at: p.a.mm.at }; this.save(p.ws, p.a);
+    send(p.ws, { t: 'mm_off' }); await this.pair(p.ws);
+  }
+  async match(ws, a, m) {
+    if (m.t === 'mm_seek') {
+      const min = +m.min, inc = +m.inc;
+      if (!(min > 0 && min <= 180 && inc >= 0 && inc <= 60)) return;
+      await this.unseek(ws, a);
+      a = ws.deserializeAttachment(); a.mm = { key: min + '|' + inc + '|' + (m.rated ? 1 : 0), at: Date.now() }; this.save(ws, a);
+      await this.pair(ws);
+    } else if (m.t === 'mm_stop') await this.unseek(ws, a);
+    else {
+      const p = this.partner(ws, a); if (!p) return;
+      const go = x => { send(x.ws, { t: 'mm_go', host: x.a.mm.host, code: x.a.mm.code, color: x.a.mm.color, key: x.a.mm.key }); };
+      if (m.t === 'mm_ok') {
+        a.mm.ok = true; this.save(ws, a);
+        if (p.a.mm.ok) go(a.mm.host ? { ws, a } : p);
+      } else if (m.t === 'mm_up' && a.mm.host && a.mm.ok && p.a.mm.ok) {   // the game is open: the guest can come, and both are done here
+        go(p);
+        for (const x of [{ ws, a }, p]) { delete x.a.mm; this.save(x.ws, x.a); }
+      }
+    }
+  }
+  // Home says how many people are looking: which games, longest wait first, never who. Your own search and blocked players are left out.
+  // to = only this browser (it just connected). Otherwise everyone hears it.
+  async who(to, skip) {
+    if (!to) this.whoSeq = (this.whoSeq || 0) + 1;
+    const seq = this.whoSeq, looking = () => this.socks(skip).filter(x => x.a.mm && !x.a.mm.id).sort((x, y) => x.a.mm.at - y.a.mm.at).slice(0, 40);
+    const uids = [...new Set(looking().map(x => x.a.uid))], blocks = new Set();
+    if (uids.length) try {
+      const q = uids.map((u, i) => '?' + (i + 1)).join();
+      const r = await this.env.chess_accounts.prepare(`SELECT user_id, blocked_id FROM blocks WHERE user_id IN (${q}) OR blocked_id IN (${q})`).bind(...uids).all();
+      for (const b of r.results) blocks.add(b.user_id + '|' + b.blocked_id).add(b.blocked_id + '|' + b.user_id);
+    } catch (e) { return; }
+    if (seq !== this.whoSeq) return;   // somebody came or went during that question, and that tells everyone again
+    const now = looking().filter(x => uids.includes(x.a.uid));
+    for (const { ws, a } of to ? this.socks().filter(x => x.ws === to) : this.socks(skip)) {
+      const seen = new Set(), list = [];
+      for (const x of now) if (x.a.uid !== a.uid && !seen.has(x.a.uid) && !blocks.has(a.uid + '|' + x.a.uid)) { seen.add(x.a.uid); list.push(x.a.mm.key); }
+      const msg = JSON.stringify({ t: 'mm_who', list });
+      if ((this.told.get(ws) || '{"t":"mm_who","list":[]}') === msg) continue;
+      this.told.set(ws, msg); send(ws, msg);
+    }
+  }
+
   async fetch(request) {
     const url = new URL(request.url);
 
@@ -142,6 +216,7 @@ export class Hub extends DurableObject {
       this.save(server, a);
       await this.friendsOf(uid, true);
       await this.snapshot(server, a);
+      await this.who(server);
       await this.broadcastPresence(uid, name);
       return new Response(null, { status: 101, webSocket: client });
     }
@@ -182,6 +257,8 @@ export class Hub extends DurableObject {
       else send(ws, { t: 'waiting', name: target.a.name });
     } else if (m.t === 'unwatch') {
       a.watching = null; this.save(ws, a);
+    } else if (/^mm_/.test(m.t)) {
+      await this.match(ws, a, m); await this.who();
     }
   }
 
@@ -194,6 +271,7 @@ export class Hub extends DurableObject {
 
   async gone(ws, a) {
     if (!a) return;
+    if (a.mm) { await this.unseek(ws, a); await this.who(null, ws); }
     const rest = this.socks(ws).some(x => x.a.uid === a.uid);
     if (!rest) {
       await this.ctx.storage.delete('g:' + a.uid);

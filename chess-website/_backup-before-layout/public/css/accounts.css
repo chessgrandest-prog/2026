@@ -1,0 +1,25 @@
+/* several accounts on one device, and changing the username or password (js/accounts.js) */
+.acList{display:flex;flex-direction:column;gap:6px;margin:0 0 16px}
+.acList[hidden],.acList:empty{display:none}
+.acList>p{margin:0 0 2px;font-size:.8rem;color:var(--muted)}
+.acRow{display:flex;gap:6px;align-items:stretch}
+#acctDlg .acRow button{border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);cursor:pointer}
+#acctDlg .acGo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:7px 12px;font:600 .92rem system-ui,sans-serif;text-align:left}
+.acGo .avatar{width:28px;height:28px;font-size:.8rem}
+.acGo b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acGo i{font:400 .8rem system-ui,sans-serif;color:var(--muted)}
+#acctDlg .acRow button:hover{border-color:var(--amber)}
+#acctDlg .acOff{width:42px;font-size:1rem;color:var(--muted)}
+.acRow button:disabled{opacity:.55}
+#acctDlg .acAdd{align-self:flex-start;margin:0}
+#acLogin{margin-top:16px}
+.acLine{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.acLine span{color:var(--muted)}
+.acLine b{overflow-wrap:anywhere}
+#acLogin form{padding:12px 0;border-bottom:1px solid var(--line)}
+#acLogin form p.aSub{margin:0;font-size:.84rem;line-height:1.45;color:var(--muted)}
+#acLogin .aErr:empty{min-height:0;margin:0}
+/* the arrow next to Profile in the top menu */
+#acTop .blD{left:auto;right:0}
+#acTop>button{padding:9px 8px;margin-left:-8px}
+#acTop[hidden]{display:none}

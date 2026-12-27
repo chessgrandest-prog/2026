@@ -69,7 +69,7 @@
   // ----- the status line: green is for winning -----
   function tone() {
     let lost = false;
-    if (statusEl.classList.contains('over') && (mode === 'cpu' || mode === 'net')) {
+    if (statusEl.classList.contains('over') && (mode === 'cpu' || mode === 'net' || mode === 'li')) {
       const s = statusEl.textContent, won = s.match(/(\w+) wins/), me = !alt.on ? colorName(human) : alt.kind === 'fourp' ? FPN[alt.human] : colorName(alt.human);
       lost = won ? won[1] !== me : /computers win|finish last/.test(s);
     }

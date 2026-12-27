@@ -1,0 +1,35 @@
+/* The game review box and the signs for each kind of move (js/game-review.js) */
+.k-brilliant{--k:#0f9d94}.k-great{--k:#3f7fc4}.k-best{--k:#4f9d3a}.k-excellent{--k:#6aa84f}.k-good{--k:#7f9c6a}.k-book{--k:#a07a55}
+.k-tricky{--k:#8f5fd0}.k-inaccuracy{--k:#c79212}.k-mistake{--k:#dc7a2a}.k-miss{--k:#d8557f}.k-blunder{--k:#d13a37}
+.rvMark{display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;background:var(--k);color:#fff;font:800 .72rem/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.04em;vertical-align:middle;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+#revBox .sum .rvMark{margin-right:5px}
+.mv .rvMark{margin-left:3px;font-size:.6rem;vertical-align:1px}
+.mv.now .rvMark{box-shadow:0 0 0 1px var(--on-acc,#1f252d)}
+#board .sq>.rvMark{position:absolute;top:-3px;right:-3px;z-index:6;width:clamp(16px,34%,30px);height:auto;aspect-ratio:1;font-size:clamp(9px,1.7vmin,15px);box-shadow:0 1px 4px rgba(0,0,0,.5);pointer-events:none}
+.f-brilliant{fill:#2fd0c4}.f-great{fill:#5fa3ea}.f-tricky{fill:#a77be6}.f-inaccuracy{fill:#f1c45b}.f-mistake{fill:#f0924a}.f-miss{fill:#f07ca3}.f-blunder{fill:#f0605d}
+.graph .rvNow{stroke:#e3a83b;stroke-width:1.4}
+.graph .rvPart{stroke:#8b97a6;stroke-width:.8;stroke-dasharray:1.5 2.5}
+.graph.rvTimes{height:84px}
+.rvW{fill:#e6e3dc}.rvB{fill:#8291a3}
+.rvTabs{display:flex;gap:4px;margin:0 0 8px;padding:3px;border-radius:9px;background:var(--field)}
+#revBox .rvTabs button{flex:1;min-height:34px;padding:4px 6px;border:0;border-radius:7px;background:none;box-shadow:none;color:var(--muted);font-size:.86rem;font-weight:600}
+#revBox .rvTabs button[aria-pressed="true"]{background:var(--amber);color:var(--on-acc,#1f252d)}
+#revBox .rvTabs button:hover{transform:none}
+body:not(.mode-ana) #revBox{display:none}
+#revBox{flex:none}
+#revBox .sum{table-layout:fixed;margin-bottom:6px;font-variant-numeric:tabular-nums}
+#revBox .sum th:first-child{width:48%}
+#revBox .sum :is(td,th){padding:3px 4px;color:var(--ink)}
+#revBox .sum :is(tr:first-child th,th:first-child){color:var(--muted)}
+#revBox .sum tr+tr{border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+#revBox .rvBig td{font-size:1.12rem;font-weight:700}
+#revBox .rvSub th:first-child{padding-left:16px}
+#revBox .rvSub+.rvSub{border-top:0}
+#revBox .rvGo{display:inline;min-width:0;min-height:0;margin:0;padding:0 2px;border:0;background:none;box-shadow:none;color:var(--acc-text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#revBox td .rvGo{min-width:36px;padding:1px 6px}
+#revBox .rvGo:hover{transform:none;color:var(--ink)}
+.rvNote,.rvHow{margin:6px 0;color:var(--muted);font:.84rem/1.45 var(--ui)}
+.rvHow summary{cursor:pointer}
+.rvHow p{margin:6px 0}
+#revBox>button{width:100%;margin-top:6px}
+@media (pointer:coarse){#revBox td .rvGo{min-height:32px}#revBox .rvTabs button{min-height:40px}}

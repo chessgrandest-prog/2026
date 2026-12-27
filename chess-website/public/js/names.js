@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   // places that show player names. Text that players type themselves (chat messages, descriptions) is left alone
-  const WHERE = '.strip .nm,.toast>span,.fName,#aHello,#prName,#prH2h,#specTxt,#chTitle,.who,.histRow,.rrLine,#runOppLbl,#cfmTitle,#cfmText,#goTitle,#goText,#status,#netInfo,#lbBody td,' +
+  const WHERE = '.strip .nm,.toast>span,.fName,#aHello,#prName,#prH2h,#specTxt,#chTitle,.who,.histRow,.rrLine,#runOppLbl,#cfmTitle,#cfmText,#goTitle,#goText,#status,#netInfo,#lbBody td,.toName,' +
     '#invT,#nvFr .fGrow>b,#eName,#ovT,#ovP';
   const NEVER = 'button,option,.ownerName,#ownDlg,#ownBar';
   let names = [], find = null;

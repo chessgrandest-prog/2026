@@ -1,0 +1,217 @@
+[Event "Ruy Lopez : Introduction"]
+[Date "2022.05.31"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C60"]
+[Opening "Ruy Lopez"]
+[StudyName "Ruy Lopez"]
+[ChapterName "Introduction"]
+[ChapterURL "https://lichess.org/study/xlbaCwXP/rvwJgk6g"]
+[Annotator "https://lichess.org/@/ChessStudyCreator"]
+[UTCDate "2022.05.31"]
+[UTCTime "08:57:09"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Today, we will be looking at the Ruy Lopez opening, or the Spanish game. The Ruy Lopez opening was created in the 16th century, and was named after Spanish priest Ruy López de Segura. The Ruy Lopez is the best choice for e4 players, from beginners to GMs, because it follows all the opening rules and principles.
+
+Start by playing 1. e4. } 1. e4 { This move controls the f5 and d5 square, two key central squares. } { [%csl Ge4,Bf5,Bd5][%cal Ge2e4,Be4f5,Be4d5] } 1... e5 { Our opponent playes e5
+Our main goal in this opening will be to put two pawns in the center. e5 disallows that.
+Now, play Nf3. } { [%csl Re5,Yf4,Yd4][%cal Re7e5,Ye5f4,Ye5d4,Bg1f3] } 2. Nf3 { This move is good because it controls the e5 and d4 squares. } { [%csl Gf3,Be5,Bd4][%cal Gg1f3,Bf3e5,Bd2d4,Bf3d4] } 2... Nc6 { This move tries to control all the squares that our previous move wanted to control.
+From this point, we can play the Italian, with Bc4, or d4, the Scotch. But now, we will play Bb5, attacking the knight. The famous Ruy Lopez, or the Spanish Game. } { [%csl Rc6,Yd4,Ye5,Bb5][%cal Rb8c6,Yc6e5,Yc6d4,Bf1b5,Bf3d4,Bf3e5] } 3. Bb5 { Yes. This is the starting position of the Ruy Lopez.
+The point of attacking the knight is to fight for the center. Our opponent is controlling the center with his knight, but we challenge his knight by attacking it, therefore putting pressure on the center. Throughout the opening, we will try to put two pawns in the center, and this is what this opening is about. } { [%csl Gb5][%cal Gf1b5,Bb5c6] } *
+
+
+[Event "Ruy Lopez : The Ruy Lopez: Closed"]
+[Date "2022.05.31"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C92"]
+[Opening "Ruy Lopez: Closed"]
+[StudyName "Ruy Lopez"]
+[ChapterName "The Ruy Lopez: Closed"]
+[ChapterURL "https://lichess.org/study/xlbaCwXP/5rWNLIA5"]
+[Annotator "https://lichess.org/@/ChessStudyCreator"]
+[UTCDate "2022.05.31"]
+[UTCTime "08:57:09"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Do you remember the moves? } 1. e4 { [%csl Ge4][%cal Ge2e4] } 1... e5 { [%csl Re5][%cal Re7e5] } 2. Nf3 { [%csl Gf3][%cal Gg1f3] } 2... Nc6 { [%csl Rc6][%cal Rb8c6] } 3. Bb5 { NICE, you remembered!
+The most common move by black is to play a6, kicking the bishop. } { [%csl Gb5][%cal Gf1b5] } 3... a6 { Don't take the knight, your bishop is far better than that knight. Retreat it back to a4 so that it can keep the pressure up on that knight. } { [%csl Ra6,Yb5][%cal Ra7a6,Ya6b5] } 4. Ba4 { [%csl Ga4][%cal Gb5a4] } 4... Nf6 { Castle your king. Don't worry about that pawn right now. } { [%csl Rf6,Ye4][%cal Rg8f6,Yf6e4,Be1g1] } 5. O-O { [%csl Gg1][%cal Ge1g1] } 5... Be7 { Play Re1, defending your e pawn. } { [%csl Re7][%cal Rf8e7] } 6. Re1 { [%csl Ge1,Be4][%cal Gf1e1,Be1e4] } 6... b5 { Save your bishop! } { [%csl Rb5,Ya4][%cal Rb7b5,Yb5a4] } 7. Bb3 { [%csl Gb3,Bf7][%cal Ga4b3,Bb3f7] } 7... O-O { Remember I told you we want to put two pawns in the center? How do we prepare the second pawn push? } { [%csl Rg8,Bc3,Bd4][%cal Re8g8] } 8. c3 { [%csl Gc3][%cal Gc2c3] } 8... d6 { Now, in this position, h3 is the critical move. We must not allow black to put his bishop on g4. } { [%csl Rd6][%cal Rd7d6] } 9. h3 { Many, Many, games start from this position. Things start branching out from here.
+Every move from white has been played to put a second pawn in the center. Plans for you are to push d4, and maneuver your undeveloped b knight to g3 to d2, f1, then to g3, with the highlighted arrows as shown. } { [%csl Gh3,Rf8,Rd7,Re8,Rf5,Rb8,Rc5,Ra5,Yd4,Bd2,Bf1,Bh2][%cal Gh2h3,Rf8e8,Rf6d7,Re7f8,Rf7f5,Rc6b8,Rc6a5,Rc7c5,Yd2d4,Bb1d2,Bd2f1,Bf1h2] } *
+
+
+[Event "Ruy Lopez : The Ruy Lopez: Closed, Breyer"]
+[Date "2022.05.31"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Ruy Lopez"]
+[ChapterName "The Ruy Lopez: Closed, Breyer"]
+[ChapterURL "https://lichess.org/study/xlbaCwXP/448e8760"]
+[Annotator "https://lichess.org/@/ChessStudyCreator"]
+[FEN "r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N1P/PP1P1PP1/RNBQR1K1 b Qq - 3 3"]
+[SetUp "1"]
+[UTCDate "2022.05.31"]
+[UTCTime "08:57:09"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ In this chapter we will be studying the Breyer defense from black, which starts after Nb8. This move is not setting up the pieces for the next game. It is going for c5, and controlling more squares. } 3... Nb8 { Remember your plans from chapter one?
+those will come in handy now. } { [%csl Rb8,Yc5][%cal Rc6b8,Yc7c5] } 4. d4 { [%csl Gd4][%cal Gd2d4] } 4... Nbd7 { Continue with the development of the b knight, develop pieces, and start an attack. Black will soon push for c5, and start an attack as well. The Ruy Lopez is a very dynamic game for both Black and White.
+Go to the next chapter to learn even more! :) } { [%csl Rd7,Rc5,Bd2,Bf1,Bg3][%cal Rb8d7,Rc7c5,Bb1d2,Bd2f1,Bf1g3] } *
+
+
+[Event "Ruy Lopez : The Ruy Lopez: Closed, Chigorin Defence"]
+[Date "2022.05.31"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Ruy Lopez"]
+[ChapterName "The Ruy Lopez: Closed, Chigorin Defence"]
+[ChapterURL "https://lichess.org/study/xlbaCwXP/Wn3RaAHH"]
+[Annotator "https://lichess.org/@/ChessStudyCreator"]
+[FEN "r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N1P/PP1P1PP1/RNBQR1K1 b Qq - 3 3"]
+[SetUp "1"]
+[UTCDate "2022.05.31"]
+[UTCTime "08:57:09"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Black can also play Na5, which will become a threat to our poor bishop :( } 3... Na5 { Move your Bishop } { [%csl Ra5,Yb3][%cal Rc6a5,Ya5b3] } 4. Bc2 { [%csl Gc2][%cal Gb3c2] } 4... c5 { That was what Na5 was about. Now, black is controlling more space with the c pawn, and soon is going to play Nc6. Continue your plans that I have given you in the second chapter, and you should be fine. This is a great start by you. A nice solid foundation to build up upon.
+Go to the next chapter to learn about the Caro Variation, which is quite different from all these variations I have been giving you. } { [%csl Rc5][%cal Rc7c5] } *
+
+
+[Event "Ruy Lopez : The Ruy Lopez: Caro Variation"]
+[Date "2022.05.31"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C70"]
+[Opening "Ruy Lopez: Morphy Defense, Caro Variation"]
+[StudyName "Ruy Lopez"]
+[ChapterName "The Ruy Lopez: Caro Variation"]
+[ChapterURL "https://lichess.org/study/xlbaCwXP/MrdAFQE7"]
+[Annotator "https://lichess.org/@/ChessStudyCreator"]
+[FEN "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2022.05.31"]
+[UTCTime "08:57:09"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ we back on the 4th move, aren't we? } 1... a6 { what to do?? } { [%csl Ra6][%cal Ra7a6] } 2. Ba4 { [%csl Ga4][%cal Gb5a4] } 2... b5 { This time, black goes after our bishop. } { [%csl Rb5][%cal Rb7b5] } 3. Bb3 { Now, black is going for fast development since your bishop on b3 wasted so much time going out and back. However, now you will attack, since black is at least 3-4 moves away from castling. Now, you will castle and get your king safe, and you will have a pleasant position, also a solid foundation or starting point to build an attack upon.
+In the next chapter, we will be looking at the Marshall Attack from black. } { [%csl Gb3,Bf7][%cal Ga4b3,Bb3f7] } *
+
+
+[Event "Ruy Lopez : Le Marshall Attack"]
+[Date "2022.05.31"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C89"]
+[Opening "Ruy Lopez: Marshall Attack, Modern Variation"]
+[StudyName "Ruy Lopez"]
+[ChapterName "Le Marshall Attack"]
+[ChapterURL "https://lichess.org/study/xlbaCwXP/X9gopUnM"]
+[Annotator "https://lichess.org/@/ChessStudyCreator"]
+[UTCDate "2022.05.31"]
+[UTCTime "08:57:09"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Please tell me you remembered the moves... } 1. e4 { [%csl Ge4][%cal Ge2e4] } 1... e5 { [%csl Re5][%cal Re7e5] } 2. Nf3 { [%csl Gf3][%cal Gg1f3] } 2... Nc6 { [%csl Rc6][%cal Rb8c6] } 3. Bb5 { [%csl Gb5,Bc6][%cal Gf1b5,Bb5c6] } 3... a6 { [%csl Ra6,Yb5][%cal Ra7a6,Ya6b5] } 4. Ba4 Nf6 { [%csl Rf6][%cal Rg8f6] } 5. O-O { [%csl Gg1][%cal Ge1g1] } 5... Be7 { [%csl Re7][%cal Rf8e7] } 6. Re1 { [%csl Ge1][%cal Gf1e1] } 6... b5 { [%csl Rb5,Ya4][%cal Rb7b5,Yb5a4] } 7. Bb3 { [%csl Gb3][%cal Ga4b3] } 7... O-O { [%csl Rg8][%cal Re8g8] } 8. c3 { Black can now pull the trigger on the Marshall Gambit, sacrificing a pawn to quickly activate all her/his pieces while stripping the White kingside of defenders.
+The attack by black starts with black sacrificing a pawn in the center boldly, with the move d5. } { [%csl Gc3][%cal Gc2c3] } 8... d5 { Now can't decline, only 1 option... } { [%csl Rd5][%cal Rd7d5] } 9. exd5 { Yes you are very smart indeed. } { [%csl Gd5][%cal Ge4d5] } 9... Nxd5 { oh no, lets take the e5 pawn } { [%csl Rd5][%cal Rf6d5] } 10. Nxe5 { [%csl Ge5][%cal Gf3e5] } 10... Nxe5 { Take the knight } { [%csl Re5][%cal Rc6e5] } 11. Rxe5 { [%csl Ge5][%cal Ge1e5] } 11... c6 { Play Bxd5 :) } { [%csl Rc6][%cal Rc7c6] } 12. Bxd5 { [%csl Gd5][%cal Gb3d5] } (12. d4 Bd6 { [%anno "Rkaagney2010", rkaagney2010] SAVE THE ROOK! } { [%csl Rd6][%cal Re7d6] } 13. Re1 { [%anno "Rkaagney2010", rkaagney2010] You have gained a pawn! However, that pawn was definitely not for free. Black has gained a huge initiative with both bishops AND the queen eyeing down your king side. This is scary stuff. Meanwhile, your king has NO defenders, and all of your queenside pieces are still stuck on the back rank, not yet developed. Black gets another free attacking move in this position, namely 13...Qh4 doubling the attack on the h2-pawn. } { [%csl Yh4,Yg5,Rh3,Rg4,Gh2,Gg3][%cal Yd8h4,Rc8h3,Gd6h2,Ge5e1] } 13... Qh4 { [%anno "Rkaagney2010", rkaagney2010] White has to do something about the double attack on h2. 14.h3 Bxh3! is a disaster, so it has to be 14. g3, one of the key moves of the Marshall Gambit proper. } { [%csl Rh4,Yh2,Yh3][%cal Rd8h4,Yh4h2,Yc8h3,Yd6h2] } 14. g3 { [%anno "Rkaagney2010", rkaagney2010] Qh3 is the only move to save the queen while preserving some threats against the vulnerable White kingside. Welp this is a pretty scary situation if you ask me but never give up always keep trying, future GM! } { [%csl Gg3][%cal Gg2g3] }) 12... cxd5 { [%csl Rd5][%cal Rc6d5] } *
+
+
+[Event "Ruy Lopez : The Ruy Lopez: Open"]
+[Date "2022.05.31"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Ruy Lopez"]
+[ChapterName "The Ruy Lopez: Open"]
+[ChapterURL "https://lichess.org/study/xlbaCwXP/leoWxgL3"]
+[Annotator "https://lichess.org/@/ChessStudyCreator"]
+[FEN "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2022.05.31"]
+[UTCTime "08:57:09"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Trust me when i say this, when black takes on e4 it is NOT a free pawn. } 1... Nxe4 { Now, the move is d4, clearing the e file. So lets do d4 shall we? } { [%csl Rf6,Re4][%cal Rf6e4] } 2. d4 { [%csl Gd4][%cal Gd2d4] } 2... b5 { Run away! } { [%csl Ya4,Rb5][%cal Rb7b5,Yb5a4] } 3. Bb3 { [%csl Gb3][%cal Ga4b3] } 3... d5 { If the d pawn is taken, we will pin the knight and black is in trouble.
+Take the e pawn. } { [%csl Rd5][%cal Rd7d5] } 4. dxe5 { That is the Open Ruy Lopez. You can continue with c3, Nd2, and your position is great! Your e5 pawn takes up lots of space. } { [%csl Ge5][%cal Gd4e5] } *
+
+
+[Event "Ruy Lopez : The Berlin defense"]
+[Date "2022.05.31"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C67"]
+[Opening "Ruy Lopez: Berlin Defense, l'Hermet Variation"]
+[StudyName "Ruy Lopez"]
+[ChapterName "The Berlin defense"]
+[ChapterURL "https://lichess.org/study/xlbaCwXP/NPW363RR"]
+[Annotator "https://lichess.org/@/ChessStudyCreator"]
+[FEN "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2022.05.31"]
+[UTCTime "08:57:09"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ The Berlin Defense is the most solid opening against the Spanish Game. However, if you don't play against it properly, your opponent still has a chance of winning.
+
+Black starts with Nf6. } 1... Nf6 { [%anno "Rkaagney2010", rkaagney2010] Castle your king. } { Castle your king. } { [%csl Rf6][%cal Rg8f6] } 2. O-O { [%csl Gg1][%cal Ge1g1] } 2... Nxe4 { play d4. } { [%csl Re4][%cal Rf6e4] } 3. d4 { If your opponent plays exd4, play Re1 and pin your opponent's knight to the king, then go after it with moves like f3 in the future.
+Good Job! } { [%csl Gd4][%cal Gd2d4] } 3... Nd6 { Take the c6 knight, there's nothing better to do. } { [%csl Rd6,Yb5][%cal Re4d6,Yd6b5] } 4. Bxc6 { [%csl Gc6][%cal Gb5c6] } 4... dxc6 { regain your e5 pawn with your d pawn. } { [%csl Rc6][%cal Rd7c6] } 5. dxe5 { [%csl Ge5][%cal Gd4e5] } 5... Nf5 { Take the queen. } { [%csl Rf5][%cal Rd6f5] } 6. Qxd8+ { Yes! Your opponent can't castle.
+You have a 4-3 pawn majority on the kingside, and your opponent has doubled c pawns, so you will be better in any endgame. However, black has the bishop pair, so he might do some damage to you before you can get rolling, so black can be strong here, just watch out for that.
+Other than that, you've had a good opening, and you will have a nice battle with black for the rest of the game. This will be a good game for you :D } { [%csl Gd8][%cal Gd1d8] } *
+
+
+[Event "Ruy Lopez : Revision/review"]
+[Date "2022.05.31"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C60"]
+[Opening "Ruy Lopez"]
+[StudyName "Ruy Lopez"]
+[ChapterName "Revision/review"]
+[ChapterURL "https://lichess.org/study/xlbaCwXP/XfMy4N5R"]
+[Annotator "https://lichess.org/@/ChessStudyCreator"]
+[UTCDate "2022.05.31"]
+[UTCTime "08:57:09"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ I hope you remember } 1. e4 { [%csl Ge4][%cal Ge2e4] } 1... e5 { [%csl Re5][%cal Re7e5] } 2. Nf3 { [%csl Gf3][%cal Gg1f3] } 2... Nc6 { [%csl Rc6,Gf1][%cal Rb8c6] } 3. Bb5 { Good Job future GM!
+The Ruy Lopez is a great opening for beginners and masters. It fights for the center, and is very solid and leads to very strong, dynamic games. Please share with me any games that you have done well with the Ruy Lopez. Thank you for checking out my study, and I hope you have learned something new today! } { [%csl Gb5,Yc6][%cal Gf1b5,Yb5c6] } *
+
+
+[Event "Ruy Lopez : Conclusion"]
+[Date "2022.05.31"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Ruy Lopez"]
+[ChapterName "Conclusion"]
+[ChapterURL "https://lichess.org/study/xlbaCwXP/KDIFxFgA"]
+[Annotator "https://lichess.org/@/ChessStudyCreator"]
+[UTCDate "2022.05.31"]
+[UTCTime "08:57:09"]
+[Orientation "white"]
+
+{ I have done this study because maybe I think you might be interested.
+
+Don't forget to press the ❤️ below the study to support me and motivate me to do more!
+
+>London System : https://lichess.org/study/oOrjXWzS
+>Checkmate Patterns : https://lichess.org/study/sScZfLgM
+>️ My 5 Favorite Openings : https://lichess.org/study/uW4VpSP4
+>Sicilian Defense NEW : https://lichess.org/study/D6SbUjjQ
+> https://lichess.org/team/chessstudycreator--friends } *
+
+

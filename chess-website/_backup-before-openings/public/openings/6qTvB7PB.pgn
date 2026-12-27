@@ -1,0 +1,347 @@
+[Event "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿: Introduction"]
+[Date "2021.03.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A10"]
+[Opening "English Opening"]
+[StudyName "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿"]
+[ChapterName "Introduction"]
+[ChapterURL "https://lichess.org/study/6qTvB7PB/Vt4678TV"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.03.29"]
+[UTCTime "14:17:21"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Hi! Welcome to my new studio! I recently asked my studios if they wanted me to create a study on opening in English, their responses were all positive and now I must fulfill my promise, this is my study on ''The English Opening.''
+
+The English Opening is a positional style opening, which is reputed to be VERY SOLID and tends to lead to a calm game, although this opening contains many theories, I will try to do my best to summarize the most important things you should know before to play it.
+
+This opening starts with 1.c4 (you can do it now) :D } { [%csl Gc4][%cal Gc2c4] } 1. c4 { This move may seem strange to you, since it is not as common as 1.e4 or 1.d4 for example. Still, this move kicks off the English Opening that we are going to talk about in this study.
+Press the heart of this study to support me and motivate me to do many more studies, and to know if you liked this study or if you are doing it.
+Let this wonderful study begin! } *
+
+
+[Event "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿: Scheme and Plans"]
+[Date "2021.03.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿"]
+[ChapterName "Scheme and Plans"]
+[ChapterURL "https://lichess.org/study/6qTvB7PB/ptgcAXBP"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[FEN "4k3/8/8/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1"]
+[SetUp "1"]
+[UTCDate "2021.03.29"]
+[UTCTime "14:20:54"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ I am going to use this chapter to help you understand the ideas, plans and standard scheme of the English Opening, so instead of memorizing, you will be able to understand the basics in order to achieve better results in your games.
+
+Please ignore the black king's moves and focus on what I'm going to mention: Start your games with 1.c4 } { [%csl Gc4][%cal Gc2c4] } 1. c4 Kd8 { Play 2.Nc3 } { [%csl Gc3][%cal Gb1c3] } 2. Nc3 Ke8 { Now 3.g3 } { [%csl Gg3][%cal Gg2g3] } 3. g3 Kd8 { And now, 4.Bg2 } { [%csl Gg2][%cal Gf1g2] } 4. Bg2 { You should do this ALMOST ALWAYS in your games with the English Opening, which has this name thanks to the English player Howard Staunton, who put a LOT of use to this opening.
+After 1.c4 your knight from b1 will go to c3, and then you will play g3 to bring your bishop from f1 to g2, that is the basis of this opening. The bishop that will be positioned on g2 is your most important piece, since it controls the entire h1-a8 diagonal.
+The other pieces have different directions (which I will explain to you in the following chapters), although I can mention that your e2 pawn must be yes or yes on e3. } { [%csl Gg2][%cal Gh1a8] } *
+
+
+[Event "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿: Anglo Indian Defense"]
+[Date "2021.03.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "E63"]
+[Opening "King's Indian Defense: Fianchetto Variation, Panno Variation"]
+[StudyName "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿"]
+[ChapterName "Anglo Indian Defense"]
+[ChapterURL "https://lichess.org/study/6qTvB7PB/G2frOdbr"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.03.29"]
+[UTCTime "14:23:29"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ What is your first move? } 1. c4 { Very good! This is the English Opening :) } { [%cal Gc2c4] } 1... Nf6 { This is the Anglo Indian Defense, characterized by the move 1.Nf6 after your first move 1.c4, whose idea is to make g6 to take the bishop from f8 to g7, something similar to what you want to do with your f1 bishop.
+What should your second move be? } { [%cal Bg8f6] } 2. Nc3 { That's! This is your second move. } 2... g6 { Your third move? } 3. g3 { Well done! } { [%cal Gg2g3,Gf1g2] } 3... Bg7 { And now? } 4. Bg2 { Great, look at the beautiful diagonal of this bishop! } { [%csl Gg2][%cal Gh1a8] } 4... O-O { Play 5.d4 } { [%csl Gd4][%cal Gd2d4] } 5. d4 d6 { Develop your knight } { [%csl Gg1] } 6. Nf3 Nc6 { Your king is in the center... } { [%csl Re1] } 7. O-O a6 { You have to decide what to do with your dark-squared bishop, b3 is a good idea, don't you think? } { [%cal Gb2b3,Gc1b2] } 8. b3 { Yes! Your dark-squared bishop can have different directions, but you should know that one of the most common is b2, after you play b3 like now.
+This position has been played many times, and most of them the white pieces are victorious. } { [%csl Gb2][%cal Gc1b2] } *
+
+
+[Event "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿: Reversed Sicilian"]
+[Date "2021.03.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A29"]
+[Opening "English Opening: King's English Variation, Four Knights Variation, Fianchetto Line, with Nb6"]
+[StudyName "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿"]
+[ChapterName "Reversed Sicilian"]
+[ChapterURL "https://lichess.org/study/6qTvB7PB/LT21wEO3"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[UTCDate "2021.03.29"]
+[UTCTime "14:30:12"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ ¿Your first move? } 1. c4 e5 { This defense is called the King's English Variation, but it is better known as the ''Reversed Sicilian'', and has this name since it is VERY similar to the Sicilian Defense (1.e4, 1.c5) but the white pieces (you) have an extra time.
+You know what your second move is, right? } { [%cal Gc2c4,Be7e5] } 2. Nc3 Nf6 3. g3 d5 { Your opponent wants the center! Capturing that pawn is a good idea? } 4. cxd5 { Yes! } 4... Nxd5 { Develop your bishop } { [%csl Gf1] } 5. Bg2 { That's! } { [%csl Rd5][%cal Rc3d5,Rg2d5] } 5... Nb6 { Now develop your knight } { [%csl Gg1] } 6. Nf3 Nc6 { (Psst, your king is in the center) } { [%csl Re1] } 7. O-O Be7 { It is time to make a decision with your central pawns.
+What will be better?:
+Play d3? or Play e3? } { [%cal Bd2d3,Be2e3] } 8. d3 { Very good!
+e3 is very common in the English Opening, but it is not good to do it now since then the d3 square will be very weak.
+d3 is the best decision. } { [%cal Gd2d3] } (8. e3 { e3 is a very important and common move in the English Opening, even so it is not good to do it in this variation, since then if you make e3 the d3 square will be very weak and can be used by many of your opponent's pieces. } { [%csl Rd3][%cal Rd8d3,Rc6b4,Rb4d3,Rc8f5,Rf5d3] }) *
+
+
+[Event "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿: Symmetrical Variation"]
+[Date "2021.03.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A38"]
+[Opening "English Opening: Symmetrical Variation, Full Symmetry Line"]
+[StudyName "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿"]
+[ChapterName "Symmetrical Variation"]
+[ChapterURL "https://lichess.org/study/6qTvB7PB/m3fIQHqi"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[FEN "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2021.03.29"]
+[UTCTime "14:36:20"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ I think you already know what your first move is perfectly, so I'll do it for you :D } 1... c5 { The ''Symmetrical Variation'' as its name implies, bears a lot of resemblance to the plans you want to make in the English Opening, as your opponent decides to ''mimic'' all of your moves to some extent.
+He shouldn't feel uncomfortable, just keep doing your standard moves and go ahead with his plans. } { [%cal Bc7c5] } 2. Nc3 { Very good... } 2... Nc6 3. g3 { [%cal Gg2g3,Gf1g2] } 3... g6 { [%cal Yg7g6,Yf8g7] } 4. Bg2 Bg7 { As you can see, your opponent follows your steps.
+Develop your knight } { [%csl Gg1] } 5. Nf3 Nf6 6. O-O d6 { If your opponent follows in your footsteps for a long time, then he won't have a good game, so he played d6 here.
+Play d4 } { [%csl Gd4][%cal Gd2d4] } 7. d4 cxd4 8. Nxd4 Bd7 { Play b3 } { [%cal Gb2b3,Gc1b2] } 9. b3 { Very good... } { [%cal Gc1b2,Gb2b3] } 9... O-O { And now? } { [%csl Gb2][%cal Gc1b2] } 10. Bb2 { Excellent! Although the position is still symmetrical, you have a better game. The reason is your pieces, since these are more active than your opponent's, and your bishops control large diagonals, thus forming an X. } { [%csl Gb2,Gg2][%cal Ga1h8,Gh1a8] } *
+
+
+[Event "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿: Caro-Kann System Defensive"]
+[Date "2021.03.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A11"]
+[Opening "English Opening: Caro-Kann Defensive System"]
+[StudyName "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿"]
+[ChapterName "Caro-Kann System Defensive"]
+[ChapterURL "https://lichess.org/study/6qTvB7PB/kXZXFyit"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[FEN "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2021.03.29"]
+[UTCTime "14:43:34"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+1... c6 { Surely this seems familiar to you, and it is called "Caro-Kann System Defensive" after the famous Caro-Kann Defense, which also starts with 1.c6.
+This defense has the same plans as the Caro-Kann Defense, so you will soon find yourself with a d5.
+You already know what your second move is, so do it :) } { [%csl Bd5][%cal Bc7c6,Bd7d5,Bc6d5] } 2. Nc3 d5 { Capture the pawn } 3. cxd5 cxd5 { Now play d4 } { [%csl Gd4][%cal Gd2d4] } 4. d4 Nf6 { Develop your bishop } { [%csl Gf4][%cal Gc1f4] } 5. Bf4 Nc6 { Now play e3 } { [%csl Ge3][%cal Ge2e3] } 6. e3 a6 { It's time to develop your light-squared bishop, but it won't be g2 this time, or else you'll be a bit passive against this Caro-Kann System.
+What is the best square for your bishop then? } { [%csl Gf1] } 7. Bd3 { Very good! From here your bishops are very dangerous, even if they are not in their natural squares. } { [%csl Gd3,Gf4][%cal Gd3h7,Gb1h7,Ge3h6] } 7... Bg4 { Play Nge2 } { [%csl Ge2][%cal Gg1e2] } 8. Nge2 e6 { What should you do with your king? } { [%csl Re1] } 9. O-O { Without a doubt you have a great development!
+This is the ''English'' way of playing against this system, or at least that's what I call it :D } *
+
+
+[Event "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿: Agincourt Defense"]
+[Date "2021.03.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "D36"]
+[Opening "Queen's Gambit Declined: Exchange Variation, Reshevsky Variation"]
+[StudyName "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿"]
+[ChapterName "Agincourt Defense"]
+[ChapterURL "https://lichess.org/study/6qTvB7PB/wccRHdNZ"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[FEN "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2021.03.29"]
+[UTCTime "14:50:35"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+1... e6 { The idea of the "Agincourt Defense" is to counter with a quick d5 supported by an e6, something similar to the French Defense.
+It is VERY DIFFICULT to get a good game with the typical plans of the English Opening, since it is better to transpose to other openings when your opponent plays this defense, since you will reach a better game, so you will have to change your plans a bit.
+(Psst, your second move will never change) } { [%csl Bd5][%cal Be7e6,Bd7d5,Be6d5] } 2. Nc3 d5 { Play d4 } { [%csl Gd4][%cal Gd2d4] } 3. d4 { This is already a Queen's Gambit, but it is the best to have a good game. } 3... Nf6 { Capture the pawn } { [%csl Bd5] } 4. cxd5 exd5 { Develop your bishop in the best square } { [%csl Gc1] } 5. Bg5 { Very good! } { [%cal Rg5d8] } 5... Be7 { Play e3 } { [%csl Ge3][%cal Ge2e3] } 6. e3 O-O { Now play Bd3 } { [%csl Gd3][%cal Gf1d3] } 7. Bd3 { Although your bishops are not on their natural or standard squares, they target the black king and are extremely dangerous. } { [%csl Gd3,Gg5][%cal Gb1h7,Ge3h6] } 7... c6 { Play Qc2 } { [%csl Gc2][%cal Gd1c2] } 8. Qc2 { Although this is no longer the English Opening, you have a good game! Led by your great bishops, who stare at the black king.
+Remember to change the "typical plans" before this opening, or else you will have an extremely passive game. } { [%csl Gc2,Gd3,Gg5][%cal Gb1h7,Ge3h6] } *
+
+
+[Event "Kasparov - Karpov World Championship Match"]
+[Site "Seville ESP"]
+[Date "1987.12.18"]
+[Round "24"]
+[White "Garry Kasparov"]
+[Black "Anatoly Karpov"]
+[Result "1-0"]
+[Variant "Standard"]
+[ECO "A14"]
+[Opening "English Opening: Agincourt Defense, Neo-Catalan Declined"]
+[StudyName "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿"]
+[ChapterName "Example Game 1"]
+[ChapterURL "https://lichess.org/study/6qTvB7PB/MeaFfNQG"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[Orientation "white"]
+
+{ Next I will show you 2 games with the English Opening so that you understand a little more the plans for the future, and so that you enjoy what for me are 2 of the best games of the English Opening.
+
+Enjoy this wonderful game commented by Garry Kasparov himself. } 1. c4 { I can look back at my chess career and pick out more
+than a few crisis points, but only one Mount Everest. I would
+like to share the tale to investigate the means I used in
+winning the most important game of my life. ... After a tough,
+prolonged defense I suffered one of the worst hallucinations
+of my career and blundered to a loss in game 23. Suddenly,
+Karpov was up by a point and was only a draw away from taking
+back the crown he had lost to me two years earlier. The very
+next day after this catastrophe, I had to take the white
+pieces into a must-win game 24. Caissa, the goddess of chess,
+had punished me for my conservative play, for betraying my
+nature. I would not be allowed to hold on to my title without
+winning a game in the second half of the match. Only once
+before in chess history had the champion won a final game to
+retain his title. With his back against the wall, Emanuel
+Lasker beat Carl Schlechter in the last game of their match in
+1910. The win allowed Lasker to draw the match and keep his
+title for a further eleven years. The Austrian Schlechter had,
+like Karpov, a reputation as a defensive wizard. In fact, his
+uncharacteristically aggressive play in the final game against
+Lasker has led some historians to believe that the rules of
+that particular match required him to win by two points. When
+preparing for my turn on the other side of this situation, I
+recalled that critical encounter. What strategy should I
+employ with the white pieces in this must-win final game?
+There was more to think about than game 23 and game 24, of
+course. These were also games 119 and 120 between us, an
+extraordinary number of top-level encounters between the same
+two players, all played in a span of thirty-nine months. It
+felt like one long match, with this final game in December,
+1987, the climax of what we had started in September 1984. My
+plan for the final game had to consider not only what I would
+like best but what my opponent would like least. And what
+could be more annoying for Karpov than my turning the tables
+and playing like Karpov?" -- Garry Kasparov, excerpt from "How
+Life Imitates Chess", 2007, Bloomsbury Publishing USA, ISBN:
+1596913878. } 1... e6 2. Nf3 Nf6 3. g3 d5 4. b3 Be7 5. Bg2 O-O 6. O-O b6 7. Bb2 Bb7 8. e3 Nbd7 9. Nc3 Ne4 10. Ne2 a5 11. d3 Bf6 12. Qc2 Bxb2 13. Qxb2 Nd6 14. cxd5 Bxd5 15. d4 c5 16. Rfd1 Rc8 17. Nf4 Bxf3 18. Bxf3 Qe7 19. Rac1 Rfd8 20. dxc5 Nxc5 21. b4 axb4 22. Qxb4 Qa7 23. a3 Nf5 24. Rb1 Rxd1+ 25. Rxd1 Qc7 26. Nd3 h6 27. Rc1 Ne7 28. Qb5 Nf5 29. a4 Nd6 30. Qb1 Qa7 31. Ne5 { Seeing a chance to play for
+an attack, I moved my knight to the central e5 square,
+offering a pawn. Karpov took the bait and grabbed the pawn, a
+temptation that could have led to disaster. And he had to play
+quickly now, as it was still a long way to move 40, when, by
+the rules then in force, the game would be adjourned and more
+time added before continuation the next day. -- Kasparov, "How
+Life Imitates Chess" } 31... Nxa4 32. Rxc8+ { I exchanged rooks,
+leaving me with queen, knight, and bishop against his queen
+and two knights. He had an extra pawn, but I had seen a
+tactical possibility that would give me a powerful attack. His
+pieces were dangerously uncoordinated, and his king was
+vulnerable. If I could penetrate into his position with my
+queen, I could exploit both of these factors at the same
+time. The question was where to move my queen on move
+33. Karpov could only wait, knowing he would have to reply
+almost immediately or he wouldn't have enough time to make the
+next eight moves without losing on time. -- Kasparov, "How
+Life Imitates Chess" } 32... Nxc8 33. Qd1 { Lost in thought, I was
+startled by a tap on my shoulder. The Dutch arbiter leaned
+over and said, "Mr. Kasparov, you have to write the moves." I
+had become so wrapped up in the game that I had forgotten to
+make note of the last two moves on my score sheet as required
+by the rules. The arbiter was of course correct to remind me
+of the regulations, but what a moment to be strict!
+Distracted, I played my queen to the wrong square. I missed a
+subtlety and failed to see why a different move with the same
+idea would have been stronger. My move gave Karpov a clever
+defense, and suddenly he was one move from reclaiming his
+title. But under pressure from the clock, he missed the best
+move (though our exchange of errors would not be discovered
+until well after the game), and the momentum was still with
+me. -- Kasparov, "How Life Imitates Chess" } 33... Ne7 34. Qd8+ Kh7 35. Nxf7 Ng6 36. Qe8 Qe7 37. Qxa4 Qxf7 38. Be4 Kg8 39. Qb5 Nf8 40. Qxb6 { Karpov's best opportunity to defend had passed, and
+my forces surrounded the black king. I regained my sacrificed
+pawn with interest, and by the time we reached move 40, ending
+the time scramble, my position was clearly superior. The game
+was adjourned until the next day with the title still up in
+the air. It was going to be a long night. Getting a good
+night's sleep before the game had been wise, but now there was
+work to do. Thirteen pieces were still on the board, including
+queens, too much material for definitive endgame analysis. I
+had an extra pawn, but with such limited material, Karpov had
+definite chances of a draw. A lot of chess was still ahead. --
+Kasparov, "How Life Imitates Chess" } 40... Qf6 41. Qb5 Qe7 42. Kg2 { The best news was that I could play this position forever,
+maneuvering around to provoke a mistake by my opponent. Black
+would be tied down on defense the entire time, and Karpov knew
+it. The prospect of such prolonged torture took its toll; I
+could see it in his eyes when he walked on the stage a few
+minutes after I did. His fatalistic expression told me that he
+had already lost the game psychologically, which boosted my
+confidence. -- Kasparov, "How Life Imitates Chess" } 42... g6 { The
+maneuvering began. I remember being surprised when early on
+Karpov made a pawn push that my team and I had established as
+bad for black's defensive chances. Apparently Karpov and his
+team disagreed with our analysis, or perhaps it was a
+psychological error. Sometimes the hardest thing to do in a
+pressure situation is to allow the tension to persist. The
+temptation is to make a decision, any decision, even if it is
+an inferior choice. And Karpov's move made the position more
+concrete, reducing the level of uncertainty. But in my favor,
+his structure was now fixed, presenting me with clearer
+targets. Convinced of the quality of our analysis, I took
+Karpov's significant deviation from it as a mistake, not a
+potential improvement, further increasing my confidence. --
+Kasparov, "How Life Imitates Chess" } 43. Qa5 Qg7 44. Qc5 Qf7 45. h4 h5 46. Qc6 Qe7 47. Bd3 Qf7 48. Qd6 Kg7 49. e4 Kg8 50. Bc4 Kg7 51. Qe5+ Kg8 52. Qd6 Kg7 53. Bb5 Kg8 54. Bc6 Qa7 55. Qb4 Qc7 56. Qb7 Qd8 57. e5 Qa5 58. Be8 Qc5 59. Qf7+ Kh8 60. Ba4 Qd5+ 61. Kh2 Qc5 62. Bb3 Qc8 63. Bd1 Qc5 64. Kg2 { After another ten moves of
+steady squeezing, I began to feel the win was in the
+bag. Karpov's pieces were pinned up against the wall, and a
+little more maneuvering would lead to decisive material
+gain. Later I heard that FIDE President Florencio Campomanes
+was busy calling a special meeting in another room to decide
+how to handle the closing ceremony, which was scheduled to be
+held on the same day. But it still looked as if this game
+could last forever; what was to be done? Two crises were
+averted at once when someone ran into the meeting room to
+announce, "Karpov resigned!" It was without question the
+loudest and longest standing ovation I had ever received
+outside my native country. The theater thundered as Spanish
+television cut from futbol to broadcast the conclusion of the
+match. I had done what Karpov had failed to do in 1985: won
+the final game and drawn the match to retain my title. This
+time I would have a good, long time to enjoy it. -- Garry
+Kasparov, excerpt from "How Life Imitates Chess", 2007,
+Bloomsbury Publishing USA, ISBN: 1596913878. } 1-0
+
+
+[Event "Monte Carlo"]
+[Site "Monte Carlo MNC"]
+[Date "1968.04.10"]
+[Round "7"]
+[White "Mikhail Botvinnik"]
+[Black "Lajos Portisch"]
+[Result "1-0"]
+[Variant "Standard"]
+[ECO "A22"]
+[Opening "English Opening: King's English Variation, Two Knights Variation, Reversed Dragon"]
+[StudyName "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿"]
+[ChapterName "Example Game 2"]
+[ChapterURL "https://lichess.org/study/6qTvB7PB/fhOszw4h"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[Orientation "white"]
+
+{ The second game will undoubtedly help you understand MUCH MORE about the English Opening plans, as it shows many ideas that you should always keep in mind when playing this beautiful opening.
+
+With white pieces the former world champion Mikhail Botvinnik, and with black pieces Lajos Portisch.
+
+Hope you enjoy it as much as I did! } 1. c4 e5 2. Nc3 Nf6 3. g3 d5 { Can someone tell me what this defense or variation of the black pieces is called? :D } 4. cxd5 Nxd5 5. Bg2 Be6 6. Nf3 Nc6 7. O-O Nb6 8. d3 Be7 9. a3 a5 10. Be3 O-O 11. Na4 Nxa4 12. Qxa4 Bd5 13. Rfc1 Re8 14. Rc2 Bf8 15. Rac1 Nb8 16. Rxc7 Bc6 17. R1xc6 bxc6 18. Rxf7 h6 19. Rb7 Qc8 20. Qc4+ Kh8 21. Nh4 Qxb7 22. Ng6+ Kh7 23. Be4 Bd6 24. Nxe5+ g6 25. Bxg6+ Kg7 26. Bxh6+ { 1-0 Black resigns. } { AWESOME. } 1-0
+
+
+[Event "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿: Conclusion"]
+[Date "2021.03.29"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English Opening 🏴󠁧󠁢󠁥󠁮󠁧󠁿"]
+[ChapterName "Conclusion"]
+[ChapterURL "https://lichess.org/study/6qTvB7PB/N0xGCIQJ"]
+[Annotator "https://lichess.org/@/LeninPerez"]
+[FEN "8/8/8/8/2P5/2N3P1/PP1PPPBP/R1BQK1NR w KQ - 0 1"]
+[SetUp "1"]
+[UTCDate "2021.03.29"]
+[UTCTime "14:59:58"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ This study was done at the request of all of you, so I hope you had fun, and above all that you learned a lot about the English Opening, which is my goal.
+
+Please, if you have come this far, do not leave the study without first pressing the heart of this study, I appreciate it!
+
+Until next Monday (if I have time it can be during the week), I am Lenin Perez and we will see you in a next study! } *
+
+

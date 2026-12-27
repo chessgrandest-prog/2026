@@ -85,7 +85,8 @@ const PARTS = [
   ['admin.sql', 'SELECT admins.secret FROM admins, admin_log, test_players, haunts LIMIT 0'],
   ['recovery.sql', 'SELECT 1 FROM recovery LIMIT 0'],
   ['lookup.sql', 'SELECT hidden FROM lookup_choice LIMIT 0'],
-  ['logins.sql', 'SELECT 1 FROM old_names LIMIT 0']
+  ['logins.sql', 'SELECT 1 FROM old_names LIMIT 0'],
+  ['tournaments.sql', 'SELECT 1 FROM tours, tour_players, tour_games LIMIT 0']
 ];
 
 // site is { handleApi, sha256 } from accounts.js. Test players go through the site's own sign-up and delete, so they behave like real ones.

@@ -31,9 +31,10 @@
       await look(d.node, { depth:q.depth + 6, time:q.time * 4 }); d.node.sure = s;
       if (!alive(s)) return;
     }
-    s.review = gradeMoves(n);
+    s.review = gradeMoves(n, classOfTC(tc)); s.review.quick = true; blReview.save(n, s.review, human, { t:Date.now(), m:mode }, false);
     const pc = c => isFinite(s.review.acc[c]) ? Math.round(s.review.acc[c]) + '%' : '\u2013', foe = human === 'w' ? 'b' : 'w';
     out.textContent = 'You ' + pc(human) + ', ' + (mode === 'cpu' ? 'computer ' : 'opponent ') + pc(foe);
+    if (s.review.rating[human]) row(s, 'Played like').textContent = 'You ' + blReview.ratingText(s.review.rating[human]) + ', ' + (mode === 'cpu' ? 'computer ' : 'opponent ') + blReview.ratingText(s.review.rating[foe]) + ' (a rough guess)';
     const mine = n.slice(1).filter((x, i) => n[i].st.turn === human && x.drop >= 5), bad = mine.reduce((a, b) => !a || b.drop > a.drop ? b : a, null);
     const v = row(s, 'Worst move');
     if (!bad) { v.textContent = 'Nothing worth crying about. Suspicious.'; return; }
@@ -67,10 +68,10 @@
 
   // go back to the position before the worst move, with the question already asked
   function replay(s, i) {
-    const names = playerNames(), src = { moves:s.nodes.slice(1).map(n => n.move), start:s.nodes[0].st, flipped, hero:human, meta:{ white:names[0], black:names[1], result:resultTag() } };
+    const names = playerNames(), src = { moves:s.nodes.slice(1).map(n => n.move), start:s.nodes[0].st, flipped, hero:human, own:{ t:Date.now(), m:mode }, clk:moveClocks(), tc:ck ? { min:tc.min, inc:tc.inc } : null, meta:{ white:names[0], black:names[1], result:resultTag() } };
     goDlg.hidden = true;
     board(src);
-    mainline().forEach((n, k) => { const { ev, best, cls, drop, term } = s.nodes[k]; Object.assign(n, { ev, best, cls, drop, term }); });
+    mainline().forEach((n, k) => { const { ev, best, cls, kind, drop, term } = s.nodes[k]; Object.assign(n, { ev, best, cls, kind, drop, term }); });
     AN.review = s.review;
     AN.retry = { list:[mainline()[i]], idx:0, active:true, solved:0, state:'ask', msg:'', warn:false, pos:null };
     flipped = human === 'b';

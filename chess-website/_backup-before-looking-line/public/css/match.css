@@ -1,0 +1,29 @@
+/* Find a game (js/match.js) and games on Lichess (js/lichess.js, js/lichess-lock.js) */
+#blLobby .pp-who .ppRow{grid-template-columns:repeat(4,minmax(0,1fr))}
+#blLobby .pp-rated .ppRow{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mmNote{margin:0 0 4px;color:var(--muted);font-size:.93rem;line-height:1.5}
+.mmAcct{display:flex;align-items:center;gap:14px;margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.mmAcct>div{flex:1;min-width:0}.mmAcct b,.mmAcct span{display:block}.mmAcct span{margin-top:3px;color:var(--muted);font-size:.88rem;line-height:1.45}
+#blLobby .mmAcct button,#blLobby .mmBox button{padding:10px 16px;border-radius:12px;font-size:.98rem}
+#blLobby :is(.mmAcct,.mmBox) button:hover{transform:none}
+.mmBox{padding:26px 20px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--card) 70%,transparent);text-align:center}
+.mmBox h3{margin:0;font-size:1.5rem}.mmBox p{max-width:46ch;margin:12px auto}.mmTime{font-size:1.1rem;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.mmActs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0}
+#blLobby .mmBox .primary{border-color:var(--amber);background:var(--amber);color:var(--on-acc,#14171c)}
+#mmPill{position:fixed;left:14px;bottom:calc(14px + var(--mb,0px));z-index:61;display:flex;max-width:calc(100vw - 28px);border:1px solid var(--amber);border-radius:99px;background:var(--panel,var(--bg));box-shadow:0 6px 24px #0006;font:.92rem var(--ui)}
+#mmPill[hidden]{display:none}
+#mmPill button{min-height:40px;padding:6px 14px;border:0;border-radius:99px;background:none;color:var(--ink);font:inherit;white-space:pre-wrap;cursor:pointer;font-variant-numeric:tabular-nums}
+/* the line under the board */
+#liBar{display:none}
+body.mode-li #liBar,html.lilock #liBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-height:40px;font:.93rem/1.35 var(--ui);color:var(--ink)}
+.liText{flex:1 1 160px}.liActs{display:flex;flex-wrap:wrap;gap:8px}
+.liActs :is(button,a){display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 .9rem var(--ui);text-decoration:none;cursor:pointer}
+.liActs .primary{border-color:var(--amber);background:var(--amber);color:var(--on-acc,#14171c)}.liActs .liBad{border-color:color-mix(in srgb,#e5484d 60%,var(--line))}
+body.mode-li :is(#undoBtn,#anaBtn),html.lilock :is(#newBtn,#opening,#specBar,#mBar){display:none!important}
+
+@media (min-width:961px){html[data-ui="modern"].blcols:not(.focus) body.mode-li{--bdmax:min(calc(100vh - 240px),940px)}}
+@media (max-width:720px){html:not(.nodrawer):not(.focus) body.mode-li{--bdmax:calc(min(96vw,calc(100vh - 300px),720px))}#blLobby .pp-who .ppRow{grid-template-columns:repeat(2,minmax(0,1fr))}.mmAcct{align-items:flex-start;flex-direction:column}}
+/* the other tabs */
+#liCover{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:24px;background:var(--bg,#14171c);color:var(--ink);font:1rem/1.5 var(--ui);text-align:center}
+#liCover>div{max-width:46ch}#liCover h2{margin:0 0 8px;font-size:1.7rem}#liCover button{margin:6px;padding:11px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 1rem var(--ui);cursor:pointer}
+#liCover .primary{border-color:var(--amber);background:var(--amber);color:var(--on-acc,#14171c)}

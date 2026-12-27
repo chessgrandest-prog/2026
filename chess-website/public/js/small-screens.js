@@ -12,7 +12,7 @@
     return '';
   }
   // how far down the page the board and its buttons may go
-  const floor = () => handle.offsetParent && innerWidth <= 720 ? innerHeight - handle.offsetHeight : 0;
+  const floor = () => handle.offsetParent && innerWidth <= 720 ? innerHeight - handle.offsetHeight - (parseFloat(getComputedStyle(panelEl).bottom) || 0) : 0;
 
   // ----- a variant with pockets or dice needs more height: the board gives some of its own -----
   let given = 0, width = 0;
@@ -33,7 +33,8 @@
 
   function paint() {
     const t = small.matches ? text() : '';
-    if (note.textContent !== t) { note.textContent = t; note.scrollTop = 0; }
+    const guide = t && mode === 'train' && TR.O && TR.O.it.guide || '', key = t + guide;
+    if (note.dataset.key !== key) { note.dataset.key = key; note.replaceChildren(t, ...(guide ? [window.blGuide(guide)] : [])); note.scrollTop = 0; }
     note.hidden = !t;
     if (t) { const f = floor(); note.style.maxHeight = f ? Math.max(66, f - note.getBoundingClientRect().top - scrollY - 10) + 'px' : ''; }
     fit();

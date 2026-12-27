@@ -38,8 +38,8 @@
 
   function reveal() {   // scroll the move list to the move on the board
     const t = movesEl.querySelector('.m.now,.mv.now'); if (!t) return false;
-    const r = t.getBoundingClientRect(), b = movesEl.getBoundingClientRect();
-    if (r.bottom > b.bottom) movesEl.scrollTop += r.bottom - b.bottom + 6; else if (r.top < b.top) movesEl.scrollTop -= b.top - r.top + 6;
+    const r = t.getBoundingClientRect(), b = movesEl.getBoundingClientRect(), k = b.height / movesEl.offsetHeight || 1;   // k: the column can be drawn smaller
+    if (r.bottom > b.bottom) movesEl.scrollTop += (r.bottom - b.bottom) / k + 6; else if (r.top < b.top) movesEl.scrollTop -= (b.top - r.top) / k + 6;
     return true;
   }
 

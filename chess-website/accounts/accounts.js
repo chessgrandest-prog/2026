@@ -9,6 +9,8 @@ import { handleProgress, progressOf, progressForget } from './progress.js';
 import { handleLookup, lookupForget, statsShown } from './lookup.js';
 import { newCode, hasCode, recover, recoveryForget } from './recovery.js';
 import { handleAccounts, handleLogin, signIn, signOut, heldName, formerNames, loginsForget } from './logins.js';
+import { handleTournaments, tourForget } from './tournaments.js';
+import { flameOf, FLAME_SHOWN } from './streak.js';
 import { handleAdmin, isAdmin, adminForget, reservedName, hauntLookup, ownerNames } from './admin.js';
 
 const ITERS = 100000;                 // the most Workers allow for PBKDF2
@@ -17,7 +19,7 @@ const MAX_VALUE = 900 * 1024;         // per synced key
 const KEYS = new Set([
   'chessfile.settings', 'chessfile.bot', 'chessfile.games', 'chessfile.puz',
   'chessfile.puz.kind', 'chessfile.puz.theme', 'chessfile.runs', 'chessfile.run.cfg', 'chessfile.ui', 'chessfile.live',
-  'chessfile.train', 'chessfile.elo', 'chessfile.puz.graves', 'chessfile.puz.daily', 'chessfile.puz.log'
+  'chessfile.train', 'chessfile.elo', 'chessfile.puz.graves', 'chessfile.puz.daily', 'chessfile.puz.log', 'chessfile.reviews', 'chessfile.streak'
 ]);
 const enc = new TextEncoder();
 
@@ -251,6 +253,8 @@ export async function handleApi(req, env) {
 
     // everything below needs a signed-in user
     const user = await currentUser(req, env);
+    // tournaments made by players. Anybody with the link can look, even without an account
+    if (path === '/api/tournaments' || path.startsWith('/api/tournaments/')) return await handleTournaments(req, env, user, path, body, now) || json({ error: 'Not found.' }, 404);
     if (!user) return json({ error: 'Not signed in.' }, 401);
 
     if (path === '/api/live' && req.method === 'GET') {
@@ -335,6 +339,7 @@ export async function handleApi(req, env) {
       await recoveryForget(env.DB, user.id);
       await lookupForget(env.DB, user.id);
       await loginsForget(env.DB, user.id);
+      await tourForget(env.DB, user.id, now);
       return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
     }
 
@@ -385,7 +390,7 @@ export async function handleApi(req, env) {
         if (!u) return json({ error: 'Profile not available.' }, 404);
         const [p, rows] = await Promise.all([
           db.prepare('SELECT bio, avatar_v FROM profiles WHERE user_id = ?').bind(u.id).first(),
-          db.prepare("SELECT k, v FROM kv WHERE user_id = ? AND k IN ('chessfile.puz', 'chessfile.runs', 'chessfile.elo')").bind(u.id).all()
+          db.prepare("SELECT k, v FROM kv WHERE user_id = ? AND k IN ('chessfile.puz', 'chessfile.runs', 'chessfile.elo', 'chessfile.streak') AND " + FLAME_SHOWN).bind(u.id).all()
         ]);
         const out = { name: u.display, self: u.id === me, bio: p ? p.bio : '', av: p ? p.avatar_v : 0, joined: u.created };
         const was = await formerNames(db, u.id, now); if (was.length) out.formerly = was;
@@ -400,6 +405,7 @@ export async function handleApi(req, env) {
           try {
             const val = JSON.parse(r.v);
             if (r.k === 'chessfile.puz') { if (Number.isFinite(+val.rating)) out.rating = Math.round(+val.rating); if (Number.isFinite(+val.solved)) out.solved = +val.solved; if (Number.isFinite(+val.best)) out.streak = +val.best; }
+            else if (r.k === 'chessfile.streak') { const f = flameOf(val); if (f) out.flame = f; }
             else if (r.k === 'chessfile.elo') { if (full && Array.isArray(val.puzzles)) out.history.puzzles = val.puzzles.filter(Number.isFinite).slice(-200); }
             else { let best = 0; for (const [key, n] of Object.entries(val || {})) if (key.startsWith('rush|') && +n > best) best = +n; if (best) out.rush = best; }
           } catch (e) {}
@@ -466,7 +472,7 @@ export async function handleApi(req, env) {
           db.prepare('SELECT i.id, u.display AS name, i.kind, i.code, i.created FROM invites i JOIN users u ON u.id = i.from_id WHERE i.to_id = ? ORDER BY i.created DESC LIMIT 10').bind(me),
           db.prepare('SELECT u.display FROM blocks b JOIN users u ON u.id = b.blocked_id WHERE b.user_id = ? ORDER BY u.username').bind(me),
           db.prepare('SELECT allow_requests FROM prefs WHERE user_id = ?').bind(me),
-          db.prepare("SELECT user_id, k, v FROM kv WHERE k IN ('chessfile.puz', 'chessfile.runs') AND user_id IN (SELECT friend_id FROM friends WHERE user_id = ?)").bind(me)
+          db.prepare("SELECT user_id, k, v FROM kv WHERE k IN ('chessfile.puz', 'chessfile.runs', 'chessfile.streak') AND user_id IN (SELECT friend_id FROM friends WHERE user_id = ?) AND " + FLAME_SHOWN).bind(me)
         ]);
         const stats = {};
         for (const r of res[7].results) {
@@ -474,6 +480,7 @@ export async function handleApi(req, env) {
           try {
             const val = JSON.parse(r.v);
             if (r.k === 'chessfile.puz') { if (Number.isFinite(+val.rating)) o.rating = Math.round(+val.rating); if (Number.isFinite(+val.solved)) o.solved = +val.solved; }
+            else if (r.k === 'chessfile.streak') { const f = flameOf(val); if (f) o.flame = f; }
             else {
               let best = 0;
               for (const [key, n] of Object.entries(val || {})) if (key.startsWith('rush|') && +n > best) best = +n;
