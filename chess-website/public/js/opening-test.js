@@ -64,7 +64,7 @@ window.blTest = (() => {
       w.appendChild(E('h3', 'trName', 'What you missed'));
       for (const x of T.missed) {
         const k = x.at.length, n = Math.floor(k / 2) + 1 + (k % 2 ? '...' : '. '), d = E('div', 'otMiss');
-        d.append(E('p', 'trDesc', 'You played ' + n + x.san + ', the book has ' + n + trOpnClean(x.k.s) + '.' + (x.k.c ? ' ' + x.k.c : '')), trBtn('Practise ' + x.it.title, () => { Object.assign(trSave.cfg, { opnGroup: x.it.r.name, opnLine: x.it.key }); trStore(); trOpnStart(false, x.it); }));
+        d.append(E('p', 'trDesc', 'You played ' + n + x.san + ', the book has ' + n + trOpnClean(x.k.s) + '.' + (x.k.c ? ' ' + x.k.c : '')), trBtn('Practice ' + x.it.title, () => { Object.assign(trSave.cfg, { opnGroup: x.it.r.name, opnLine: x.it.key }); trStore(); trOpnStart(false, x.it); }));
         w.appendChild(d);
       }
       const g = [...new Set(T.missed.map(x => x.it.guide).filter(Boolean))]; if (g.length && T.missed.some(x => x.k.c)) w.appendChild(window.blGuide(...g));

@@ -90,7 +90,7 @@
     }
     x.globalAlpha = 1;
   }
-  function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; if (!document.hidden && document.getElementById('duel')?.hidden !== false && !calm.matches && fxNow() !== 'custom' && fxNow() !== 'none') draw(dt); requestAnimationFrame(loop); }
+  function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; if (!document.hidden && !c.hidden && document.getElementById('duel')?.hidden !== false && !calm.matches && fxNow() !== 'custom' && fxNow() !== 'none') draw(dt); requestAnimationFrame(loop); }
   addEventListener('resize', reset);
 
   reset(); requestAnimationFrame(loop);

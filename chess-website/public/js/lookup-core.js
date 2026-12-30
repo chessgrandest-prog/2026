@@ -159,7 +159,7 @@
         const w = g.color === 'w' ? r.name : g.opp, b = g.color === 'w' ? g.opp : r.name, tc = g.tc.min ? g.tc.min * 60 + (g.tc.inc ? '+' + g.tc.inc : '') : '-';
         return {color:g.color, res:g.res, mine:g.mine, theirs:g.theirs, opp:g.opp, speed:g.cls, t:g.t, opening:'Unknown', full:'Unknown', acc:0,
           end:g.left ? 'abandoned' : /#$/.test(g.moves) ? 'checkmated' : g.end || 'other', hidden:g.opp === 'Another player' || g.opp === 'Deleted player',
-          pgn:`[Event "Blunderland game"]\n[Date "${new Date(g.t).toISOString().slice(0, 10).replace(/-/g, '.')}"]\n[White "${w}"]\n[Black "${b}"]\n[Result "${g.result}"]\n[TimeControl "${tc}"]\n\n${g.moves} ${g.result}\n`};
+          pgn:`[Event "Blunderland game"]\n[Date "${pgnDay(g.t)}"]\n[White "${w}"]\n[Black "${b}"]\n[Result "${g.result}"]\n[TimeControl "${tc}"]\n\n${g.moves} ${g.result}\n`};
       });
       await nameOpenings(list);
       got += merge(p, list); p.next = r.next; p.all = !r.next;

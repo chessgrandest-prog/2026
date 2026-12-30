@@ -4,7 +4,7 @@ const BOARD_THEMES = [
   ['blue','Blue','#dee3e6','#8ca2ad'], ['purple','Purple','#efefef','#8877b7'], ['rose','Rose','#f3e4e1','#c98a86'],
   ['night','Night','#aab2bd','#3f4b5c']
 ];
-const PIECE_CHOICES = [['cburnett','Standard'], ['merida','Merida'], ['chessnut','Chessnut'], ['alpha','Alpha'], ['glyph','Text symbols']];
+const PIECE_CHOICES = [['blunderland','Blunderland'], ['cburnett','Standard'], ['merida','Merida'], ['chessnut','Chessnut'], ['alpha','Alpha'], ['glyph','Text symbols']];
 // ----- more board colours and subtle textures -----
 BOARD_THEMES.push(
   ['ice', 'Ice', '#e9f2f7', '#7ea5c1'], ['sand', 'Sand', '#f3e7c9', '#c7a66c'], ['walnut', 'Walnut', '#e2cba8', '#7b5333'],
@@ -87,7 +87,7 @@ function updatePieceCredit(){
   const el = $('pieceCredit');
   if (!el) return;
   const r = PIECE_REMOTE.find(x => x.id === piecesNow());
-  el.textContent = blDrawn.get(piecesNow()) ? 'Drawn by you. Only you see them.' : r ? (r.name + ' pieces' + (r.by ? ' by ' + r.by : '') + (r.lic ? ', ' + r.lic : '') + (r.custom ? '.' : ' (from the Lichess collection).')) : piecesNow() === 'cburnett' ? 'Standard pieces by Colin M.L. Burnett, GPLv2+.' : '';
+  el.textContent = blDrawn.get(piecesNow()) ? 'Made by you. Only you see them.' : r ? (r.name + ' pieces' + (r.by ? ' by ' + r.by : '') + (r.lic ? ', ' + r.lic : '') + (r.custom ? '.' : ' (from the Lichess collection).')) : piecesNow() === 'blunderland' ? 'Blunderland pieces, made for this site.' : piecesNow() === 'cburnett' ? 'Standard pieces by Colin M.L. Burnett, GPLv2+.' : '';
 }
 async function piecesInit(all){   // all: look for every set, for the list in Settings. Otherwise only the set in use.
   let manifest = null;   // null: could not tell (offline?). A list: what the site owner has put in pieces/index.json

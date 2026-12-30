@@ -46,7 +46,7 @@ function showInvite(code){
       () => { b.textContent = 'Copied'; toast('Invite copied.'); }, () => { b.textContent = 'Select the code'; });
   };
   const p = document.createElement('div');
-  p.textContent = net && net.altKind === 'fourp' ? 'Send this to up to three friends. They choose \u201cOnline friend\u201d, enter the code, and press Join.' : 'Send this to your friend. They choose \u201cOnline friend\u201d, enter the code, and press Join.';
+  p.textContent = net && net.altKind === 'fourp' ? 'Send this to up to three friends. They open the link, or go to Play, pick \u201cA friend online\u201d and type the code.' : 'Send this to your friend. They open the link, or go to Play, pick \u201cA friend online\u201d and type the code.';
   netInfo.append(c, b, p);
 }
 

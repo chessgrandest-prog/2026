@@ -24,15 +24,20 @@ function renderAccents(){
 }
 const Seg = {list:[],
   sync(){
-    for (const [sel, box] of this.list) for (const b of box.children){
-      const on = b.dataset.v === sel.value;
-      b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.disabled = sel.disabled;
+    for (const [sel, box] of this.list){
+      const any = Array.from(box.children).some(b => b.dataset.v === sel.value);
+      Array.from(box.children).forEach((b, i) => {
+        const on = b.dataset.v === sel.value;
+        b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+        b.disabled = sel.disabled;
+        b.tabIndex = on || !any && !i ? 0 : -1;   // Tab stops once, on the choice. The arrow keys pick another one
+      });
     }
   }
 };
 function segify(sel, label){   // a short list of options shown as a row of buttons; the dropdown stays as the source of truth
   if (!sel || sel.dataset.seg) return;
-  sel.dataset.seg = '1'; sel.classList.add('segd'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+  sel.dataset.seg = '1'; sel.classList.add('segd');   // css/core/modern.css hides it. The classic style shows it, and not the buttons
   const box = document.createElement('div'); box.className = 'seg'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', label || '');
   for (const o of Array.from(sel.options)){
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio');
@@ -40,6 +45,13 @@ function segify(sel, label){   // a short list of options shown as a row of butt
     b.onclick = () => { if (sel.disabled || sel.value === o.value) return; sel.value = o.value; sel.dispatchEvent(new Event('change', {bubbles:true})); Seg.sync(); };
     box.appendChild(b);
   }
+  box.onkeydown = e => {
+    const step = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key];
+    if (!step || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault(); e.stopPropagation();   // elsewhere the arrows step through the moves
+    const all = Array.from(box.children).filter(b => !b.disabled && b.offsetWidth), next = all[(all.indexOf(document.activeElement) + step + all.length) % all.length];
+    if (next){ next.focus(); next.click(); }
+  };
   sel.insertAdjacentElement('afterend', box);
   Seg.list.push([sel, box]);
 }

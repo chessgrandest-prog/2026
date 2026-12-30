@@ -26,6 +26,7 @@ body.alt .faceOpt{display:none!important}
 .ppFace>svg:not(.botFace){width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8}
 .ppFace:has(>svg:not(.botFace)),.ppVs{background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:800}
 .ppBot b{max-width:100%;overflow:hidden;font-size:.84rem;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.ppPick.ppBot small{margin-top:-2px;font-size:.74rem;white-space:nowrap}
 .ppWho{margin:9px 0 0;color:var(--muted);font-size:.92rem;line-height:1.45}
 .ppWho b{color:var(--ink)}
 .ppWho em{display:inline-block;margin:0 2px;padding:0 8px;border:1px solid var(--line);border-radius:99px;color:var(--ink);font-size:.8rem;font-style:normal;line-height:1.5}

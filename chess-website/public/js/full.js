@@ -24,7 +24,7 @@
   }
   // the server is called with r = its answer and j = what it said, or {}
   function check(r, j, method) {
-    if (r.status === 429 && !j.error || j.full) { hit(method); return true; }
+    if (r.status === 429 && !j.error || j.full && !r.ok) { hit(method); return true; }
     if (r.ok && at[kind(method)]) { at[kind(method)] = 0; line(); }
     return false;
   }

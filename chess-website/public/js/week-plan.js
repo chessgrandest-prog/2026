@@ -69,7 +69,7 @@ window.blWeek = (() => {
     return out;
   }
   const fresh = () => !(trSave.rules && Object.keys(trSave.rules).length > 5) && puzStats.attempts < 10 && (lsGet(GAMES_KEY, []) || []).length < 3 && !Object.keys(trSave.opn).length;
-  const pools = () => [puzzles(), fresh() ? [task('Rules', 'rules', '', 'Learn the rules', 'You are new here. Start with five tiny lessons.', 5), ...openings()] : openings(), endings()];
+  const pools = () => [puzzles(), fresh() ? [task('Rules', 'rules', '', 'Learn the rules', 'You are new here. Do the first five tiny lessons.', 5), ...openings()] : openings(), endings()];
   const key = x => x.kind + ':' + x.id;
   const begin = x => ({ ...x, base: start(x) });
 

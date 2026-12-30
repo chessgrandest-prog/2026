@@ -5,6 +5,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { beat, saveBeat, cleanPlies, SAVE_MS, PROVEN } from './games.js';
 import { fourBeat } from './fourplayer.js';
 import { Party } from './party-hub.js';   // Bughouse and Puzzle Royale
+import { Ranked } from './ranked.js';   // ranked Blunderground duels
 
 const MAX_MSG = 24000;
 const UCI = /^([a-h][1-8][a-h][1-8][qrbnk]?|[PNBRQ]@[a-h][1-8])$/;   // with the drops of Crazyhouse
@@ -13,6 +14,12 @@ const REACTIONS = 5, THROWS = 20, THROW_MS = 700, LATE_THROWS = 60000;   // what
 const CODE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const makeCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(n => CODE[n % CODE.length]).join('');
 const send = (ws, obj) => { try { ws.send(typeof obj === 'string' ? obj : JSON.stringify(obj)); } catch (e) {} };
+
+// an open FPS Chess room, so that friends can join it or watch (public/fps/ffa.js, openRoomInfo)
+function cleanRoom(r) {
+  if (!r || typeof r !== 'object' || !/^[A-HJ-NP-Z2-9]{5}$/.test(r.code) || !['ffa', 'team', 'flags', 'one', 'zom', 'promo', 'giant', 'hide', 'cup', 'coop'].includes(r.kind)) return null;
+  const n = v => Math.max(1, Math.min(8, Math.round(+v) || 1)); return { code: String(r.code), kind: r.kind, n: n(r.n), max: n(r.max), on: r.on === true };
+}
 
 function cleanGame(g) {
   if (!g || typeof g !== 'object' || !Array.isArray(g.ucis) || g.ucis.length > 800) return null;
@@ -33,7 +40,7 @@ export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.friends = new Map();   // uid -> { set, at }
-    this.party = new Party(this);
+    this.party = new Party(this); this.ranked = new Ranked(this);
     this.told = new WeakMap();   // browser -> what it last heard about who is looking for a game
     try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); } catch (e) {}
   }
@@ -62,14 +69,15 @@ export class Hub extends DurableObject {
   save(ws, a) { try { ws.serializeAttachment(a); } catch (e) {} }
 
   presenceOf(uid, name, skip) {
-    let latest = null, visible = false, watch = false;
+    let latest = null, visible = false, watch = false, fps = null;
     for (const { a } of this.socks(skip)) {
       if (a.uid !== uid) continue;
       if (!a.hide) visible = true;
       if (a.live && a.share) watch = true;
+      if (a.fps && !a.hide) fps = a.fps;
       if (!latest || a.at > latest.at) latest = a;
     }
-    return { t: 'presence', name, online: !!latest && visible, status: latest ? latest.status : 'online', watch: !!latest && visible && watch };
+    return { t: 'presence', name, online: !!latest && visible, status: latest ? latest.status : 'online', watch: !!latest && visible && watch, ...(fps && visible ? { fps } : {}) };
   }
 
   async broadcastPresence(uid, name, skip) {
@@ -329,6 +337,8 @@ export class Hub extends DurableObject {
     } else if (m.t === 'status') {
       const s = STATUSES.has(m.s) && !(a.quiet && m.s === 'watching') ? m.s : 'online';   // friends are not told that an admin is watching
       if (s !== a.status) { a.status = s; a.at = Date.now(); this.save(ws, a); await this.broadcastPresence(a.uid, a.name); }
+    } else if (m.t === 'fps') {
+      const r = cleanRoom(m.room), was = JSON.stringify(a.fps || null); if (JSON.stringify(r) !== was) { a.fps = r; this.save(ws, a); await this.broadcastPresence(a.uid, a.name); }
     } else if (m.t === 'game') {
       if (!a.share) return;
       const g = cleanGame(m.game); if (!g) return;
@@ -358,12 +368,14 @@ export class Hub extends DurableObject {
       await this.beat(ws, a, m);
     } else if (m.t === 'party') {
       await this.party.message(ws, a, m);
+    } else if (m.t === 'rk') {
+      await this.ranked.message(ws, a, m);
     } else if (/^mm_/.test(m.t)) {
       await this.match(ws, a, m); await this.who();
     }
   }
 
-  async alarm() { await this.party.alarm(); }
+  async alarm() { await this.ranked.alarm(); await this.party.alarm(); }
 
   async webSocketClose(ws, code) {
     const a = ws.deserializeAttachment();
@@ -377,7 +389,7 @@ export class Hub extends DurableObject {
     if (a.beat && a.beat.at > a.beat.saved) try { await saveBeat(this.env.chess_accounts, a.uid, a.beat); } catch (e) {}
     if (a.mm) { await this.unseek(ws, a); await this.who(null, ws); }
     const rest = this.socks(ws).some(x => x.a.uid === a.uid);
-    await this.party.gone(ws, a);
+    await this.party.gone(ws, a); await this.ranked.gone(ws, a);
     if (!rest) {
       await this.ctx.storage.delete('g:' + a.uid);
       this.lost(a.uid, a.name);

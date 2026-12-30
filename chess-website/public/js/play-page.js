@@ -85,13 +85,13 @@
   // the bots with a face, and two tiles at the end: the old lists, and a fight between two of them
   function bots() {
     const f = el('fieldset', 'pp pp-bot'), box = el('div', 'ppRow'), who = pick.kind === 'bot' ? window.blCast.by(pick.power) : null; const n = window.blBots.crowned(); f.append(el('legend', '', 'Which bot' + (n ? ', ' + n + ' of ' + window.blCast.list.length + ' crowns' : ': beat one to take its crown')));
-    const tile = (v, name, html, on, set) => {
+    const tile = (v, name, html, on, set, level) => {
       const l = el('label', 'ppPick ppBot'), i = el('input'), pic = el('span', 'ppFace'); i.type = 'radio'; i.name = 'pp-bot'; i.value = v; i.checked = on; pic.innerHTML = html;
-      i.onchange = () => { set(); draw('bot'); }; l.append(i, pic, el('b', '', name)); box.append(l); return l;
+      i.onchange = () => { set(); draw('bot'); }; l.append(i, pic, el('b', '', name)); if (level) l.append(el('small', '', level)); box.append(l); return l;
     };
-    for (const b of window.blCast.list) tile(b.id, b.name.replace(/^(The|Professor) /, ''), window.blCast.face(b.id) + window.blBots.crown(b.id), who === b, () => { pick.kind = 'bot'; pick.power = b.id; }).title = b.name + ': ' + b.style + (window.blBots.crowns()[b.id] ? '. You have the crown' + (window.blBots.crowns()[b.id] === 1 ? ', win without taking moves back to turn it gold' : '') : '');
-    tile('own', 'My own mix', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>', !who, () => { pick.kind = 'sf'; pick.power = levelSel.value; }).title = 'Pick the engine, its strength and its openings yourself';
-    const fight = btn('ppPick ppBot', '', () => window.blGo('fights')), vs = el('span', 'ppFace ppVs', 'VS'); fight.append(vs, el('b', '', 'Bot fight')); fight.title = 'Two bots play each other and you guess who wins'; box.append(fight);
+    for (const b of window.blCast.list) tile(b.id, b.name.replace(/^(The|Professor) /, ''), window.blCast.face(b.id) + window.blBots.crown(b.id), who === b, () => { pick.kind = 'bot'; pick.power = b.id; }, b.level).title = b.name + ': ' + b.style + (window.blBots.crowns()[b.id] ? '. You have the crown' + (window.blBots.crowns()[b.id] === 1 ? ', win without taking moves back to turn it gold' : '') : '');
+    tile('own', 'Own mix', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>', !who, () => { pick.kind = 'sf'; pick.power = levelSel.value; }, 'You decide').title = 'Pick the engine, its strength and its openings yourself';
+    const fight = btn('ppPick ppBot', '', () => window.blGo('fights')), vs = el('span', 'ppFace ppVs', 'VS'); fight.append(vs, el('b', '', 'Bot fight'), el('small', '', 'You watch')); fight.title = 'Two bots play each other and you guess who wins'; box.append(fight);
     f.append(box);
     if (who) { const p = el('p', 'ppWho'); p.append(el('b', '', who.name), ' ' + who.bio + ' ', el('em', '', who.level), ' ' + who.style + '.' + (who.note ? ' ' + who.note : '')); f.append(p); }
     return f;
@@ -141,7 +141,7 @@
     parts.push(...deals());
     const FIRST = ['0|0', '1|0', '3|2', '10|0', '30|0'], open = more || !FIRST.includes(pick.tc);
     const clocks = [...tcSel.options].map(o => o.value === 'custom' ? ['custom', 'Custom', 'Your rules'] : [o.value, o.value === '0|0' ? '\u221E' : o.value.replace('|', '+'), speed(o.value)]);
-    const clock = choice('tc', 'Clock', open ? clocks : clocks.filter(c => FIRST.includes(c[0])), pick.tc, v => { pick.tc = v; });
+    const clock = choice('tc', 'Clock: minutes each + seconds added per move', open ? clocks : clocks.filter(c => FIRST.includes(c[0])), pick.tc, v => { pick.tc = v; });
     if (!open) { const b = btn('ppPick ppMore', '', () => { more = true; draw('tc'); }); b.append(el('b', '', 'More'), el('small', '', 'All clocks')); clock.querySelector('.ppRow').append(b); }
     parts.push(clock);
     if (pick.tc === 'custom') { const row = el('div', 'ppLists'); row.append(number('Minutes', 'min', .1, 180, 'any'), number('Extra seconds per move', 'inc', 0, 60, 1)); parts.push(row); }
@@ -151,7 +151,7 @@
     }
     if (pick.who !== 'two') parts.push(choice('side', 'You play', [['w', 'White'], ['b', 'Black'], ['r', 'Random']], pick.side, v => { pick.side = v; }));
     const go = el('button', 'primary ppGo', net ? 'Create the game' : pick.deal && odds.game === 'army' ? 'Build my army' : 'Start game'); go.type = 'submit';
-    const links = el('p', 'ppLinks'); links.append('Bored of normal chess? ', btn('', 'Variants', () => window.blGo('variants')), btn('', 'FPS chess', () => { location.href = 'fps.html'; }), btn('', 'Tournaments', () => window.blGo('tournaments')));
+    const links = el('p', 'ppLinks'); links.append('Bored of normal chess? ', btn('', 'Variants', () => window.blGo('variants')), btn('', 'Blunderground', () => { location.href = 'fps.html'; }), btn('', 'Tournaments', () => window.blGo('tournaments')));
     parts.push(go, links); form.replaceChildren(...parts);
     if (focus) form.querySelector('.pp-' + focus + ' input:checked')?.focus({ preventScroll: true });
   }

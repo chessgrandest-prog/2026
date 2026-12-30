@@ -37,8 +37,8 @@ export class Party {
     if (P.dead(r, Date.now()) || !r.people.length) { this.rooms.delete(r.id); await this.store.delete('p:' + r.id); } else await this.store.put('p:' + r.id, r);
     await this.wake(); if (due) await this.pay(r, due);
   }
-  async wake() {   // one alarm for all rooms, moved only when something has to happen sooner
-    const next = Math.min(Infinity, ...[...this.rooms.values()].map(P.due)); if (next === Infinity) return;
+  async wake() {   // one alarm for all rooms and ranked duels, moved only when something has to happen sooner
+    const next = Math.min(this.hub.ranked ? this.hub.ranked.next() : Infinity, ...[...this.rooms.values()].map(P.due)); if (next === Infinity) return;
     const at = Math.max(next, Date.now() + 50); if (this.alarmAt && this.alarmAt <= at + 20 && this.alarmAt > Date.now() - 1000) return;
     this.alarmAt = at; await this.store.setAlarm(at);
   }

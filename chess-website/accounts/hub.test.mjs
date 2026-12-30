@@ -84,3 +84,11 @@ test('friends still watch as before, and can throw things too', async () => {
   assert.deepEqual(ann.took('react'), [{ t: 'react', kind: 2, by: 'Eve', ply: 2, gid: '', id: '7' }]);
   await ann.say({ t: 'game_clear' }); assert.equal(eve.took('game_gone').length, 1); assert.equal(eve.a().watching, 1);   // a friend waits for the next game
 });
+test('friends, and only friends, see an open FPS room', async () => {
+  const r = hub({ friends: [[1, 2]] }), ann = r.join(1, 'Ann'), bob = r.join(2, 'Bob'), eve = r.join(3, 'Eve'), room = { code: 'ABCD2', kind: 'zom', n: 3, max: 8, on: true };
+  await ann.say({ t: 'fps', room: { ...room, extra: 'x' } }); let [m] = bob.took('presence'); assert.deepEqual(m.fps, room); assert.equal(eve.took('presence').length, 0);
+  await ann.say({ t: 'fps', room }); assert.equal(bob.took('presence').length, 0);   // nothing new
+  await ann.say({ t: 'fps', room: null }); [m] = bob.took('presence'); assert.ok(!('fps' in m));
+  for (const bad of [{ ...room, code: '<b>x' }, { ...room, kind: 'evil' }, 'x', 5]) { await ann.say({ t: 'fps', room: bad }); assert.equal(bob.took('presence').length, 0); }
+  await ann.say({ t: 'fps', room }); await ann.say({ t: 'hello', hide: true, share: false }); bob.took(''); const l = r.h.presenceOf(1, 'Ann'); assert.ok(!l.online && !l.fps);
+});

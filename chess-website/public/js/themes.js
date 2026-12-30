@@ -10,7 +10,7 @@
 //   glass    see-through panels
 // To add a theme: add an entry here. The picker in Settings and the saved settings read this list.
 const THEMES = {
-  frost:{name:'Frost glass', note:'Cold, clear, slightly judgmental.', hl:'#f2c14e', scheme:'dark', font:'inter', pieces:'staunty', accent:'#5aa9e6', board:['#dfeaf2', '#5f86a8'], fx:'snow', glass:true, colors:{
+  frost:{name:'Frost glass', note:'Cold, clear, slightly judgmental.', hl:'#f2c14e', scheme:'dark', font:'inter', pieces:'blunderland', accent:'#5aa9e6', board:['#dfeaf2', '#5f86a8'], fx:'snow', glass:true, colors:{
     bg:'#0a1324', bgd:'#060c17', panel:'#16223a', line:'#33455f', ink:'#eef5ff', muted:'#a9bbd6', field:'#101b30', surface:'#142036',
     btn:'#223250', 'btn-hover':'#2d4166', card:'#1b2943', 'card-on':'#263a5e', hover:'#2d4166', toast:'#1b2943',
     warn:'#ff9a94', good:'#7fe0a6', 'c-inacc':'#f1c45b', 'c-mistake':'#f0924a', 'c-blunder':'#ff7a77'}},

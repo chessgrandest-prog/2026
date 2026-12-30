@@ -57,7 +57,10 @@
   function draw() {
     strip.hidden = !S.homeStrip; if (!S.homeStrip) return;
     const u = unfinished(), drill = TR.parked, last = window.blPlay?.last();
-    const main = u ? card('hsMain', 'Unfinished business', u.title, u.text, ...(u.discard ? [btn('hsQuiet', 'Discard', u.discard)] : []), btn('primary', 'Continue', u.go))
+    const first = !u && !drill && !last && !acctName() && !trSave.rules && !puzStats.attempts && !(lsGet(GAMES_KEY, []) || []).length;   // never been here
+    const main = first ? card('hsMain hsNew', 'First time here?', 'Do you know how the pieces move?', 'Yes means a game against Rocco, an easy bot',
+        btn('', 'No, teach me', () => window.blGo('rules')), btn('primary', 'Yes, start a game', () => window.blPlay.start({ ...window.blPlay.now(), who: 'cpu', kind: 'bot', power: 'rocco', tc: '0|0' })))
+      : u ? card('hsMain', 'Unfinished business', u.title, u.text, ...(u.discard ? [btn('hsQuiet', 'Discard', u.discard)] : []), btn('primary', 'Continue', u.go))
       : drill ? card('hsMain', 'Unfinished drill', drill.name, 'It kept your place', btn('primary', 'Continue', () => { window.blGo('drill'); trResume(); }))
       : last ? card('hsMain', 'Same as last time', last.title, last.text, btn('hsQuiet', 'Change', () => window.blGo('play')), btn('primary', 'Play again', () => window.blPlay.start(last.set)))
       : card('hsMain', 'Nothing unfinished', 'A clean slate', 'It will not last', ...(trSave.rules || puzStats.attempts ? [] : [btn('hsQuiet', 'Learn the rules', () => window.blGo('rules'))]), btn('primary', 'Play', () => window.blGo('play')));
@@ -68,6 +71,7 @@
   }
   const showHome = window.blShow; window.blShow = on => { if (on) draw(); showHome(on); };
   const apply = applySettings; applySettings = function () { apply.apply(this, arguments); draw(); };
+  { const t = $('blTrain').lastElementChild, r = [...t.children].find(b => b.textContent.includes('Learn the rules')); if (r) t.prepend(r); }   // on Train, beginners start at the top. Moved here, because js/core/mini-boards.js counts the cards
   window.blHomeStrip = { draw, unfinished, hold, drop, discard, card, btn };
   draw();
 })();

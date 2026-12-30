@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), html = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)');
-  const PAGES = ['settings', 'lookup', 'home', 'blTrain', 'blLobby', 'blThemes', 'blVariants', 'blProfile', 'pgPuzzles', 'pgEndgames', 'pgOpenings', 'pgTours', 'pgSlow', 'pgFights', 'pgWinning', 'pgKnight', 'pgSpeed', 'pgOnTime', 'pgRules', 'pgNow', 'pgQuiz', 'pgLine', 'pgParty', 'pgDraw'];   // settings and lookup lie over the others
+  const PAGES = ['settings', 'lookup', 'home', 'blTrain', 'blLobby', 'blThemes', 'blVariants', 'blProfile', 'pgPuzzles', 'pgEndgames', 'pgOpenings', 'pgTours', 'pgSlow', 'pgFights', 'pgWinning', 'pgKnight', 'pgSpeed', 'pgOnTime', 'pgRules', 'pgNow', 'pgQuiz', 'pgLine', 'pgParty', 'pgDraw', 'pgBuild'];   // settings and lookup lie over the others
   const app = document.querySelector('.app');
   const BOARD = { two: 'play', net: 'play', cpu: 'play' };
 

@@ -58,7 +58,7 @@
   function draw() {
     if (!open()) return; const K = KINDS[kind], me = acctName(), room = V && V.kind === kind, playing = room && V.state !== 'lobby';
     root.classList.toggle('paOn', !!playing); title.textContent = K.name; line.textContent = room ? (V.state === 'lobby' ? 'Room ' + V.id + ', by ' + V.by : '') : K.line; back.textContent = K.backText;
-    if (!me) return put('out', () => [row('pgBlank', el('h3', '', 'You need an account for this'), el('p', '', 'The other players would like to know who to blame.'), button('primary', 'Sign in', () => $('acctBtn').click())), how(K)]);
+    if (!me) return put('out', () => [row('pgBlank', el('h3', '', 'You need an account for this'), el('p', '', 'The other players would like to know who to blame.'), button('primary', 'Sign in or create an account', () => $('acctBtn').click())), how(K)]);
     if (!window.__acct.linked() && !room) return put('wait', () => [el('p', 'pgEmpty', 'Connecting\u2026')]);
     if (want) return put('want', () => [el('p', 'pgEmpty', 'Looking for the room\u2026')]);
     if (playing) { if (drawn !== 'play' + V.id && !held) { drawn = 'play' + V.id; body.replaceChildren(views[kind].el); } return views[kind].draw(V); }

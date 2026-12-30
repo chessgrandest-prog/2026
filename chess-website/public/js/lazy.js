@@ -17,6 +17,8 @@
     slow: { css: ['css/slow.css'], js: ['js/slow.js'] },   // games with a day or more per move
     party: { css: ['css/party.css'], js: ['js/bug-rules.js', 'js/party-board.js', 'js/party.js', 'js/bughouse.js', 'js/royale.js'] },   // Bughouse and Puzzle Royale
     draw: { css: ['css/piece-studio.css'], js: ['js/piece-studio.js'] },   // drawing your own pieces
+    parts: { js: ['js/piece-parts.js'] },               // the parts that built pieces are made of
+    build: { css: ['css/piece-builder.css'], js: ['js/piece-builder.js'], also: 'parts' },   // the piece creator
     copycat: { js: ['js/copycat.js'] },                 // plays like a certain player, and Maia
     report: { css: ['css/lookup.css'], js: ['js/lookup-scan.js', 'js/lookup-core.js', 'js/player-report.js', 'js/lookup.js', 'js/profile-stats.js'], also: 'copycat' }   // player lookup and Stats
   };
@@ -33,6 +35,8 @@
     slow: () => at(/^#slow(=|$)/),
     party: () => at(/^#(bughouse|royale)(=|$)/),
     draw: () => at(/^#draw$/),
+    parts: () => at(/^#build$/) || !!read('chessfile.drawn')?.some?.(s => s?.m),   // somebody who built pieces needs them on the first board
+    build: () => at(/^#build$/),
     copycat: () => WANT.report(),
     report: () => at(/^#lookup(\/|$)/)
   };
@@ -92,6 +96,8 @@
       window.blParty = { message: m => { if (m.ev === 'invite') need('party').then(() => window.blParty.message(m), quiet); }, link() { let id = ''; try { id = sessionStorage.getItem('blunderland.party'); } catch (e) {} if (id) need('party').catch(quiet); } };   // an invite, or a reload in the middle of a room
     },
     draw() { window.blPages.draw = () => open('draw').catch(() => { if (at(/^#draw$/)) window.blGo(''); }); },   // js/piece-studio.js opens its own page when the address says so
+    parts() {},
+    build() { window.blPages.build = () => open('build').catch(() => { if (at(/^#build$/)) window.blGo(''); }); },   // js/piece-builder.js opens its own page when the address says so
     learn() {   // the files put their own pages here once they have run
       for (const p of ['rules', 'what-now', 'find-opening', 'add-line']) window.blPages[p] = () => open('learn').catch(() => { if (location.hash === '#' + p) window.blGo('train'); });
     },

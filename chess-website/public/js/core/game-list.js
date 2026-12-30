@@ -68,9 +68,10 @@ function playerNames(){
   if (mode === 'li') return [window.blLichess.nameOf('w', true), window.blLichess.nameOf('b', true)];
   return ['White', 'Black'];
 }
+const pgnDay = (t = Date.now()) => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()); };   // the player's own day, not the one in London
 function pgnString(meta, tokens, res){
-  const d = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
-  const hdr = [['Event', 'Casual game'], ['Site', 'chess.html'], ['Date', d], ['White', meta.white], ['Black', meta.black], ['Result', res]];
+  const d = pgnDay();
+  const hdr = [['Event', 'Casual game'], ['Site', 'Blunderland'], ['Date', d], ['White', meta.white], ['Black', meta.black], ['Result', res]];
   if (meta.eco) hdr.push(['ECO', meta.eco]);
   if (meta.opening) hdr.push(['Opening', meta.opening]);
   if (meta.how) hdr.push(['Termination', meta.how]);
@@ -227,6 +228,7 @@ function recordGame(){
     opp: mode === 'cpu' ? (cpuName() === 'Computer' ? 'Computer (' + levelName() + ')' : cpuName()) : mode === 'net' ? ((net && cleanName(net.oppName)) || 'Online friend') : 'Two players',
     pgn:logPGN(names, res)
   };
+  if (window.__ghost && window.__ghost.touched()) rec.hx = 1;   // earned nothing, and must not later either (js/progress.js)
   if (VAR !== 'std') return keepGame(Object.assign(rec, {v:VAR, vr:vPack(), end:statusEl.textContent,
     moves:window.__ghost && window.__ghost.touched() ? null : log.map(e => uci(e.move))}));   // a haunted board can't be played through again
   Object.assign(rec, {how:howEnded() || undefined, clk:moveClocks() || undefined});

@@ -87,6 +87,10 @@
     return h('label', cls, sw, more ? h('span', '', h('b', '', 'Let other players look me up'), more) : ' Let other players look me up');
   }
   const TOLD = 'blunderland.lookup.told', toldOnce = () => localStorage.getItem(TOLD) === who();
+  const MET = 'blunderland.lookup.met';   // a new player's first visit is busy enough, so the notice waits for a later one
+  function firstVisit(){
+    try { const [n, at] = JSON.parse(localStorage.getItem(MET) || '[]'); if (n === who()) return Date.now() - at < 36e5; localStorage.setItem(MET, JSON.stringify([who(), Date.now()])); return true; } catch (e) { return false; }
+  }
   function told(){ try { localStorage.setItem(TOLD, who()); } catch (e) {} }
   // Friends page
   const inFriends = allowBox('fPref', true); inFriends.hidden = true; $('frWatch').closest('label').after(inFriends);
@@ -97,7 +101,7 @@
   new MutationObserver(inFriendsSync).observe($('frDlg'), {attributes:true, attributeFilter:['hidden']}); inFriendsSync();   // Friends may be what this file was loaded for
   // the notice waits for a quiet moment: no game running and no other window open
   const notice = h('div', 'modal'); notice.id = 'luNotice'; notice.hidden = true; document.body.append(notice);
-  const calm = () => !document.hidden && !inProgress() && !document.querySelector('.modal:not([hidden]):not(.blInline)');
+  const calm = () => !document.hidden && !inProgress() && !window.__acct.adding() && !document.activeElement?.matches('input:not([type=checkbox]),textarea') && !document.querySelector('.modal:not([hidden]):not(.blInline)');
   let asked = '';
   function showNotice(){
     const err = h('p', 'luNote'); err.setAttribute('role', 'alert');
@@ -111,7 +115,7 @@
   setInterval(async () => {
     const me = who();
     if (!notice.hidden && me !== asked) notice.hidden = true;   // signed out meanwhile
-    if (!me || asked === me || toldOnce() || !calm()) return;
+    if (!me || asked === me || toldOnce() || firstVisit() || !calm()) return;
     asked = me;
     try { const r = await D.api('/api/lookup'); if (r.told) told(); else if (who() === me){ if (calm()) showNotice(); else asked = ''; } } catch (e) {}
   }, 3000);

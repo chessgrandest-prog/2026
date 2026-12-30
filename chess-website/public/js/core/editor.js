@@ -213,6 +213,10 @@ $('edAnalyze').onclick = () => {
   mode = 'ana'; modeSel.value = 'ana'; document.body.className = 'mode-ana';
   newBtn.textContent = 'New game';
   anaStart({start:fromFen(f), flipped});
+  if (location.hash === '#editor') history.replaceState(null, '', '#analysis');
 };
-$('edBtn').onclick = () => { modeSel.value = 'edit'; modeSel.dispatchEvent(new Event('change')); };
+$('edBtn').onclick = async () => {   // the editor takes the position on the board along, but not the moves
+  if (mainline().length > 4 && !(await confirmDialog({title:'Edit this position?', text:'The editor takes the position along, but not the moves. Save the game first if you want to keep them.', ok:'Edit it', cancel:'Stay here'}))) return;
+  window.blGo('editor');
+};
 

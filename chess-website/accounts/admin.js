@@ -94,7 +94,10 @@ const PARTS = [
   ['sturdy.sql', 'SELECT 1 FROM game_seen, problems, problem_days LIMIT 0'],
   ['weekly.sql', 'SELECT 1 FROM xp_week, title_pick LIMIT 0'],
   ['puzzle-tournaments.sql', 'SELECT 1 FROM tour_puzzles, tour_solves LIMIT 0'],
-  ['slow.sql', 'SELECT 1 FROM slow_games LIMIT 0']
+  ['slow.sql', 'SELECT 1 FROM slow_games LIMIT 0'],
+  ['fps.sql', 'SELECT 1 FROM fps_mode, fps_piece, fps_open, fps_surv, fps_match LIMIT 0'],
+  ['ranked.sql', 'SELECT 1 FROM fps_rank, fps_ranked LIMIT 0'],
+  ['seasons.sql', 'SELECT 1 FROM fps_seasons, fps_season, fps_badges, fps_jobs LIMIT 0']
 ];
 
 // site is { handleApi, sha256 } from accounts.js. Test players go through the site's own sign-up and delete, so they behave like real ones.
@@ -144,6 +147,12 @@ export async function handleAdmin(req, env, user, path, url, body, now, site) {
     return json({ name: u.display, joined: u.created, google: !!u.google_sub, admin: await isAdmin(env, u.id), test: !!test, ratings, record, status: on ? on.status : null });
   }
 
+  // FPS Chess, the mod menu: its code only leaves this server for an admin. The rest is in public/fps/mods.js
+  if (req.method === 'GET' && path === '/api/admin/fps-menu.js') {
+    const r = await env.ASSETS.fetch(new Request(url.origin + path));
+    return new Response(r.body, { status: r.status, headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' } });
+  }
+
   if (req.method !== 'POST') return json({ error: 'Not found.' }, 404);
   const b = await body(req);
   if (!b || typeof b !== 'object') return json({ error: 'Bad request.' }, 400);
@@ -187,6 +196,19 @@ export async function handleAdmin(req, env, user, path, url, body, now, site) {
     if (!r.sent) return json({ error: 'They are not connected right now.' }, 409);
     await log('haunt', describe(op) + (b.where === 'watch' ? ', in a game you watched' : ', in your own game'));
     return json({ ok: true, named: !!r.named });
+  }
+
+  // A pass for one match of FPS Chess. Filed before any power works, so such a match can never be rated or pay XP.
+  // The other players' pages look the pass up with /api/haunt, which does not say whose it is.
+  if (path === '/api/admin/fps') {
+    const gid = String(b.gid || '');
+    if (!/^((match|duel)-[A-Za-z0-9-]{1,40}|[A-Za-z0-9]{6,30}\.\d{1,6}|[A-Za-z0-9]{6,30})$/.test(gid)) return json({ error: 'Bad request.' }, 400);
+    const g = await db.prepare('SELECT white_id, black_id, kind, status FROM games WHERE gid = ?').bind(gid).first();
+    if (g && (g.kind !== 'fps' || g.status !== 'live' || (g.white_id !== user.id && g.black_id !== user.id))) return json({ error: 'That is not a game you are playing.' }, 409);
+    const known = await haunted(db, gid), id = hex(16);
+    await db.prepare('INSERT INTO haunts (id, gid, op, created) VALUES (?, ?, ?, ?)').bind(id, gid, JSON.stringify({ do: 'fps' }), now).run();
+    if (!known) await log('haunt', 'mod menu in Blunderground');
+    return json({ ok: true, id });
   }
 
   const own = (p, data, cookie) => site.handleApi(new Request(url.origin + p, {

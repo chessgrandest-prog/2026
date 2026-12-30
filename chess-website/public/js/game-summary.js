@@ -105,6 +105,7 @@
   const back = button('Back to puzzles', () => { modeSel.value = 'puz'; newGame(); }, 'primary'); back.id = 'puzBack';
   // your own wrong move, one tap away: the engine then shows how it gets punished
   const mine = button('See my move', () => anaGo(AN.node === AN.tried ? AN.tried.parent : AN.tried)); mine.id = 'puzMine';
+  back.hidden = mine.hidden = true;   // the page may have been drawn already
   document.querySelector('#anaBottom .acts').prepend(back, mine);
   const draw = renderAna;
   renderAna = function () { draw(); back.hidden = !AN.puzzle; mine.hidden = !AN.tried; if (AN.tried) mine.textContent = AN.node === AN.tried ? 'Back to the puzzle' : 'See my move'; };

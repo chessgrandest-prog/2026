@@ -452,7 +452,7 @@ test('puzzle races count as tournaments, for those who tried', async () => {
 test('secret titles: only for who earned them, and nobody hears about the others', async () => {
   sql('weekly.sql'); await befriend(ann, bob);
   const pick = (p, level) => p.post('/api/progress/title', { level }), text = async p => JSON.stringify(await p.progress());
-  assert.deepEqual((await ann.progress()).secret, { of: 12, found: [] });
+  assert.deepEqual((await ann.progress()).secret, { of: 14, found: [] });
   assert.deepEqual((await pick(ann, 1001)).body, (await pick(ann, 9999)).body); assert.equal((await pick(ann, 1001)).status, 400);
   assert.ok(!/Elder Abuser|Horse Criminal/.test(await text(ann)));
   await save(ann, { bot: { crowns: { granny: 1 } } });
@@ -471,9 +471,23 @@ test('secret titles: only for who earned them, and nobody hears about the others
   assert.equal((await pick(ann, 0)).body.title, 'Professional Blunderer');
 });
 
+test('a secret achievement: hidden until earned, then it brings its title', async () => {
+  await befriend(ann, bob);
+  const hidden = async p => (await p.progress()).achievements.filter(a => a.hidden), text = async p => JSON.stringify(await p.progress());
+  const [h, ...more] = (await hidden(ann)).sort((a, b) => (b.group === 'Feats') - (a.group === 'Feats'));
+  assert.deepEqual(more.map(a => a.group), ['Blunderground']); assert.equal(h.name, '???'); assert.equal(h.at, null);
+  assert.ok(!/tidy|Nothing Happened|lone king/i.test(await text(ann)));
+  await ann.post('/api/progress/feat', { ids: [h.id] }); assert.equal((await hidden(ann)).length, 2);   // its stand-in name opens nothing
+  await ann.post('/api/progress/feat', { ids: ['tidy'] });
+  const p = await ann.progress(), a = p.achievements.find(a => a.id === 'tidy');
+  assert.ok(a.at); assert.equal(a.name, 'As If Nothing Happened'); assert.equal(a.title, 'The Tidy Psychopath'); assert.equal(p.xp, 0);
+  assert.equal((await hidden(ann)).length, 1); assert.equal(p.achievements.length, ACHIEVEMENTS.length);
+  assert.ok(!/tidy|Nothing Happened|lone king/i.test(await text(bob)));
+});
+
 test('every secret title comes with an achievement that exists', async () => {
   const src = readFileSync(new URL('./progress.js', import.meta.url), 'utf8'), ids = [...src.matchAll(/\[10\d\d, '[^']+', '(\w+)'\]/g)].map(m => m[1]);
-  assert.equal(new Set(ids).size, 12); for (const id of ids) assert.ok(ACHIEVEMENTS.some(a => a.id === id), id);
+  assert.equal(new Set(ids).size, 14); for (const id of ids) assert.ok(ACHIEVEMENTS.some(a => a.id === id), id);
 });
 
 test('blunder achievements: counted from checked games, quick checks too, and worth no XP', async () => {

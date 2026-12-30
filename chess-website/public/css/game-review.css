@@ -33,3 +33,4 @@ body:not(.mode-ana) #revBox{display:none}
 .rvHow p{margin:6px 0}
 #revBox>button{width:100%;margin-top:6px}
 @media (pointer:coarse){#revBox td .rvGo{min-height:32px}#revBox .rvTabs button{min-height:40px}}
+#revBox .rvWho{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

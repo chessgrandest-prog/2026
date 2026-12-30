@@ -62,7 +62,22 @@ html:is(.blsettings,.blpage,.bltrain) #blTop{background:var(--bg)}
   #blLobby{padding-top:76px}
   #blLobby .pp{margin-bottom:10px}
   #blLobby .ppPick{min-height:54px}
-  #blLobby .ppGo{min-height:50px;margin-top:14px}
+  #blLobby .ppGo{position:sticky;bottom:0;z-index:1;min-height:50px;margin-top:14px;box-shadow:0 0 0 10px color-mix(in srgb,var(--bg) 85%,transparent)}   /* Start stays in sight */
+}
+/* wide and low, like a Chromebook: clock and color side by side, so everything fits above Start instead of under it */
+@media (max-height:760px) and (min-width:1100px){
+  #blLobby{padding-top:68px}
+  #blLobby .ppWrap{max-width:1020px}
+  #blLobby .ppHead{margin-bottom:6px}
+  #blLobby .ppHead h2{font-size:1.8rem}
+  #blLobby .pp legend{margin-bottom:5px}
+  #blLobby form:has(.pp-side){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-auto-flow:row dense;column-gap:16px}
+  #blLobby form:has(.pp-side)>*{grid-column:1/-1}
+  #blLobby form:has(.pp-side)>.pp-tc{grid-column:1}
+  #blLobby form:has(.pp-side)>.pp-side{grid-column:2}
+  #blLobby .pp-side .ppPick{min-height:54px!important}
+  #blLobby .ppBudget small{display:none}
+  #blLobby .ppGo{bottom:-20px;min-height:46px;padding:8px;margin-top:6px}
 }
 
 /* ----- home: where you left off (js/home-strip.js) ----- */
@@ -70,6 +85,7 @@ html:is(.blsettings,.blpage,.bltrain) #blTop{background:var(--bg)}
 #hsStrip[hidden]{display:none}
 .hsCard{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:14px 18px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--ink);font-family:var(--ui,var(--font,system-ui,sans-serif))}
 .hsMain{border-color:var(--amber)}
+#hsStrip .hsNew .hsActs button{white-space:nowrap}
 .hsText{min-width:0}
 .hsText :is(small,span){display:block;color:var(--muted);font-size:.86rem;line-height:1.35}
 .hsText b{display:block;margin:2px 0;font-size:1.12rem;line-height:1.25}
@@ -153,6 +169,8 @@ html.calm :is(#home .t,#blLobby button,#blVariants button,#blThemes button,#blTr
   #hsStrip .hsCard:not(.hsMain) span{display:none}
   .hsCard:has(.hsQuiet){flex-direction:column;align-items:stretch;gap:10px}
   .hsCard:has(.hsQuiet) .hsActs button{flex:1}
+  .hsCard.hsNew{flex-direction:column;align-items:stretch;gap:10px}
+  .hsNew .hsActs button{flex:1}
   .ppList{flex-basis:130px}
   #blLobby .ppGo{position:sticky;bottom:-14px;z-index:1;margin-top:16px;box-shadow:0 0 0 10px color-mix(in srgb,var(--bg) 85%,transparent)}
   #blTrain{padding:22px 16px 28px}

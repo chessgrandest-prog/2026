@@ -24,11 +24,11 @@
   function go(page) { toggle(false); closeDrawer(); window.blGo(page); }
 
   const click = id => () => { toggle(false); $(id).click(); };
-  const items = [['\u2302', 'Home', () => go(''), 1], ['\u265C', 'Variants', () => go('variants'), 1], ['\u265A', 'FPS chess', () => { location.href = 'fps.html'; }], ['\u265F\uFE0E', 'Friends', click('frBtn')], ['\u2656', 'Tournaments', () => go('tournaments'), 1], ['\u2116', 'Your games', click('statsBtn')], ['\u2655', 'Leaderboards', () => { toggle(false); window.blBoardsOpen(); }],
-    ['\u2315', 'Player lookup', click('luBtn')], ['\u270E\uFE0E', 'Board editor', () => go('editor'), 1], ['\u2654', 'Account', click('acctBtn')], ['\u2699\uFE0E', 'Settings', click('setBtn')]].map(([i, t, fn, leave]) => { const b = add(box, i, t, fn); if (leave) b.dataset.leave = ''; return b; });
+  const items = [['\u2302', 'Home', () => go(''), 1], ['\u265C', 'Variants', () => go('variants'), 1], ['\u265A', 'Blunderground', () => { location.href = 'fps.html'; }], ['\u265F\uFE0E', 'Friends', click('frBtn')], ['\u2656', 'Tournaments', () => go('tournaments'), 1], ['\u2116', 'Your games', click('statsBtn')], ['\u2655', 'Leaderboards', () => { toggle(false); window.blBoardsOpen(); }],
+    ['\u2315', 'Player lookup', click('luBtn')], ['\u270E\uFE0E', 'Board editor', () => go('editor'), 1], ['\u2654', 'Account', click('acctBtn')], ['\u2699\uFE0E', 'Settings', click('setBtn')], ['?', 'Help', () => { toggle(false); window.blKeys(true); }]].map(([i, t, fn, leave]) => { const b = add(box, i, t, fn); if (leave) b.dataset.leave = ''; return b; });
   function toggle(open) {
     if (open === !sheet.hidden) return;
-    items[3].hidden = $('frBtn').hidden;
+    items[3].hidden = $('frBtn').hidden; items[9].lastChild.textContent = acctName() ? 'Account' : 'Sign in';
     sheet.hidden = !open; TABS.more.setAttribute('aria-expanded', open); paint();
     if (open) items[0].focus({ preventScroll: true }); else if (sheet.contains(document.activeElement)) TABS.more.focus({ preventScroll: true });
   }
@@ -36,6 +36,10 @@
   sheet.onclick = e => { if (e.target === sheet) toggle(false); };
   addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) { e.preventDefault(); e.stopImmediatePropagation(); toggle(false); } }, true);
   document.body.append(sheet, bar);
+
+  // a friend request or a challenge that waits: the same number as on Friends in the top bar
+  const waiting = () => { const n = $('frBtn').hidden ? '' : $('frBtn').dataset.n || ''; for (const [b, name] of [[TABS.more, 'More'], [items[3], 'Friends']]) if (n) { b.dataset.n = n; b.setAttribute('aria-label', name + ', ' + n + ' waiting for you'); } else { delete b.dataset.n; b.removeAttribute('aria-label'); } };
+  new MutationObserver(waiting).observe($('frBtn'), { attributes: true, attributeFilter: ['hidden', 'data-n'] }); waiting();
 
   // ----- which tab is lit -----
   function now() {

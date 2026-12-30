@@ -19,13 +19,14 @@
   // ----- the form -----
   function fields(choice, again) {
     const out = [], li = L.account();
-    out.push(choice('tc', 'Clock', CLOCKS.map(c => [c, name(c), slow(c) ? (time(c).min >= 30 ? 'Classical' : 'Rapid') : 'Blitz']), set.tc, v => { set.tc = v; save(); }));
+    out.push(choice('tc', 'Clock: minutes each + seconds added per move', CLOCKS.map(c => [c, name(c), slow(c) ? (time(c).min >= 30 ? 'Classical' : 'Rapid') : 'Blitz']), set.tc, v => { set.tc = v; save(); }));
     out.push(choice('rated', 'Counts?', [['0', 'Casual', 'Nothing at stake'], ['1', 'Rated', 'Hurts when you lose']], set.rated ? '1' : '0', v => { set.rated = v === '1'; save(); }));
     out.push(el('p', 'mmNote', (signedIn() ? 'Looks for a Blunderland player first. Nobody after ' + OFFER + ' seconds? Then you can try Lichess, or play the computer while you wait.' : 'Sign in to Blunderland to meet its players. Without that, Lichess is still open to you.')
       + (slow(set.tc) ? '' : ' Lichess only gives other sites games of 10+0 and slower, so there you would get 10+0.')
       + (set.rated ? ' On Lichess, rated means your real Lichess rating.' : '')));
     const go = el('button', 'primary ppGo', 'Find a game'); go.type = 'submit'; out.push(go);
-    const links = el('p', 'ppLinks'); links.append(button('Skip the line, go straight to Lichess', () => { start(true); }), button('Or join a tournament', () => window.blGo('tournaments')));
+    const links = el('p', 'ppLinks'); if (!signedIn()) links.append(button('Sign in or create an account', () => $('acctBtn').click()));
+    links.append(button('Skip the line, go straight to Lichess', () => { start(true); }), button('Or join a tournament', () => window.blGo('tournaments')));
     out.push(links, account(li, again)); return out;
   }
   function account(li, again) {

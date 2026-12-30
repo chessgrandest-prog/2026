@@ -61,7 +61,7 @@ html[data-ui="modern"] .opts label select,html[data-ui="modern"] .runCfg label s
 html[data-ui="modern"] .tip{font:.78rem/1.4 var(--font)}
 html[data-ui="modern"] button.tgl.on,html[data-ui="modern"] .edTool.on{background:var(--amber);color:var(--on-acc,#14171c);border-color:transparent}
 /* segmented controls (they stand in for small dropdowns) */
-html[data-ui="modern"] select.segd{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;padding:0;border:0}
+html[data-ui="modern"] select.segd{display:none}   /* truly gone: a select that is only see-through still opens when its label is clicked */
 html[data-ui="modern"] .seg{display:flex;gap:3px;padding:3px;background:var(--field);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:12px;text-transform:none;letter-spacing:0}
 html[data-ui="modern"] .seg button{flex:1;padding:8px 6px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:650 .8rem var(--font);box-shadow:none;white-space:nowrap}
 html[data-ui="modern"] .seg button:hover{background:color-mix(in srgb,var(--btn) 70%,transparent);color:var(--ink)}
@@ -214,6 +214,13 @@ html[data-ls] :where(button,input,select,textarea){letter-spacing:inherit}
 #meGraph,#prGraph{margin:10px 0 16px}
 #meGraph svg,#prGraph svg{display:block;width:100%;height:130px}
 #meGraph p,#prGraph p{margin:4px 0 0;font-size:.76rem;color:var(--muted)}
+.rkPast{margin:0 0 16px;font-size:.86rem}
+.rkPast p{margin:0 0 6px}
+.rkPast ul{list-style:none;margin:0;padding:0;max-height:148px;overflow:auto}
+.rkPast li{display:flex;flex-wrap:wrap;gap:2px 12px;padding:5px 0;border-top:1px solid var(--line,rgba(128,128,128,.25))}
+.rkPast li b{flex:1}
+.rkPast li span{color:var(--muted)}
+.rkPast li.won b::after{content:' \2654'}
 
 /* friends */
 #frBtn{position:relative}

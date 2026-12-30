@@ -173,6 +173,7 @@ html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transi
     <div id="anaTools" class="anaBlock">
       <div class="acts anaDo">
         <button id="pfBtn">Play from here</button>
+        <button id="edBtn">Board editor</button>
         <button id="svBtn">Save game</button>
         <button id="coBtn">Review with a friend</button>
       </div>
@@ -181,7 +182,6 @@ html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transi
         <div class="acts">
           <button id="impBtn">Import / export</button>
           <button id="svList">Saved games</button>
-          <button id="edBtn">Edit position</button>
           <button id="boardResetBtn">New board</button>
           <button id="delBtn">Delete from here</button>
         </div>
@@ -327,7 +327,7 @@ html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transi
       <p id="aErr" class="aErr" role="alert"></p>
       <div class="aRow"><button id="aGo" class="primary" type="button">Sign in</button><button id="aCancel" type="button">Not now</button></div>
       <div id="gWrap" hidden><div class="aOr"><span>or</span></div><div id="gBtn"></div></div>
-      <p class="aSub" style="margin:12px 0 0">New accounts get a recovery code. It is the only way back in if you forget your password, because the site never asks for your email.</p>
+      <p id="aNewNote" class="aSub" style="margin:12px 0 0">New accounts get a recovery code. It is the only way back in if you forget your password, because the site never asks for your email.</p>
       <button id="rcForgot" class="linkBtn" type="button">Forgot your password?</button>
     </div>
     <div id="aPick" hidden>
@@ -345,11 +345,12 @@ html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transi
       <div id="acMine" class="acList"></div>
       <input id="prFile" type="file" accept="image/*" hidden>
       <label class="meLabel" for="prBio">About you</label>
-      <textarea id="prBio" maxlength="160" rows="3" placeholder="Favourite opening, biggest blunder, threats to your friends"></textarea>
+      <textarea id="prBio" maxlength="160" rows="3" placeholder="Favorite opening, biggest blunder, threats to your friends"></textarea>
       <div class="meBar"><span id="meMsg" role="status"></span><span><span id="prCount">0</span>/160</span><button id="prSave" class="primary" type="button">Save description</button></div>
       <h3 class="meTitle">Ratings</h3>
       <div id="meRatings"></div>
       <div id="meGraph"><svg viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Rating over time"></svg><p></p></div>
+      <div id="meRanked" class="rkPast" hidden></div>
       <p id="aSync" class="aStatus">Your settings and progress are saved to your account.</p>
       <div class="aRow"><button id="aNow" type="button">Sync now</button><button id="aOutBtn" type="button">Sign out</button><button id="aClose" class="primary" type="button">Done</button></div>
       <div id="acLogin"></div>
@@ -369,6 +370,7 @@ html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transi
       <h3 class="meTitle">Ratings</h3>
       <div id="prRatings"></div>
       <div id="prGraph"><svg viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Rating over time"></svg><p></p></div>
+      <div id="prRanked" class="rkPast" hidden></div>
       <h3 class="meTitle">Stats</h3>
       <div id="prGrid" class="statsGrid"></div>
       <p id="prH2h"></p>
@@ -440,13 +442,13 @@ html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transi
         </div>
         <div class="sGrp"><h3>Pieces</h3>
           <div class="sBlock" data-find="piece set"><div id="pieceSets" class="pieceGrid"></div><p id="pieceCredit" class="sNote"></p></div>
-          <label class="sRow"><div class="sTxt"><b>Custom piece colors</b><small>The color you pick is the color you get, in every piece set. Pieces you drew keep their own.</small></div><div class="sCtl"><input type="checkbox" class="sSw" id="optPieceTint"></div></label>
+          <label class="sRow"><div class="sTxt"><b>Custom piece colors</b><small>The color you pick is the color you get, in every piece set. Pieces you made keep their own.</small></div><div class="sCtl"><input type="checkbox" class="sSw" id="optPieceTint"></div></label>
           <div class="sRow sSubRow"><div class="sTxt"><b>White pieces</b><small>Fill, then outline.</small></div><div class="sCtl"><input aria-label="White pieces" title="White pieces" type="color" id="cPieceW" value="#ffffff"><input aria-label="White piece outline" title="White piece outline" type="color" id="cPieceWL" value="#000000"></div></div>
           <div class="sRow sSubRow"><div class="sTxt"><b>Black pieces</b><small>Fill, then details. In sets with no light details, the second color is the outline.</small></div><div class="sCtl"><input aria-label="Black pieces" title="Black pieces" type="color" id="cPieceB" value="#000000"><input aria-label="Black piece details" title="Black piece details" type="color" id="cPieceBL" value="#ffffff"></div></div>
           <label class="sRow sSubRow"><div class="sTxt"><b>Piece gradient</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="optPieceGrad"></div></label>
           <div class="sRow sSubRow" data-find="piece gradient"><div class="sTxt"><b>Fades to</b><small>White pieces, then black pieces.</small></div><div class="sCtl gradCtl"><select id="optPieceDir" aria-label="Gradient direction"><option value="down">Top to bottom</option><option value="side">Left to right</option><option value="diag">Corner to corner</option><option value="round">From the middle</option></select><input aria-label="White pieces fade to" title="White pieces fade to" type="color" id="cPieceW2"><input aria-label="Black pieces fade to" title="Black pieces fade to" type="color" id="cPieceB2"></div></div>
           <div class="sBtns"><button id="pieceReset" class="small" type="button">Reset piece colors</button></div>
-          <p class="sNote">Piece artwork from Lichess: Standard by Colin M.L. Burnett (GPLv2+), Merida by Armando Hernandez Marroquin (GPLv2+), Chessnut by Alexis Luengas (Apache 2.0), Alpha by Eric Bentzen (free for personal, non-commercial use).</p>
+          <p class="sNote">The Blunderland pieces were made for this site. Other piece artwork from Lichess: Standard by Colin M.L. Burnett (GPLv2+), Merida by Armando Hernandez Marroquin (GPLv2+), Chessnut by Alexis Luengas (Apache 2.0), Alpha by Eric Bentzen (free for personal, non-commercial use).</p>
         </div>
       </section>
       <section class="setPane sHasPrev" data-pane="effects" data-title="Highlights and effects">
@@ -493,7 +495,7 @@ html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transi
           <label class="sRow"><div class="sTxt"><b>Pop-up when a game ends</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="optGo"></div></label>
           <label class="sRow"><div class="sTxt"><b>Online chat</b></div><div class="sCtl"><select id="optChat"><option value="full">Full chat</option><option value="quick">Quick messages only</option><option value="off">Off</option></select></div></label>
         </div>
-        <p class="sNote">FPS Chess has its own settings, such as sensitivity. Open them from its pause screen.</p>
+        <p class="sNote">Blunderground has its own settings, such as sensitivity. Open them on its main screen or while paused.</p>
       </section>
       <section class="setPane" data-pane="sound" data-title="Sound">
         <h2>Sound</h2><p class="sSub">Changing the pack or volume plays a sample.</p>
@@ -653,6 +655,7 @@ html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transi
 
 <script src="js/core/board.js"></script>
 <script src="js/core/clocks.js"></script>
+<script>blLazy.here('parts')</script>
 <script src="js/drawn-pieces.js"></script>
 <script src="js/core/settings.js"></script>
 <script src="js/core/site-theme.js"></script>
@@ -688,7 +691,7 @@ html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transi
 
 <script src="js/core/account.js"></script>
 <canvas id="blBg" aria-hidden="true"></canvas>
-<div id="home"><div id="blMain">
+<div id="home" tabindex="-1"><div id="blMain">
 <header><div class="brand"><b>??</b>Blunderland</div><nav><button data-go="#frBtn">Friends</button><button data-go="#statsBtn">Stats</button><button data-go="#luBtn">Player lookup</button><button data-go="#acctBtn">Account</button><button data-go="#setBtn">Settings</button></nav></header>
 <div class="hTop"><div><h2>Your move.</h2><p>Your queen is probably hanging. Pick a game anyway.</p></div><div id="homeSide"><button id="homeTour" type="button"><i aria-hidden="true">♖︎</i>Tournaments</button></div></div><div class="blGrid"></div></div></div>
 <script src="js/core/home.js"></script>
@@ -748,6 +751,7 @@ html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transi
 <script>blLazy.css('modes')</script>
 <script>blLazy.css('party')</script>
 <script>blLazy.css('draw')</script>
+<script>blLazy.css('build')</script>
 <script src="js/layout.js"></script>
 <script src="js/more-settings.js"></script>
 <script src="js/home-strip.js"></script>
@@ -758,7 +762,6 @@ html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transi
 <script src="js/lichess.js"></script>
 <script src="js/match.js"></script>
 <script src="js/play-page.js"></script>
-<script>blLazy.here('tour')</script>
 <script src="js/menu-bar.js"></script>
 <script src="js/review-tools.js"></script>
 <script src="js/saved-games.js"></script>
@@ -771,9 +774,11 @@ html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transi
 <script src="js/crowd.js"></script>
 <script src="js/bot-fights.js"></script>
 <script src="js/move-budget.js"></script>
+<script>blLazy.here('tour')</script>
 <script>blLazy.here('modes')</script>
 <script>blLazy.here('party')</script>
 <script>blLazy.here('draw')</script>
+<script>blLazy.here('build')</script>
 <script>blLazy.here('learn')</script>
 <script>blLazy.here('army')</script>
 <script>blLazy.here('slow')</script>

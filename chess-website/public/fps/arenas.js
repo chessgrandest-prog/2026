@@ -124,12 +124,12 @@ const graveyard = {
     for (const s of [-1, 1]){ box(g, mat(0x23282c), .8, 1.7, .06, b.x, 1, b.z + s * (b.hz - .08)); plane(g, matMap('cryptSign', tex('cryptSign', 256, 64, (x, W, H) => { x.fillStyle = '#7d868d'; x.fillRect(0, 0, W, H); words(x, ['BAD BISHOPS'], W / 2, H / 2 + 2, 34, 0, '#1d2226', 'Georgia,serif', 240); })), 1.5, .36, b.x, 2.05, b.z + s * (b.hz - .04), s > 0 ? 0 : Math.PI); }
   }
 };
-function tomb(g, x, z, hx, hz, h, ry, n){   // n: which joke. -1 = too far away to read
+function tomb(g, x, z, hx, hz, h, ry, n, jokes = GRAVES, key = 'graves'){   // n: which joke. -1 = too far away to read. jokes: nine of them
   const m = mat(n % 2 ? 0x8b939a : 0x9aa19c), t = new THREE.Group(), r = hx * .92, body = h - r * .7;
   box(t, m, hx * 2, .18, hz * 2 + .16, 0, .09, 0); box(t, m, r * 2, body, hz * 1.7, 0, body / 2, 0);
   const top = new THREE.CylinderGeometry(r, r, hz * 1.7, 14, 1, false, Math.PI / 2, Math.PI); top.rotateX(Math.PI / 2); put(t, top, m, 0, body, 0).scale.y = .7;
   if (n >= 0){
-    const w = matMap('graves', tex('graves', 768, 768, (c) => { GRAVES.forEach((l, i) => { const cx = i % 3 * 256 + 128, cy = Math.floor(i / 3) * 256 + 128; words(c, l, cx, cy, l[0].length < 5 ? 78 : 40, l[0].length < 5 ? 84 : 56, '#20262a', 'Georgia,serif', 236); }); }), {transparent:true, depthWrite:false});
+    const w = matMap(key, tex(key, 768, 768, (c) => { jokes.forEach((l, i) => { const cx = i % 3 * 256 + 128, cy = Math.floor(i / 3) * 256 + 128; words(c, l, cx, cy, l[0].length < 5 ? 78 : 40, l[0].length < 5 ? 84 : 56, '#20262a', 'Georgia,serif', 236); }); }), {transparent:true, depthWrite:false});
     for (const s of [0, 1]){ const p = cell(new THREE.PlaneGeometry(r * 1.8, r * 1.8), n % 9, 3); put(t, p, w, 0, h * .56, (s ? -1 : 1) * (hz * .85 + .012), s ? Math.PI : 0); }
   }
   t.position.set(x, 0, z); t.rotation.y = ry; g.add(t);
@@ -264,8 +264,8 @@ export const spaceSky = () => sky('space', [[0, '#070b16'], [.5, '#121a2e'], [1,
 
 export const THEMES = {graveyard, rooftop, library};
 /* Fills a scene with a theme. P: the chess piece shapes by letter, addBox: from game.js, makes the box players collide with */
-export function buildTheme(key, sc, rnd, addBox, P, range){
-  const t = THEMES[key], g = new THREE.Group(), made = []; t.setup(sc);
+export function buildTheme(key, sc, rnd, addBox, P, range, t = THEMES[key]){   // t: the big maps bring their own
+  const g = new THREE.Group(), made = []; t.setup(sc);
   const ready = 'kq'.split('').every(k => P[k]);
   let shell = cache['shell:' + key];
   if (!shell){ const s = new THREE.Group(); t.shell(s, P); shell = bake(s); if (ready) cache['shell:' + key] = shell; }   // without the piece shapes the statues are missing, so try again next time
@@ -275,3 +275,5 @@ export function buildTheme(key, sc, rnd, addBox, P, range){
   sc.add(bake(g));
   return t;
 }
+/* the same building blocks, for the room around the board (room.js) */
+export { mirrored, sky, tex, mat, matMap, glow, glowMap, noise, put, box, cyl, plane, tiled, words, books, tomb, tree };

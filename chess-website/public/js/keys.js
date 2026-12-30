@@ -39,7 +39,7 @@
       ['N', 'Start, or next', train.next], ['R', 'Try again from the start', train.again], ['H', 'Show the idea, or the book move', train.hint],
       ['E', 'Engine move, in endgames', () => endOn() ? trEndHint() : false], ['U', 'Take back, in endgames', () => endOn() ? trEndTakeback() : false],
       ['L', 'Back to the list', () => TR.game === 'end' || TR.game === 'opn' ? trToList() : window.blGo('train')],
-      ['A\u2013H 1\u20138', 'Name the square'], ['L D', 'Light or dark, in Square colour']] },
+      ['A\u2013H 1\u20138', 'Name the square'], ['L D', 'Light or dark, in Square color']] },
     { name: 'Playing', when: () => playMode(), enter: finished, keys: [
       ['N', 'New game, or rematch', () => mode === 'net' && !finished() ? false : press('newBtn')], ['U', 'Take back your move', () => mode !== 'net' && press('undoBtn')],
       ['A', 'Analyze, once the game is over', () => finished() && !alt.on && press('anaBtn')],
@@ -65,12 +65,18 @@
   // ----- the list -----
   const dlg = el('div', 'modal'), box = el('div', 'box'), cols = el('div', 'keyCols'), head = el('div', 'setHead'), shut = el('button', 'primary', 'Close'), sw = el('label'), check = el('input');
   dlg.id = 'keyDlg'; dlg.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Keyboard keys'); shut.type = 'button';
-  head.append(el('h2', '', 'Keys'), shut); check.type = 'checkbox'; check.checked = !off; sw.append(check, 'Use the single-letter keys on this device');
-  box.append(head, el('p', '', 'They never fire while you type. If you reached the board with Tab, letters on it type a move instead.'), cols, sw); dlg.append(box); document.body.append(dlg);
+  const title = el('h2', '', 'Keys'), help = el('div', 'keyHelp'), note = el('p', '', 'The keys below never fire while you type. If you reached the board with Tab, letters on it type a move instead.'), fine = matchMedia('(any-pointer:fine)').matches; head.append(title, shut); check.type = 'checkbox'; check.checked = !off; sw.append(check, 'Use the single-letter keys on this device');
+  box.append(head, help, note, cols, sw); dlg.append(box); document.body.append(dlg);
+  // The ? button is where a lost player looks, so there the way around the site comes first. The ? key shows the keys alone.
+  const HELP = [['Learn how the pieces move', 'Fifteen tiny lessons', () => window.blGo('rules')], ['Play a game', 'Bots, strangers, or a friend with a code', () => window.blGo('play')],
+    ['Get better', 'Openings, endgames and a plan for the week', () => window.blGo('train')], ['See where a game went wrong', 'Press Analyze when it ends, or bring one in', () => window.blGo('analysis')],
+    ['Change how it looks', 'Themes, pieces, board, sounds', () => $('setBtn').click()], ['Keep your progress', 'An account saves it on every device', () => matchMedia('(max-width:960px)').matches ? $('acctBtn').click() : window.blGo('profile')]];
+  for (const [big, small, fn] of HELP) { const b = el('button'); b.type = 'button'; b.append(el('b', '', big), el('span', '', small)); b.onclick = () => { from = null; list(false); fn(); }; help.append(b); }
   let from = null;
-  function list(on) {
+  function list(on, guide) {
     if (on === !dlg.hidden) return;
     if (on) {
+      title.textContent = guide ? 'Where to go' : 'Keys'; box.setAttribute('aria-label', guide ? 'Help' : 'Keyboard keys'); help.hidden = !guide; note.hidden = cols.hidden = sw.hidden = !!guide && !fine;   // a phone has no keys to list
       const here = GROUPS.find(g => g.when && g.when()), order = here && !covered() ? [here, ...GROUPS.filter(g => g !== here)] : GROUPS;
       cols.replaceChildren(...order.map(g => {
         const d = el('section', 'keyGrp'), h = el('h3', '', g.name); if (g === here && !covered()) h.append(el('small', '', 'you are here')); d.append(h);
@@ -84,7 +90,7 @@
   }
   shut.onclick = () => list(false); dlg.onclick = e => { if (e.target === dlg) list(false); };
   check.onchange = () => { off = !check.checked; try { localStorage.setItem(OFF, off ? '1' : '0'); } catch (e) {} };
-  window.blKeys = () => list(true);
+  window.blKeys = guide => list(true, guide);
 
   // ----- listening -----
   const covered = () => ['blhome', 'blpage', 'bltrain'].some(c => html.classList.contains(c));
@@ -113,5 +119,5 @@
 
   // ----- where people find out -----
   if (matchMedia('(any-pointer:fine)').matches) for (const [id, k] of [['hintBtn', 'H'], ['solveBtn', 'S'], ['skipBtn', 'S'], ['newBtn', 'N'], ['undoBtn', 'U'], ['flipBtn', 'F'], ['anaBtn', 'A'], ['engToggle', 'E'], ['impBtn', 'I']]) if (!$(id).title) $(id).title = 'Key: ' + k;
-  const q = el('button', '', '?'); q.type = 'button'; q.id = 'blKeysBtn'; q.title = 'Keyboard keys (?)'; q.setAttribute('aria-label', 'Keyboard keys'); q.onclick = () => list(true); $('blTop').append(q);
+  const q = el('button', '', '?'); q.type = 'button'; q.id = 'blKeysBtn'; q.title = 'Help and keyboard keys'; q.setAttribute('aria-label', 'Help and keyboard keys'); q.onclick = () => list(true, true); $('blTop').append(q);
 })();

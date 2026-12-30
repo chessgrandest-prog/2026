@@ -1,9 +1,9 @@
 // ----- online games and ratings (kept on the account, confirmed by both players) -----
-const OL_NAMES = {bullet:'Bullet', blitz:'Blitz', rapid:'Rapid', classical:'Classical', battle:'Puzzle Battle', fps:'FPS Chess'};
+const OL_NAMES = {bullet:'Bullet', blitz:'Blitz', rapid:'Rapid', classical:'Classical', battle:'Puzzle Battle', fps:'Blunderground'};
 for (const [k, n] of Object.entries({...VARS, ...ALT})) if (k !== 'std') OL_NAMES['v_' + k] = n;
 const OL_CASUAL = {v_odds:'Odds game', v_army:'Build your army', v_slow:'Take your time'};   // never rated, so not in the lists of ratings
 function h2hText(h, name){
-  const parts = [['chess', 'chess'], ['battle', 'battles'], ['fps', 'FPS Chess']].filter(([k]) => h[k] && h[k].w + h[k].d + h[k].l)
+  const parts = [['chess', 'chess'], ['battle', 'battles'], ['fps', 'Blunderground']].filter(([k]) => h[k] && h[k].w + h[k].d + h[k].l)
     .map(([k, lab]) => `${lab} ${h[k].w} won \u00B7 ${h[k].d} drawn \u00B7 ${h[k].l} lost`);
   return parts.length ? 'You against ' + name + ': ' + parts.join('; ') : 'No confirmed games against ' + name + ' yet.';
 }

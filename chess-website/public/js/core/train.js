@@ -9,7 +9,7 @@ const trStore = () => lsSet(TR_KEY, trSave);
 const TR_GAMES = [
   {id:'find',  cat:'Vision',   name:'Find the square',      desc:'A square name appears. Click that square on the board. Hide the coordinates to make it real practice.'},
   {id:'name',  cat:'Vision',   name:'Name the square',      desc:'A square lights up. Say its name with the buttons under the board, or type it, like e4.'},
-  {id:'color', cat:'Vision',   name:'Square colour',        desc:'The board is blank. Is the named square light or dark? Press L or D, or use the buttons.'},
+  {id:'color', cat:'Vision',   name:'Square color',        desc:'The board is blank. Is the named square light or dark? Press L or D, or use the buttons.'},
   {id:'tap',   cat:'Aim',      name:'Click the square',     desc:'A square lights up. Click it as fast as you can. Your average reaction time is tracked.'},
   {id:'move',  cat:'Aim',      name:'Make the move',        desc:'A piece appears with an arrow to one of its moves. Play that exact move as fast as you can, by clicking or dragging.'},
   {id:'mem',   cat:'Memory',   name:'Recreate the position', desc:'Study a position for a few seconds, then rebuild it from memory on an empty board.'},
@@ -29,7 +29,7 @@ const TR_END = [
   {id:'k2b',  grp:'Checkmates', name:'Two bishops vs king', fen:'8/8/8/4k3/8/8/8/2B1KB2 w - - 0 1', side:'w', goal:'mate', lvl:'Medium',
     hint:'Put the bishops side by side on neighbouring diagonals to make a wall, then push the king to a corner with your king\u2019s help.'},
   {id:'kbn',  grp:'Checkmates', name:'Bishop and knight vs king', fen:'8/8/8/4k3/8/8/8/1N1BK3 w - - 0 1', side:'w', goal:'mate', lvl:'Nasty',
-    hint:'The mate only happens in a corner the colour of your bishop (a8 or h1 here). Drive the king to the edge, then walk it along to the right corner. It can take around 30 moves.'},
+    hint:'The mate only happens in a corner the color of your bishop (a8 or h1 here). Drive the king to the edge, then walk it along to the right corner. It can take around 30 moves.'},
   {id:'kp-key', grp:'Pawn endings: win', name:'Reach a key square', fen:'3k4/8/5K2/8/3P4/8/8/8 w - - 0 1', side:'w', goal:'promote', lvl:'Medium',
     hint:'Only one move wins. The key squares are the three squares two ranks in front of the pawn. Get your king onto one of them.'},
   {id:'kp-opp', grp:'Pawn endings: win', name:'Take the opposition', fen:'8/3k4/8/4K3/2P5/8/8/8 w - - 0 1', side:'w', goal:'promote', lvl:'Medium',

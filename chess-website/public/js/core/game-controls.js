@@ -52,19 +52,24 @@ function incomingClose(sendNo){
   if (sendNo && net && net.conn && net.conn.open) net.conn.send({t: incoming.type === 'draw' ? 'drawNo' : 'tbNo'});
   incoming = null;
 }
+let offerTimer = 0;
+function offerSent(type){   // one timer for the last offer, so that an old one cannot end a new one
+  offerOut = type; clearTimeout(offerTimer);
+  offerTimer = setTimeout(() => { if (offerOut === type) offerOut = null; }, 35000);   // the other player's card is gone after 30
+}
 function offerDraw(){
+  if (offerOut && netGate()) toast('Your last question is still waiting for an answer.');
   if (!netGate() || offerOut) return;
   if (log.length < 2){ toast('Play a couple of moves first.'); return; }
-  offerOut = 'draw'; net.conn.send({t:'draw'});
+  offerSent('draw'); net.conn.send({t:'draw'});
   toast('Draw offered. Waiting for your opponent.');
-  setTimeout(() => { if (offerOut === 'draw') offerOut = null; }, 30000);
 }
 function askTakeback(){
+  if (offerOut && netGate()) toast('Your last question is still waiting for an answer.');
   if (!netGate() || offerOut) return;
   if (!log.some(e => e.prev.turn === human)){ toast('You have not moved yet.'); return; }
-  offerOut = 'tb'; net.conn.send({t:'tb', n:log.length});
+  offerSent('tb'); net.conn.send({t:'tb', n:log.length});
   toast('Takeback requested.');
-  setTimeout(() => { if (offerOut === 'tb') offerOut = null; }, 30000);
 }
 function undoPlies(k){
   if (log.length < k) return false;
@@ -147,7 +152,7 @@ for (const el of [levelSel, sideSel, diffSel, tcSel, tcMin, tcInc]) el.addEventL
 newBtn.onclick = () => mode === 'net' ? rematch() : mode === 'puz' ? runButton() : guard(newGame, null, 'Start a new game? The current one will be lost.');
 $('hintBtn').onclick = () => puzHint();   // these three are in files that load after this one
 $('solveBtn').onclick = () => puzSolve();
-diffSel.onchange = () => { if (mode === 'puz' && puzKind === 'classic') nextPuzzle(); };
+diffSel.onchange = () => { puzStats.band = +diffSel.value; savePuz(); if (mode === 'puz' && puzKind === 'classic') nextPuzzle(); };
 function tcChanged(){
   if (mode === 'cpu' || mode === 'two') guard(() => { pendingStart = customStart; newGame(); }, () => setTCUI(tc));
   else if (mode === 'net' && net && net.role === 'host' && !netReady){ tc = readTC(); resetBoard(); }

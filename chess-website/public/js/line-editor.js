@@ -92,7 +92,7 @@
       return OPN_DATA.filter(x => fresh.some(l => l.id === x.own));
     }
     const list = r => { history.replaceState({ opening: r.id }, '', '#openings'); window.blGo('openings', false); };
-    const saves = [button('primary', 'Save and practise', () => { const x = save(); if (x) { history.replaceState({ opening: x[0].r.id }, '', '#openings'); playOpening(x[0].r.name, x.length > 1 ? 'random' : x[0].key); } }), button('', 'Save', () => { const x = save(); if (x) { toast(x.length > 1 ? x.length + ' lines saved.' : 'Line saved.', { ms: 2500 }); list(x[0].r); } })];
+    const saves = [button('primary', 'Save and practice', () => { const x = save(); if (x) { history.replaceState({ opening: x[0].r.id }, '', '#openings'); playOpening(x[0].r.name, x.length > 1 ? 'random' : x[0].key); } }), button('', 'Save', () => { const x = save(); if (x) { toast(x.length > 1 ? x.length + ' lines saved.' : 'Line saved.', { ms: 2500 }); list(x[0].r); } })];
     const acts = el('div', 'pgActs'); acts.append(...saves);
     if (old) acts.append(button('', 'Delete', async () => { if (await confirmDialog({ title: 'Delete this line?', text: 'The moves and your results with it are gone for good.', ok: 'Delete', cancel: 'Keep it', danger: true })) { own.remove(old.id); history.replaceState(null, '', '#openings'); window.blGo('openings', false); } }));
     const row = el('div', 'leRow'); row.append(field('Opening', opening), field('Name of the line', title));

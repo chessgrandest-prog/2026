@@ -65,7 +65,7 @@
   }
   function drawList() {
     heading('Tournaments', 'Lose to several people in a row, but officially.', window.blBoard.text(), () => window.blBoard());
-    if (!acctName()) return put('out', blank('You need an account for this', 'A tournament has to know who you are, so it knows who to disappoint.', button('primary', 'Sign in', () => $('acctBtn').click())));
+    if (!acctName()) return put('out', blank('You need an account for this', 'A tournament has to know who you are, so it knows who to disappoint.', button('primary', 'Sign in or create an account', () => $('acctBtn').click())));
     if (!list) return put('load' + problem, el('p', 'pgEmpty', problem || 'Loading\u2026'));
     const code = el('input', 'pgFind'), go = () => { const m = code.value.trim().match(/([A-Za-z0-9]{8})$/); m ? visit(m[1].toUpperCase()) : code.focus(); };
     code.placeholder = 'Code or link'; code.setAttribute('aria-label', 'Code or link of a tournament'); code.dataset.k = 'code'; code.value = body.querySelector('[data-k=code]')?.value || ''; code.onkeydown = e => { if (e.key === 'Enter') go(); };

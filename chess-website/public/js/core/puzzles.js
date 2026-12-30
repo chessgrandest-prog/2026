@@ -58,13 +58,15 @@ const PUZ_KEY = 'chessfile.puz';
 const puzStats = Object.assign({solved:0, streak:0, best:0, rating:1500, attempts:0}, lsGet(PUZ_KEY, {}));
 for (const k of ['solved', 'streak', 'best', 'rating', 'attempts']) if (!Number.isFinite(+puzStats[k])) puzStats[k] = k === 'rating' ? 1500 : 0;
 const savePuz = () => lsSet(PUZ_KEY, puzStats);
+// Difficulty: the last one used. New players start on Beginner, players from before it was remembered on Intermediate.
+diffSel.value = [0, 1, 2, 3, 4].includes(puzStats.band) ? puzStats.band : puzStats.attempts ? 1 : 0;
 function puzRate(score){
   if (!puz || puz.rated) return;
   puz.rated = true;
   const exp = 1 / (1 + Math.pow(10, (puz.p.rating - puzStats.rating) / 400));
   const delta = Math.round((puzStats.attempts < 20 ? 40 : 24) * (score - exp));
   puzStats.rating = Math.max(400, puzStats.rating + delta);
-  puzStats.attempts++; puz.delta = delta; savePuz(); window.blPoint?.('Puzzles', puzStats.rating);
+  puzStats.attempts++; puzStats.band = +diffSel.value; puz.delta = delta; savePuz(); window.blPoint?.('Puzzles', puzStats.rating);
 }
 let puz = null;
 
@@ -390,6 +392,7 @@ function puzSolve(){
 
 function renderPuz(){
   if (!puz) return;
+  $('hintBtn').disabled = $('solveBtn').disabled = !!puz.done;
   puzWrap.innerHTML = '';
   const line = (k, v) => {
     const p = document.createElement('p');

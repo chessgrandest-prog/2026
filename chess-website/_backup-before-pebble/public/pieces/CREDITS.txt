@@ -1,0 +1,4 @@
+Piece sets from the Lichess collection (https://github.com/lichess-org/lila, see COPYING.md there).
+staunty, cardinal, maestro, fresca, gioco, tatiana: by sadsnake1, CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
+pirouetti: by pirouetti, AGPL-3.0 or later
+Please check COPYING.md in the Lichess repository for the current licence of each set.

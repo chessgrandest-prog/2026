@@ -6,6 +6,9 @@
 import { isClass } from './games.js';
 import { haunted } from './admin.js';
 import { SAVED, savedStats, tourStats } from './achieve-stats.js';
+import { fpsStats, handleFps, survBoard, dayEnds } from './fps.js';
+import { crowns, crownTitle, forgetSeasons, openSeason, seasonInfo } from './seasons.js';
+import { BOARD as RANKED, forget as rankForget, rankName, RANKS } from './ranked.js';
 
 export const SOLO_CAP = 200;          // most solo XP in one day (UTC)
 export const SAME_OPP = 5;            // games against one opponent that give XP in one day
@@ -45,7 +48,8 @@ export const xpForLevel = n => 50 * n * (n - 1);   // level 2 at 100 XP, 3 at 30
 const SECRET = [
   [1001, 'Elder Abuser', 'granny'], [1002, 'Rage Quitter', 'flee'], [1003, 'Professional Doormat', 'tourlast'], [1004, 'Shark in a Bathtub', 'tourwin'],
   [1005, 'Horse Criminal', 'knightmate'], [1006, 'En Passant Enforcer', 'holyhell'], [1007, 'Everyone\u2019s Favorite Opponent', 'lose50'], [1008, 'Ten-Move Tragedy', 'fools'],
-  [1009, 'Unpaid Intern', 'days30'], [1010, 'Bot Exterminator', 'crown12'], [1011, 'Definitely Human', 'acc95'], [1012, 'Tactics Junkie', 'puz1000']
+  [1009, 'Unpaid Intern', 'days30'], [1010, 'Bot Exterminator', 'crown12'], [1011, 'Definitely Human', 'acc95'], [1012, 'Tactics Junkie', 'puz1000'],
+  [1013, 'The Tidy Psychopath', 'tidy'], [1014, 'Dead Man Throwing', 'flate']
 ];
 
 // weeks for the weekly board: from Monday 06:00 UTC, which is midnight in Chicago in winter, for everybody at the same moment
@@ -61,12 +65,13 @@ export function rankOf(xp) {
 }
 
 // the title a player picked, as long as they have reached it. Otherwise the one that goes with the level. Secret ones were checked when they were picked, and achievements are never lost
-const wearing = (rank, pick) => { const t = SECRET.find(t => t[0] === pick) || pick && pick <= rank.level && TITLES.find(t => t[0] === pick); return t ? { ...rank, title: t[1], pick } : { ...rank, pick: 0 }; };
+const wearing = (rank, pick) => { const c = crownTitle(pick); if (c) return { ...rank, title: c, pick }; const t = SECRET.find(t => t[0] === pick) || pick && pick <= rank.level && TITLES.find(t => t[0] === pick); return t ? { ...rank, title: t[1], pick } : { ...rank, pick: 0 }; };
 
 // ----- achievements -----
 // It is done when s[key] >= need, where s = everything the server knows about the player (see statsOf). No key = the browser reports it, so it gives no XP.
 // bare = the number behind it says little, so no progress is shown.
 const A = (id, group, name, text, xp, key, need, bare) => ({ id, group, name, text, xp, key, need, bare, test: key && (s => s[key] >= need) });
+const secret = a => ({ ...a, secret: true });   // players only learn that it exists, until they have it
 const hub = a => ({ ...a, hub: true });   // only the live hub can hand it out, never a browser
 export const ACHIEVEMENTS = [
   A('online1', 'Online', 'Contact With the Enemy', 'Finish an online game.', 25, 'n', 1),
@@ -82,7 +87,7 @@ export const ACHIEVEMENTS = [
   A('fled', 'Online', 'They Fled', 'Win because your opponent left.', 25, 'fled', 1),
   A('flee', 'Online', 'The Alt+F4 Gambit', 'Lose a game by leaving it. We saw that.', 0, 'flee', 1),
   A('variants5', 'Online', 'Rules Are Suggestions', 'Finish online games in 5 different variants.', 100, 'variants', 5),
-  A('fps1', 'Online', 'Excessive Force', 'Win a game of FPS Chess online.', 50, 'fps', 1),
+  A('fps1', 'Online', 'Excessive Force', 'Win a game of Blunderground online.', 50, 'fps', 1),
   A('battle1', 'Online', 'Brain Go Brrr', 'Win a Puzzle Battle.', 50, 'battle', 1),
   A('four1', 'Online', 'Last Idiot Standing', 'Finish first in an online 4-player game.', 75, 'four', 1),
   A('r1400', 'Online', 'Above Average, Allegedly', 'Reach a 1400 rating after 10 or more rated games.', 150, 'rating', 1400),
@@ -143,6 +148,21 @@ export const ACHIEVEMENTS = [
   hub(A('rywin', 'Party', 'Survivorship Bias', 'Win a Puzzle Royale with at least 6 players.', 75)),
   hub(A('ryfirst', 'Party', 'First Blood', 'Go out in the first round of a Puzzle Royale, five times.', 25)),
   hub(A('rysore', 'Party', 'Sore Loser', 'Get knocked out of a Puzzle Royale and throw 10 tomatoes at the survivors.', 25)),
+  // sent by FPS Chess (public/fps/record.js) and kept in fps.sql. Bots count, so they give no XP
+  A('fk50', 'Blunderground', 'Material Advantage', 'Get 50 kills in Blunderground.', 0, 'fKills', 50),
+  A('fk500', 'Blunderground', 'Exchange Sacrifice', 'Get 500 kills in Blunderground.', 0, 'fKills', 500),
+  A('fk2500', 'Blunderground', 'The Geneva Convention Called', 'Get 2500 kills in Blunderground.', 0, 'fKills', 2500),
+  A('fhead50', 'Blunderground', 'Off With Their Heads', 'Get 50 kills by headshot.', 0, 'fHeads', 50),
+  A('fdead100', 'Blunderground', 'Respawn Enthusiast', 'Die 100 times in Blunderground.', 0, 'fDeaths', 100),
+  A('fduel25', 'Blunderground', 'Capture Declined', 'Win 25 duels.', 0, 'fDuels', 25),
+  A('fteam10', 'Blunderground', 'Carried or Carrying, Who Knows', 'Win 10 team matches.', 0, 'fTeam', 10),
+  A('fflag25', 'Blunderground', 'Flagged', 'Help raise 25 flags.', 0, 'fFlags', 25),
+  A('fpawn', 'Blunderground', 'Peasant With a Pistol', 'Win a match or duel as a pawn.', 0, 'fPawn', 1),
+  A('fall', 'Blunderground', 'Equal Opportunity Violence', 'Win as each of the six pieces.', 0, 'fAll', 6),
+  A('fwave5', 'Blunderground', 'Pawn Storm', 'Reach wave 5 in Survival.', 0, 'fWave', 5),
+  A('fwave10', 'Blunderground', 'They Were Just Pawns', 'Reach wave 10 in Survival.', 0, 'fWave', 10),
+  A('fwave15', 'Blunderground', 'Overprotected', 'Reach wave 15 in Survival.', 0, 'fWave', 15),
+  secret(A('flate', 'Blunderground', 'Return to Sender', 'Get a kill with something you threw, after you are already dead.', 0, 'fLate', 1)),
   A('days7', 'Feats', 'It\u2019s Not an Addiction', 'Keep a 7-day streak.', 0, 'days', 7),
   A('days30', 'Feats', 'It\u2019s an Addiction', 'Keep a 30-day streak.', 0, 'days', 30),
   A('holyhell', 'Feats', 'Holy Hell', 'Capture en passant.', 0),
@@ -151,6 +171,7 @@ export const ACHIEVEMENTS = [
   A('knightmate', 'Feats', 'Horse Crime', 'Give checkmate with a knight.', 0),
   A('fools', 'Feats', 'Speedrun, Wrong Category', 'Get checkmated within 10 moves.', 0),
   A('stalemate', 'Feats', 'Snatching Nothing From Victory', 'End a game in stalemate.', 0),
+  secret(A('tidy', 'Feats', 'As If Nothing Happened', 'Checkmate a lone king with all eight of your pieces back home and no pawns left.', 0)),
   A('maxbot', 'Bots', 'Pulled the Plug', 'Beat the computer on Maximum.', 0)
 ];
 const BY_ID = new Map(ACHIEVEMENTS.map(a => [a.id, a]));
@@ -181,18 +202,19 @@ SELECT COUNT(*) AS n, SUM(place = 1) AS w, SUM(pts) AS xp, ${WEEKS} FROM p`;
 // all = also what takes longer to look up and never changes when a game ends: tournaments, and what the browser saved
 async function statsOf(db, uid, now, all) {
   const w = weekOf(now), weeks = [weekStart(w), weekStart(w - 1)];
-  const [g, f, rt, runs, saved, tours] = await Promise.all([
+  const [g, f, rt, runs, saved, tours, fps] = await Promise.all([
     withTable('haunts', NOT_HAUNTED, extra => db.prepare(gamesSql(extra)).bind(uid, ...weeks).first()),
     orElse(() => db.prepare(FOUR).bind(uid, ...weeks).first(), {}),
     db.prepare('SELECT MAX(rating) AS r FROM ratings WHERE user_id = ? AND n >= 10').bind(uid).first(),
     db.prepare('SELECT kind, MAX(score) AS s FROM run_best WHERE user_id = ? AND mins > 0 GROUP BY kind').bind(uid).all(),
     all ? db.prepare(`SELECT k, v FROM kv WHERE user_id = ? AND k IN (${SAVED.map(() => '?').join()})`).bind(uid, ...SAVED).all() : null,
-    all ? orElse(() => tourStats(db, uid, (extra, run) => withTable('haunts', extra, run)), {}) : null
+    all ? orElse(() => tourStats(db, uid, (extra, run) => withTable('haunts', extra, run)), {}) : null,
+    all ? orElse(() => fpsStats(db, uid), {}) : null
   ]);
   const best = Object.fromEntries(runs.results.map(r => [r.kind, r.s]));
   return { ...g, n: g.n + (f.n || 0), w: (g.w || 0) + (f.w || 0), l: (g.l || 0) + (f.n || 0) - (f.w || 0), four: f.w || 0,
     variants: g.variants + (f.n ? 1 : 0), xp: (g.xp || 0) + (f.xp || 0), week: (g.week || 0) + (f.week || 0), week0: (g.week0 || 0) + (f.week0 || 0), rating: rt.r || 0,
-    rush: best.rush || 0, arm: best.arm || 0, surv: best.surv || 0, ...(saved && savedStats(saved.results)), ...tours };
+    rush: best.rush || 0, arm: best.arm || 0, surv: best.surv || 0, ...(saved && savedStats(saved.results)), ...tours, ...fps };
 }
 
 const totalOf = p => (p ? p.online_xp + p.ach_xp + p.solo_xp : 0);
@@ -228,8 +250,9 @@ export const progressOf = (db, uid) => orElse(async () => {
 
 // called when a player deletes their account
 export const progressForget = async (db, uid) => {
-  for (const tables of [['progress', 'achievements', 'run_open', 'run_best'], ['xp_week', 'title_pick']])
+  for (const tables of [...forgetSeasons.map(t => [t]), ['progress', 'achievements', 'run_open', 'run_best'], ['xp_week', 'title_pick'], ['fps_mode', 'fps_piece', 'fps_open', 'fps_surv', 'fps_match']])
     await orElse(() => db.batch(tables.map(t => db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).bind(uid))), null);
+  await orElse(() => db.batch(rankForget(db, uid)), null);
 };
 
 // add solo XP, never past the daily cap. One statement, so two requests at once can't both take the last points
@@ -256,8 +279,17 @@ export const partyFinished = (db, uid, xp, ids, now) => orElse(async () => {
 }, null);
 
 const secretOf = id => { const t = SECRET.find(t => t[2] === id); return t ? { title: t[1] } : null; };
+// what a player sees of a secret achievement they don't have yet
+const masked = (a, i) => ({ id: 'secret' + i, group: a.group, name: '???', text: 'Nobody will tell you how. That would be helping.', xp: a.xp, at: null, hidden: true });
 // how far along a locked achievement is. Ratings only once there are enough games
 const progressOn = (a, s) => (a.need > 1 && !a.bare && (a.key !== 'rating' || s.rating) ? { n: Math.max(0, Math.min(a.need, Math.floor(s[a.key] || 0))), of: a.need, k: a.key } : null);
+
+// FPS Chess asks only for its own achievements: hands out what is new and returns the names, or with list the whole group
+async function fpsUnlock(db, uid, now, list) {
+  const s = await fpsStats(db, uid), have = Object.fromEntries((await db.prepare('SELECT id, at FROM achievements WHERE user_id = ?').bind(uid).all()).results.map(r => [r.id, r.at])), own = ACHIEVEMENTS.filter(a => a.group === 'Blunderground'), add = own.filter(a => !have[a.id] && a.test(s));
+  if (add.length) await db.batch(add.map(a => db.prepare('INSERT OR IGNORE INTO achievements (user_id, id, at) VALUES (?, ?, ?)').bind(uid, a.id, now)));
+  return list ? own.map(a => a.secret && !have[a.id] && !add.includes(a) ? masked(a, ACHIEVEMENTS.indexOf(a)) : ({ id: a.id, name: a.name, text: a.text, at: have[a.id] || (add.includes(a) ? now : null), ...progressOn(a, s) })) : add.map(a => a.name);
+}
 
 async function overview(db, user, now) {
   const s = await refresh(db, user.id, now, true), w = weekOf(now);
@@ -266,8 +298,9 @@ async function overview(db, user, now) {
   const at = Object.fromEntries(got.results.map(r => [r.id, r.at]));
   return json({ ...wearing(rankOf(totalOf(p)), pick), week, board: !!p.board, today: p.solo_day === Math.floor(now / DAY) ? p.solo_today : 0, cap: SOLO_CAP,
     titles: TITLES.map(([level, title]) => ({ level, title })),
+    crowns: (await crowns(db, user.id, now)).map(level => ({ level, title: crownTitle(level) })),   // seasons won in ranked Blunderground
     secret: { of: SECRET.length, found: SECRET.filter(t => at[t[2]]).map(([level, title]) => ({ level, title })) },
-    achievements: ACHIEVEMENTS.map(a => ({ id: a.id, group: a.group, name: a.name, text: a.text, xp: a.xp, at: at[a.id] || null, ...(at[a.id] ? secretOf(a.id) : progressOn(a, s)) })) });
+    achievements: ACHIEVEMENTS.map((a, i) => a.secret && !at[a.id] ? masked(a, i) : ({ id: a.id, group: a.group, name: a.name, text: a.text, xp: a.xp, at: at[a.id] || null, ...(at[a.id] ? secretOf(a.id) : progressOn(a, s)) })) });
 }
 
 // ----- timed runs: the server keeps the start time, so a score needs a run that really took that long -----
@@ -297,11 +330,14 @@ const NO_WEEKS = { error: 'The weekly board is not set up on the server yet.' };
 async function board(db, user, url, now) {
   const q = k => String(url.searchParams.get(k) || ''), type = q('type'), me = user.id, week = weekOf(now);
   const weekly = w => ['SELECT user_id, online + solo AS v FROM xp_week WHERE week = ? AND online + solo > 0', [w]];
+  const surv = w => ['SELECT user_id, score AS v, wave, piece FROM fps_surv WHERE week = ? AND score > 0', [w]], daily = type === 'fps' && q('when') === 'day';
   let from, args;
   if (type === 'xp') { from = 'SELECT user_id, online_xp + ach_xp + solo_xp AS v FROM progress WHERE online_xp + ach_xp + solo_xp > 0'; args = []; }
   else if (type === 'week') [from, args] = weekly(week);
   else if (type === 'rating' && isClass(q('cls'))) { from = `SELECT user_id, rating AS v FROM ratings WHERE cls = ? AND n >= ${BOARD_GAMES}`; args = [q('cls')]; }
   else if (type === 'run' && RUN_KINDS.has(q('kind'))) { from = 'SELECT user_id, score AS v FROM run_best WHERE kind = ? AND mins = ? AND strikes = ?'; args = [q('kind'), +q('mins') || 0, +q('strikes') || 3]; }
+  else if (type === 'fps') { [from, args] = surv(survBoard(q('when'), week, now)); }
+  else if (type === 'duel') [from, args] = RANKED;
   else return json({ error: 'No such leaderboard.' }, 400);
   // friends already see each other's numbers. Everyone else is listed only if they chose to be.
   const friends = q('scope') === 'friends';
@@ -310,23 +346,23 @@ async function board(db, user, url, now) {
     : '(p.board = 1 OR b.user_id = ?) AND b.user_id NOT IN (SELECT blocked_id FROM blocks WHERE user_id = ? UNION SELECT user_id FROM blocks WHERE blocked_id = ?)';
   const real = 'AND b.user_id NOT IN (SELECT user_id FROM test_players)';   // the owner's test accounts are never listed
   const picked = 'LEFT JOIN title_pick t ON t.user_id = b.user_id';
-  const top = async (from, args, places) => (await withTable('test_players', real, extra => withTable('title_pick', picked, join => db.prepare(`SELECT * FROM (SELECT u.id, u.display AS name, b.v, RANK() OVER (ORDER BY b.v DESC) AS place, COALESCE(p.online_xp + p.ach_xp + p.solo_xp, 0) AS xp, ${join ? 't.level' : '0'} AS pick
+  const top = async (from, args, places) => (await withTable('test_players', real, extra => withTable('title_pick', picked, join => db.prepare(`SELECT * FROM (SELECT u.id, u.display AS name, b.v,${type === 'fps' ? ' b.wave, b.piece,' : type === 'duel' ? ' b.w, b.n,' : ''} RANK() OVER (ORDER BY b.v DESC) AS place, COALESCE(p.online_xp + p.ach_xp + p.solo_xp, 0) AS xp, ${join ? 't.level' : '0'} AS pick
       FROM (${from}) b JOIN users u ON u.id = b.user_id LEFT JOIN progress p ON p.user_id = b.user_id ${join} WHERE (${who}) ${extra})
     WHERE place <= ${places} OR id = ? ORDER BY place, name LIMIT ${BOARD_SIZE * 2}`)
     .bind(...args, ...(friends ? [me, me] : [me, me, me]), me).all()))).results;
-  let rows, last;
-  try { rows = await top(from, args, BOARD_SIZE); if (type === 'week') last = (await top(...weekly(week - 1), 1)).filter(r => r.place === 1); }
+  let rows, last; if (type === 'duel') await openSeason(db, now);
+  try { rows = await top(from, args, BOARD_SIZE); if (type === 'week' || daily) last = (await top(...(daily ? surv(survBoard('day', week, now) - 1) : weekly(week - 1)), 1)).filter(r => r.place === 1); }
   catch (e) { if (type === 'week' && /no such table: (main\.)?xp_week/i.test(String(e && e.message))) return json(NO_WEEKS, 503); throw e; }
   const mine = await rowOf(db, me);
   return json({ on: !!(mine && mine.board), need: BOARD_GAMES, rows: rows.map(r => {
     const k = wearing(rankOf(r.xp), r.pick);
-    return { place: r.place, name: r.name, value: r.v, level: k.level, title: k.title, me: r.id === me };
-  }), ...(type === 'week' ? { resets: weekStart(week + 1), last: last.length ? { names: last.slice(0, 3).map(r => r.name), value: last[0].v } : null } : null) });
+    return { place: r.place, name: r.name, value: r.v, level: k.level, title: k.title, me: r.id === me, ...(type === 'fps' ? { wave: r.wave, piece: r.piece } : type === 'duel' ? { w: r.w, n: r.n, rank: rankName(r.v, r.n) } : null) };
+  }), ...(type === 'fps' ? { resets: daily ? dayEnds(now) : weekStart(week + 1), ...(daily && last.length ? { last: { names: last.slice(0, 3).map(r => r.name), value: last[0].v } } : null) } : type === 'duel' ? { ranks: RANKS, season: await seasonInfo(db, now, me) } : null), ...(type === 'week' ? { resets: weekStart(week + 1), last: last.length ? { names: last.slice(0, 3).map(r => r.name), value: last[0].v } : null } : null) });
 }
 
-async function pickTitle(db, uid, b) {
-  const secret = SECRET.find(t => t[0] === b.level);
-  if (secret && !(await db.prepare('SELECT 1 AS x FROM achievements WHERE user_id = ? AND id = ?').bind(uid, secret[2]).first())) return json({ error: 'There is no such title.' }, 400);   // says no more than for a number that means nothing
+async function pickTitle(db, uid, b, now) {
+  const crown = crownTitle(+b.level) && (await crowns(db, uid, now)).includes(b.level), secret = crown || SECRET.find(t => t[0] === b.level);
+  if (secret && !crown && !(await db.prepare('SELECT 1 AS x FROM achievements WHERE user_id = ? AND id = ?').bind(uid, secret[2]).first())) return json({ error: 'There is no such title.' }, 400);   // says no more than for a number that means nothing
   const level = b.level === 0 || secret ? b.level : TITLES.some(t => t[0] === b.level) ? b.level : -1, rank = rankOf(totalOf(await rowOf(db, uid)));
   if (level < 0) return json({ error: 'There is no such title.' }, 400);
   if (!secret && level > rank.level) return json({ error: 'You get that title at level ' + level + '.' }, 403);
@@ -342,9 +378,12 @@ export async function handleProgress(req, env, user, path, url, body, now) {
   return orElse(async () => {
     if (path === '/api/progress' && req.method === 'GET') return overview(db, user, now);
     if (path === '/api/leaderboard' && req.method === 'GET') return board(db, user, url, now);
+    const fps = path === '/api/progress/fps' || path.startsWith('/api/progress/fps/'), help = { json, addSolo, week: weekOf(now), unlock: list => fpsUnlock(db, user.id, now, list) };
+    if (fps && req.method === 'GET') return handleFps(db, user.id, path, 'GET', null, now, help);
     if (req.method !== 'POST') return null;
     const b = await body(req);
     if (!b) return json({ error: 'Bad request.' }, 400);
+    if (fps) return handleFps(db, user.id, path, 'POST', b, now, help);
     if (path === '/api/progress/run/start') return runStart(db, user.id, b, now);
     if (path === '/api/progress/run/end') return runEnd(db, user.id, b, now);
     if (path === '/api/progress/solo') {
@@ -357,7 +396,7 @@ export async function handleProgress(req, env, user, path, url, body, now) {
       if (ids.length) await db.batch(ids.map(id => db.prepare('INSERT OR IGNORE INTO achievements (user_id, id, at) VALUES (?, ?, ?)').bind(user.id, id, now)));
       return json({ ok: true });
     }
-    if (path === '/api/progress/title') return pickTitle(db, user.id, b);
+    if (path === '/api/progress/title') return pickTitle(db, user.id, b, now);
     if (path === '/api/progress/board') {
       await db.prepare('INSERT INTO progress (user_id, board) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET board = excluded.board').bind(user.id, b.on === true ? 1 : 0).run();
       return json({ ok: true, on: b.on === true });

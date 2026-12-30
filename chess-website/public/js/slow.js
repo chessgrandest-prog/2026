@@ -50,7 +50,7 @@
   const blank = (h, p, ...acts) => row('pgBlank', el('h3', '', h), el('p', '', p), ...acts);
   function draw() {
     if (!open()) return;
-    if (!acctName()) { heading('Take your time', 'A day or more per move.', window.blBoard.text(), () => window.blBoard()); return put('out', blank('You need an account for this', 'These games last for days. Somebody has to remember whose fault it is.', button('primary', 'Sign in', () => $('acctBtn').click()))); }
+    if (!acctName()) { heading('Take your time', 'A day or more per move.', window.blBoard.text(), () => window.blBoard()); return put('out', blank('You need an account for this', 'These games last for days. Somebody has to remember whose fault it is.', button('primary', 'Sign in or create an account', () => $('acctBtn').click()))); }
     if (at.startsWith('new')) drawForm(); else if (at) drawGame(); else drawList();
   }
 

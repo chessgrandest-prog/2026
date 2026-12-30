@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPS Chess · Blunderland</title>
+<meta name="description" content="Chess on a 3D board. Every capture drops you into a first-person duel between the two pieces.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f252d'/%3E%3Cg fill='%23e3a83b'%3E%3Ccircle cx='16' cy='10' r='4.2'/%3E%3Crect x='11.3' y='15' width='9.4' height='9' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b1424;--panel:#16223acc;--line:#33455f;--amber:#5aa9e6;--text:#eef5ff;--dim:#a9bbd6;--red:#e5584b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.45 Bahnschrift,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;padding:10px 14px;background:linear-gradient(#12151aee,#12151a00);pointer-events:none}
+#bar>*{pointer-events:auto}
+#bar a{color:var(--dim);text-decoration:none}
+#bar a:hover{color:var(--text)}
+#status{flex:1;text-align:center;font-weight:600;letter-spacing:.01em}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:var(--amber)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button.go{background:var(--amber);border-color:var(--amber);color:#1b1305;font-weight:700}
+#hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:var(--dim);font-size:13px;pointer-events:none}
+#duel{position:fixed;inset:0;pointer-events:none}
+#duel[hidden],#ov[hidden],#hint[hidden]{display:none}
+.hpBox{position:absolute;bottom:22px;left:22px;width:min(280px,40vw)}
+.hpBox.e{left:auto;right:22px;bottom:auto;top:62px;text-align:right}
+.hpBox b{display:block;margin-bottom:4px;text-shadow:0 1px 3px #000}
+.hp{height:10px;background:#0009;border:1px solid #fff3;border-radius:3px;overflow:hidden}
+.hp i{display:block;height:100%;width:100%;background:var(--amber)}
+.e .hp i{background:var(--red)}
+#tm{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:700;text-shadow:0 1px 4px #000}
+#xh,#setXh{--xc:#fff;--xs:18px;width:var(--xs);height:var(--xs);border:2px solid color-mix(in srgb,var(--xc) 60%,transparent);border-radius:50%}
+#xh{position:absolute;left:50%;top:50%;margin:calc(var(--xs) / -2) 0 0 calc(var(--xs) / -2);transition:border-color .05s}
+#setXh{position:relative}
+#xh::after,#setXh::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:var(--xc);border-radius:50%}
+#sensN{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-weight:600;text-shadow:0 1px 3px #000}#sensN[hidden]{display:none}
+#set{position:fixed;inset:0;display:grid;place-items:center;background:#0b0d1199;z-index:7}#set[hidden]{display:none}
+.sRow{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:4px 12px;align-items:center;margin:0 0 14px}
+.sRow label,.sRow .sName{grid-column:1/-1;font-weight:600}
+.sRow input[type=range]{width:100%;margin:0;accent-color:var(--amber);cursor:pointer}
+.sRow output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.sRow input[type=number]{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.sRow small{grid-column:1/-1;color:var(--dim);font-size:13px}
+.sChk{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:600;cursor:pointer}.sChk input{width:18px;height:18px;margin:0;accent-color:var(--amber)}
+#setCol{display:flex;gap:8px}#setCol button{width:30px;height:30px;padding:0;border-radius:50%;background:var(--sw);border:2px solid #0006}
+#setCol button[aria-checked=true]{outline:2px solid var(--text);outline-offset:2px}
+#setPrev{display:grid;place-items:center;height:64px;width:76px;background:#4a5563;border-radius:8px}
+#set .row{margin:4px 0 0;flex-wrap:wrap}
+.sRow select{grid-column:1/-1;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+#rg{position:absolute;top:50px;left:50%;transform:translateX(-50%);width:min(520px,94vw);text-align:center;text-shadow:0 1px 3px #000}#rg small{display:block;color:var(--dim);font-size:13px}
+#duel:not(.range) #rg,#duel.range .hpBox{display:none}
+body:has(#duel:not([hidden])) :is(#rangeBtn,#soloBtn,#paintBtn,#onlineBtn){display:none}
+#bar :is(a,button){white-space:nowrap}
+@media (max-width:1120px){body:not(:has(#duel:not([hidden]))) #bar{flex-wrap:wrap;gap:8px}body:not(:has(#duel:not([hidden]))) #status{order:9;flex-basis:100%}}
+@media (max-width:760px){#bar{flex-wrap:wrap;gap:8px}#bar button{padding:5px 10px}#status{order:9;flex-basis:100%}}
+/* phones and narrow windows: in a duel only the timer, the bars and the status are on the screen */
+button:disabled{opacity:.6;cursor:default}button[hidden]{display:none}
+.noMouse :is(#rangeBtn,#soloBtn,#paintBtn,#setRange){display:none}
+@media (max-width:760px){
+  body:has(#duel:not([hidden])) #bar :is(button,a){display:none}
+  #duel #tm{top:42px}#duel .hpBox.e{top:78px;right:14px}#duel .hpBox{left:14px;bottom:84px}#duel .hpBox.e{left:auto;bottom:auto}
+  #duel #rg{top:78px}
+}
+#xh.hit{border-color:var(--red)}
+#hm{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;opacity:0;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 0 1px #000)}#hm.head{stroke:#ffd23d}#hm.down{stroke:#ff4d3d;stroke-width:5}
+#nums b{position:absolute;left:0;top:0;font-size:21px;font-weight:800;color:#fff;text-shadow:0 0 3px #000,0 1px 4px #000;will-change:transform}#nums b.head{color:#ffd23d;font-size:26px}#nums b.down{color:#ff6a55;font-size:30px}#nums b[hidden]{display:none}
+#shush{position:absolute;left:50%;top:24%;transform:translateX(-50%) rotate(-3deg);font:italic 700 28px Georgia,serif;color:#f1e4c6;text-shadow:0 2px 6px #000;white-space:nowrap}#shush[hidden]{display:none}
+#kcBar{display:none}
+#duel.kc>:not(#kcBar){display:none}
+#duel.kc #kcBar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;position:absolute;inset:0;padding-bottom:18px;border:solid #000;border-width:9vh 0 0;background:linear-gradient(#0000 80%,#000c)}
+#kcT{font-size:26px;text-shadow:0 1px 4px #000}#kcBar span{color:var(--dim);font-size:13px}
+body:has(#duel.kc) #bar{visibility:hidden}
+.panel{position:fixed;inset:0;display:grid;place-items:center;background:#0b0d1199;z-index:6}.panel[hidden]{display:none}
+.panel .card{width:min(640px,94vw);max-height:94vh;padding:20px 24px}.panel .row{margin:6px 0 0;flex-wrap:wrap}
+.panel [hidden]{display:none!important}.pick button:disabled{opacity:.55}.pick button:disabled[aria-checked=true]{opacity:1}
+.panel h3{margin:0 0 6px;font-size:15px}.panel .note{margin:6px 0 14px;font-size:13px;min-height:1.45em}
+.pick{display:flex;gap:6px;flex-wrap:wrap}.pick button{flex:1 1 74px;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 4px 6px;font-size:13px}.pick i{font:normal 30px/1.2 "Segoe UI Symbol","DejaVu Sans",serif}
+[role=radio][aria-checked=true]{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}.pick [aria-checked=true]{background:#24466a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}.two label{font-weight:600}.two select{display:block;width:100%;margin-top:4px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+#paint .card{width:min(860px,95vw)}#paintL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,46%),1fr));gap:8px;margin:0 0 10px}
+#paintL button{display:flex;flex-direction:column;padding:6px 10px 8px;text-align:left}#paintL canvas{width:100%;height:auto;aspect-ratio:300/130}#paintL small{display:block;color:var(--dim);font-size:12px;line-height:1.3}
+#paintL button:disabled{opacity:1}#paintL button:disabled canvas{filter:brightness(.42) saturate(.6)}#paintL button:disabled b{color:var(--dim)}
+#abBox{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:200px;text-align:center;text-shadow:0 1px 3px #000}
+#abBox .hp i{width:0;background:#8fd0ff}
+#hurt{position:absolute;inset:0;background:radial-gradient(transparent 45%,#e5584bcc);opacity:0}
+#ov{position:fixed;inset:0;display:grid;place-items:center;background:#0b0d1199}
+.card{width:min(440px,90vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px 26px}
+.card h2{margin:0 0 8px;font-size:22px}
+.card p{margin:0 0 18px;color:var(--dim);white-space:pre-line}
+.row{display:flex;gap:8px;margin:0 0 12px}.row input{flex:1;min-width:0;font:inherit;text-transform:uppercase;letter-spacing:.2em;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+#nv{position:fixed;inset:0;display:grid;place-items:center;background:#0b0d1199;z-index:5}#nv[hidden]{display:none}
+.card{max-height:90vh;overflow:auto}#nvFr h3{margin:4px 0 8px;font-size:14px;color:var(--dim);font-weight:600}#nvFr p{margin:0 0 12px}
+.fRow{display:flex;align-items:center;gap:10px;margin:0 0 8px}.fGrow{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.fGrow span{color:var(--dim);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}.dot.on{background:#5fd07a}
+#inv{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--amber);border-radius:10px;padding:10px 14px}#inv[hidden]{display:none}
+body{background:transparent}#blBg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.card,#inv{backdrop-filter:blur(14px);border-radius:18px;box-shadow:0 0 36px #7fd4ff22}
+button{border-radius:10px;transition:border-color .2s,box-shadow .2s}button:hover{box-shadow:0 0 14px #5aa9e688}
+</style>
+<script type="importmap">{"imports":{"three":"./fps/three.module.min.js","three/addons/":"./fps/addons/"}}</script>
+</head>
+<body>
+<canvas id="blBg" aria-hidden="true"></canvas>
+<canvas id="c"></canvas>
+<div id="bar"><a href="./">&larr; <b style="color:#ff6b6b">??</b> Blunderland</a><span id="status"></span><button id="onlineBtn" type="button">Play online</button><button id="soloBtn" type="button">Just duel</button><button id="rangeBtn" type="button">Practice</button><button id="paintBtn" type="button">Paint jobs</button><button id="setBtn" type="button">Settings</button><button id="muteBtn" type="button">Sound: on</button><button id="newBtn" type="button">New game</button></div>
+<div id="hint">Click a piece, then a square. Drag to turn the board, scroll to zoom.</div>
+<div id="duel" hidden>
+  <div class="hpBox"><b id="pName"></b><div class="hp"><i id="pHp"></i></div></div>
+  <div class="hpBox e"><b id="eName"></b><div class="hp"><i id="eHp"></i></div></div>
+  <div id="tm"></div>
+  <div id="xh"></div>
+  <svg id="hm" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 4l9 9M36 4l-9 9M4 36l9-9M36 36l-9-9"/></svg>
+  <div id="nums" aria-hidden="true"></div>
+  <div id="shush" hidden></div>
+  <div id="kcBar"><b id="kcT"></b><span>Killcam. Click to skip.</span></div>
+  <div id="rg"><span id="rgS"></span><small>1 to 6 changes piece. [ and ] change sensitivity. Esc to pause or leave.</small></div>
+  <div id="sensN" role="status" hidden></div>
+  <div id="abBox"><span id="abN"></span><div class="hp"><i id="abC"></i></div></div>
+  <div id="hurt"></div>
+</div>
+<div id="ov" hidden><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><button id="ovB" class="go" type="button"></button> <button id="ovN" type="button" hidden>New game</button> <button id="ovS" type="button">Settings</button> <button id="ovX" type="button" hidden>Leave practice</button></div></div>
+<div id="set" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="card"><h2 id="setT">Settings</h2>
+<div class="sRow"><label for="setSens">Mouse sensitivity</label><input id="setSens" type="range" min="0.1" max="4" step="0.01"><input id="setSensN" type="number" min="0.1" max="4" step="0.05" aria-label="Mouse sensitivity, exact value"><small>In a duel, press [ or ] to lower or raise it without pausing.</small></div>
+<label class="sChk"><input id="setInv" type="checkbox">Invert up and down</label>
+<div class="sRow"><label for="setBot">Bot difficulty</label><select id="setBot"></select><small>Changes its chess and its aim. Online games are not affected.</small></div>
+<label class="sChk"><input id="setMarks" type="checkbox">Hit markers and damage numbers</label>
+<label class="sChk"><input id="setKc" type="checkbox">Killcam after each duel</label>
+<div class="sRow"><label for="setArena">Arena</label><select id="setArena"></select><small>Online the arena is always random, and the same for both of you.</small></div>
+<div class="sRow"><label for="setGfx">Picture quality in duels</label><select id="setGfx"><option value="auto">Auto</option><option value="sharp">Always sharp</option><option value="fast">Always fast</option></select><small>Auto softens the picture only if your computer can't keep up.</small></div>
+<div class="sRow"><label for="setFov">Field of view</label><input id="setFov" type="range" min="50" max="90" step="1"><output id="setFovN" for="setFov"></output></div>
+<div class="sRow"><label for="setVol">Volume</label><input id="setVol" type="range" min="0" max="100" step="5"><output id="setVolN" for="setVol"></output></div>
+<div class="sRow"><label for="setXs">Crosshair size and colour</label><input id="setXs" type="range" min="8" max="48" step="2"><output id="setXsN" for="setXs"></output><div id="setCol" role="radiogroup" aria-label="Crosshair colour"></div><div id="setPrev" aria-hidden="true"><div id="setXh"></div></div></div>
+<div class="row"><button id="setDone" class="go" type="button">Done</button><button id="setRange" type="button">Try it in practice</button><button id="setReset" type="button">Reset to defaults</button></div></div></div>
+<div id="solo" class="panel" hidden role="dialog" aria-modal="true" aria-labelledby="soloT"><div class="card"><h2 id="soloT">Just duel</h2><p data-for="bot">No chess, no thinking, nothing at stake. Any chess game you had going waits for you.</p><p data-for="friend" hidden>No ratings, only friendships. Your pick stays secret until you are both ready.</p>
+<h3 id="soloMeL">You</h3><div id="soloMe" class="pick" role="radiogroup" aria-labelledby="soloMeL"></div><p id="soloMeT" class="note"></p>
+<div data-for="bot"><h3 id="soloFoeL">Your enemy</h3><div id="soloFoe" class="pick" role="radiogroup" aria-labelledby="soloFoeL"></div><p id="soloFoeT" class="note"></p></div>
+<p id="soloWait" data-for="friend" role="status" hidden></p>
+<div class="two"><label data-for="bot">Bot difficulty<select id="soloLv"></select></label><label id="soloArL">Arena<select id="soloAr"></select></label></div>
+<div class="row"><button id="soloGo" class="go" type="button">Fight</button><button id="soloFr" data-for="bot" type="button">Fight a friend</button><button id="soloPaint" type="button">Paint your gun</button><button id="soloNo" type="button">Close</button><span id="soloTally" class="note" style="align-self:center;margin:0"></span></div></div></div>
+<div id="paint" class="panel" hidden role="dialog" aria-modal="true" aria-labelledby="paintH"><div class="card"><h2 id="paintH">Paint jobs</h2><p id="paintT"></p><div id="paintL" role="radiogroup" aria-labelledby="paintH"></div><div class="row"><button id="paintNo" class="go" type="button">Done</button></div></div></div>
+<div id="inv" hidden role="status"><span id="invT"></span><button id="invJ" class="go" type="button">Join</button><button id="invN" type="button">Not now</button></div>
+<div id="nv" hidden><div class="card"><h2 id="nvT">Play online</h2><p id="nvMsg">Create a room and send the code to a friend, or enter a code to join theirs. The room creator plays White.</p>
+<div class="row"><button id="nvCreate" class="go" type="button">Create room</button></div>
+<div class="row"><input id="nvCode" maxlength="5" placeholder="Room code" autocomplete="off" aria-label="Room code"><button id="nvJoin" type="button">Join</button></div>
+<div id="nvFr"></div>
+<div class="row"><button id="nvClose" type="button">Close</button><button id="nvLeave" type="button">Leave online game</button></div></div></div>
+<script src="blunderland-bg.js"></script>
+<script src="js/names.js"></script>
+<script src="js/streak-core.js"></script>
+<script src="fps/peerjs.min.js"></script>
+<script src="fps/chess-core.js"></script>
+<script type="module" src="fps/game.js"></script>
+</body>
+</html>

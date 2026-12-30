@@ -19,7 +19,7 @@
     const g = {color:r.you, res:r.result === '1/2-1/2' ? 'd' : (r.result === '1-0') === (r.you === 'w') ? 'w' : 'l', mine:null, theirs:null,
       opp:r.opp.replace(/^Computer \((\w+).*\)$/, 'Computer ($1)'), speed:classOfTC(r.tc), t:r.t, opening:'Unknown', full:'Unknown', acc:0,   // "Adaptive (~1234)" is one bot, whatever its level was
       end:r.how || (/#\s*(1-0|0-1)\s*$/.test(r.pgn) ? 'checkmate' : 'other'),
-      pgn:`[Event "Blunderland game"]\n[Date "${new Date(r.t).toISOString().slice(0, 10).replace(/-/g, '.')}"]\n[White "${r.white}"]\n[Black "${r.black}"]\n[Result "${r.result}"]\n[TimeControl "${tc}"]\n\n${moves} ${r.result}\n`};
+      pgn:`[Event "Blunderland game"]\n[Date "${pgnDay(r.t)}"]\n[White "${r.white}"]\n[Black "${r.black}"]\n[Result "${r.result}"]\n[TimeControl "${tc}"]\n\n${moves} ${r.result}\n`};
     known.set(r.id, g);
     return g;
   }

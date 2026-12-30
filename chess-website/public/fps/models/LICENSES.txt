@@ -1,6 +1,8 @@
 Third-party models used by FPS Chess
 
-Chess pieces (fps/models/pieces.glb) - MIT License
+The tournament set (fps/models/set.glb), the four wooden sets (soviet, dubrovnik, antique, cafe), the study and the boards were made for Blunderland and need no credits.
+
+The old chess pieces (fps/models/pieces.glb) - MIT License
   Source: "threejs3dchesspieces" by smartchessguiapp (npm: @aestheticbookshelf/threejs3dchesspieces), made in Anim8or.
   Simplified and rescaled for the web.
 

@@ -95,9 +95,9 @@ function anaLoadText(text){
 }
 function toPGN(){
   const nodes = mainline(), m = AN.meta;
-  const d = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+  const d = pgnDay();
   const res = m.result && m.result !== '*' ? m.result : (termInfo(nodes[nodes.length - 1].st) ? ({100:'1-0', 0:'0-1'}[termInfo(nodes[nodes.length - 1].st).win] || '1/2-1/2') : '*');
-  const hdr = [['Event', 'Casual game'], ['Site', 'chess.html'], ['Date', d], ['White', m.white], ['Black', m.black], ['Result', res]];
+  const hdr = [['Event', 'Casual game'], ['Site', 'Blunderland'], ['Date', d], ['White', m.white], ['Black', m.black], ['Result', res]];
   const opn = openingFromNode(nodes[nodes.length - 1]);
   if (opn){ if (opn.eco) hdr.push(['ECO', opn.eco]); hdr.push(['Opening', opn.name]); }
   if (toFen(AN.root.st) !== toFen(initial())) hdr.push(['SetUp', '1'], ['FEN', toFen(AN.root.st)]);

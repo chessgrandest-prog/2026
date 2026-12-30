@@ -43,7 +43,7 @@
     const at = $(afterId), id = afterId + 'Rank';
     if ($(id)) $(id).remove();
     if (!at || !p) return;
-    const d = el('div', 'pgBadge', p.title + ' '); d.id = id;
+    const d = el('div', 'pgBadge', p.title + ' '); d.id = id; d.dataset.of = who();
     d.append(el('small', null, 'Level ' + p.level + ' \u00B7 ' + num(p.xp) + ' XP \u00B7 ' + p.done + ' of ' + p.of + ' achievements'), bar(p));
     at.after(d);
   }
@@ -82,10 +82,10 @@
     if (online && p.xp > online.xp) { if (online.seq === gameSeq) earned('+' + num(p.xp - online.xp) + ' XP'); online = null; }
     xpNow = p.xp;
   }
-  const ICONS = { Online: '\u265A', Puzzles: '\u265B', Tournaments: '\u265C', Training: '\u265D', Bots: '\u2699', Blunders: '\u2639', Party: '\u2659', Feats: '\u265E' };
+  const ICONS = { Online: '\u265A', Puzzles: '\u265B', Tournaments: '\u265C', Training: '\u265D', Bots: '\u2699', Blunderground: '\u2316', Blunders: '\u2639', Party: '\u2659', Feats: '\u265E' };
   let group = 'Next up';
   function card(a) {
-    const c = el('div', 'pgA' + (a.at ? ' got' : '')), ic = el('i', null, ICONS[a.group] + '\uFE0E');
+    const c = el('div', 'pgA' + (a.at ? ' got' : '')), ic = el('i', null, a.hidden ? '?' : ICONS[a.group] + '\uFE0E');
     ic.setAttribute('aria-hidden', 'true');
     c.append(ic, el('b', null, a.name), el('em', null, a.at ? 'Done' : a.xp ? '+' + a.xp + ' XP' : ''), el('span', null, a.text + (a.title ? ' Secret title: ' + a.title + '.' : '')));
     if (a.of) {   // how far along it is, for the ones that count something
@@ -97,9 +97,9 @@
   }
   // the ones you are closest to, furthest along first. Then single steps you have not taken, so a new player sees something too
   function nextUp(all) {
-    const open = all.filter(a => !a.at), far = a => a.of ? a.n / a.of : 0;
+    const open = all.filter(a => !a.at && !a.hidden), far = a => a.of ? a.n / a.of : 0;
     const near = open.filter(a => far(a) > 0).sort((a, b) => far(b) - far(a)), counts = new Set();   // 50 wins and 100 wins count the same thing: only the nearer one
-    return [...near.filter(a => !counts.has(a.k) && counts.add(a.k)), ...open.filter(a => !a.of && a.id !== 'flee'), ...open.filter(a => a.of && !a.n)].slice(0, 6);
+    return [...near.filter(a => !counts.has(a.k) && counts.add(a.k)), ...open.filter(a => !a.of && a.id !== 'flee'), ...open.filter(a => a.of && !a.n), ...all.filter(a => a.hidden)].slice(0, 6);
   }
   function titlePick(d) {   // the title under your name: the one that goes with your level, or any you have already reached
     const l = el('label', 'achTitle', 'Your title '), s = el('select');
@@ -112,6 +112,7 @@
       if (x.found.length < x.of) { const o = new Option('???', ''); o.disabled = true; g.append(o); }
       s.append(g);
     }
+    if (d.crowns?.length) { const g = el('optgroup'); g.label = 'Won in ranked Blunderground'; for (const t of d.crowns) g.append(new Option(t.title, t.level)); s.append(g); }
     s.value = d.pick || 0;
     s.onchange = async () => {
       s.disabled = true;
@@ -139,7 +140,7 @@
     list.append(...show.map(card));
     const how = group === 'Blunders' ? [el('p', 'pgNote', 'Blunders are counted when the site checks your moves: leave the window at the end of a game open for a moment, or review the game later. Against the computer only whole games count, so no throwing queens at Pip.')] : [];
     box.replaceChildren(top, tabs, ...how, show.length ? list : el('p', 'pgNote', 'You have every single one. Please call somebody.'),
-      el('p', 'pgNote', 'Online games give the most XP: 50 for a win, 30 for a draw, 20 for a loss. Puzzles, timed runs, computer games, Bughouse and Puzzle Royale give up to ' + d.cap + ' XP a day (today: ' + d.today + ').'));
+      el('p', 'pgNote', 'Online games give the most XP: 50 for a win, 30 for a draw, 20 for a loss. Puzzles, timed runs, computer games, Bughouse, Puzzle Royale and Blunderground wins against real people give up to ' + d.cap + ' XP a day (today: ' + d.today + ').'));
   }
   function showAch() {
     ach.hidden = false; ach.querySelector('.box').scrollTop = 0;
@@ -157,6 +158,7 @@
     const group = (label, list) => { const g = el('optgroup'); g.label = label; for (const [v, t] of list) g.appendChild(new Option(t, v)); typeSel.appendChild(g); };
     typeSel.append(new Option('XP this week', 'week'), new Option('XP, all time', 'xp'));
     group('Puzzle runs', [['run:rush', 'Puzzle Rush'], ['run:surv', 'Borrowed Time'], ['run:arm', 'Checkmate Armageddon' + (modes ? ' (mate in 1)' : '')], ...(modes ? [['run:arm2', 'Armageddon (mate in 2)'], ['run:arm3', 'Armageddon (mate in 3)']] : [])]);
+    group('Blunderground', [['fps:day', 'Survival of the day'], ['fps:week', 'Survival, this week'], ['fps:all', 'Survival, all time'], ['fps:bigweek', 'Survival on big maps, this week'], ['fps:bigall', 'Survival on big maps, all time'], ['duel:', 'Ranked duels']]);
     group('Ratings', ['bullet', 'blitz', 'rapid', 'classical', 'battle', 'fps', ...Object.keys(OL_NAMES).filter(k => k.startsWith('v_'))].map(k => ['cls:' + k, OL_NAMES[k] || k]));
     for (const m of [1, 2, 3, 5]) minsSel.appendChild(new Option(m + ' min', m));
     if (modes) minsSel.appendChild(new Option('Endless', 0));
@@ -169,17 +171,17 @@
     minsSel.hidden = $('lbStrikes').hidden = kind !== 'run' || key === 'surv';   // Borrowed Time has no options
     $('lbAll').setAttribute('aria-pressed', scope === 'all'); $('lbFriends').setAttribute('aria-pressed', scope === 'friends');
     if (!who()) return signIn(box, 'Sign in to see who is winning. Spoiler: not you, yet.');
-    const xp = kind === 'xp' || kind === 'week', q = xp ? 'type=' + kind : kind === 'cls' ? 'type=rating&cls=' + key : 'type=run&kind=' + key + (key === 'surv' ? '&mins=1&strikes=3' : '&mins=' + minsSel.value + '&strikes=' + $('lbStrikes').value);
+    const xp = kind === 'xp' || kind === 'week', q = xp ? 'type=' + kind : kind === 'fps' ? 'type=fps&when=' + key : kind === 'duel' ? 'type=duel' : kind === 'cls' ? 'type=rating&cls=' + key : 'type=run&kind=' + key + (key === 'surv' ? '&mins=1&strikes=3' : '&mins=' + minsSel.value + '&strikes=' + $('lbStrikes').value);
     let r; try { r = await window.__acct.api('/api/leaderboard?' + q + '&scope=' + scope); } catch (e) { if (my === asked) failed(box, e); return; }
     if (my !== asked) return;
     const out = [];
     if (r.rows.length) {
       const t = el('table', 'pgRows'), head = el('tr'), body = el('tbody');
-      for (const h of ['Place', 'Player', xp ? 'XP' : kind === 'cls' ? 'Rating' : 'Score']) { const th = el('th', null, h); th.scope = 'col'; head.appendChild(th); }
+      for (const h of ['Place', 'Player', xp ? 'XP' : kind === 'cls' || kind === 'duel' ? 'Rating' : 'Score']) { const th = el('th', null, h); th.scope = 'col'; head.appendChild(th); }
       for (const p of r.rows) {
         const tr = el('tr', p.me ? 'me' : ''), n = el('td', null, p.name + (p.me ? ' (you)' : ''));
-        n.appendChild(el('small', null, p.title + ' \u00B7 Level ' + p.level));
-        tr.append(el('td', null, p.place), n, el('td', null, kind === 'cls' ? p.value : num(p.value))); body.appendChild(tr);
+        n.appendChild(el('small', null, p.title + ' \u00B7 Level ' + p.level + (p.wave ? ' \u00B7 Wave ' + p.wave : '') + (p.rank ? ' \u00B7 ' + p.rank : '')));
+        tr.append(el('td', null, p.place), n, el('td', null, kind === 'cls' || kind === 'duel' ? p.value : num(p.value))); body.appendChild(tr);
       }
       const th = el('thead'); th.appendChild(head); t.append(th, body); out.push(t);
     } else out.push(el('p', 'pgNote', kind === 'week' ? 'Nobody has earned XP this week. One game puts you on top, so hurry.' : 'Nobody here yet. First place is free, which is the only way some of us get it.'));
@@ -188,6 +190,12 @@
       out.unshift(el('p', 'pgNote', (r.last ? 'Last week: ' + r.last.names.join(', ').replace(/, ([^,]*)$/, ' and $1') + ' won with ' + num(r.last.value) + ' XP. ' : '') +
         'Starts again ' + until.toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' }) + ', in ' + (hours < 48 ? hours + (hours === 1 ? ' hour' : ' hours') : Math.round(hours / 24) + ' days') + '. XP from achievements does not count here.'));
     }
+    if (kind === 'fps') out.push(el('p', 'pgNote', key === 'day' ? 'Everybody gets the same pawns and one try. ' + (r.last ? 'Yesterday: ' + r.last.names.join(', ') + ' with ' + num(r.last.value) + '. ' : '') + 'A new run starts ' + new Date(r.resets).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) + '.' : 'The pawns learned new tricks, so these boards started fresh. Old scores are still in Blunderground, under Your record.'));
+    if (kind === 'duel' && r.season) {
+      const s = r.season, h = (s.ends - Date.now()) / 36e5, l = s.last;
+      out.unshift(el('p', 'pgNote', s.name + (h < 1 ? ' ends within the hour' : ' ends in ' + (h < 48 ? Math.round(h) + ' hours' : Math.round(h / 24) + ' days')) + ', and everybody slides halfway back to 1200.' + (l ? ' ' + l.names.join(' and ') + ' won ' + l.name + ' with ' + l.rating + '.' : '')));
+    }
+    if (kind === 'duel') out.push(el('p', 'pgNote', 'You need five ranked matches in Blunderground, against at least two different people, to be listed.'));
     if (kind === 'cls') out.push(el('p', 'pgNote', 'You need ' + r.need + ' rated games of this kind to be listed.'));
     const join = el('div', 'pgJoin');
     join.append(el('p', 'pgNote', r.on ? 'Every signed-in player can see your username and scores on these boards.' : 'Only your friends can see you here. Join to show your username and scores to every signed-in player.'),
@@ -218,6 +226,26 @@
     const id = await o.id; if (!id) return;
     try { levelUp(await post('run/end', { id, score: r.score })); later(200); } catch (e) {}
   }
+  // all eight pieces of the winner on their first squares, the other king alone, and nothing else on the board
+  const tidy = (b, side) => {
+    const home = side === 'w' ? b.slice(56) : b.slice(0, 8), rest = (side === 'w' ? b.slice(0, 56) : b.slice(8)).filter(Boolean).join('');
+    return home.map(p => p || '.').join('') === (side === 'w' ? 'RNBQKBNR' : 'rnbqkbnr') && rest === (side === 'w' ? 'k' : 'K');
+  };
+  // the same in the saved games, from before this existed. That ending takes exactly 23 captures, so almost no game has to be played through
+  function tidyBefore() {
+    return lsGet(GAMES_KEY, []).some(g => {
+      if ((g.mode !== 'cpu' && g.mode !== 'net') || g.v || g.hx || !g.pgn || !g.you || g.result !== (g.you === 'w' ? '1-0' : '0-1')) return false;
+      const { headers, tokens } = parsePGN(g.pgn);
+      if (headers.FEN || !/#$/.test(tokens.at(-1) || '') || tokens.filter(t => t.includes('x')).length !== 23) return false;   // a FEN: a set-up or haunted board
+      let st = initial();
+      for (const t of tokens) {
+        const all = genLegal(st), m = all.find(m => normSan(toSAN(st, m, all)) === normSan(t));
+        if (!m) return false;
+        st = makeMove(st, m);
+      }
+      return tidy(st.b, g.you);
+    });
+  }
   // a finished game on the main board. m = the page's mode, side = your colour, moves = the page's move log, res = '1-0' and so on
   function gameOver(m, side, moves, res, standard) {
     online = null;
@@ -230,6 +258,7 @@
       if (mine.some(e => /=[NBR]/.test(e.san))) ids.push('underpromo');
       if (won && mate && /^[a-h]/.test(last.san) && !/=/.test(last.san)) ids.push('pawnmate');
       if (won && mate && /^N/.test(last.san)) ids.push('knightmate');
+      if (won && mate && tidy(cur.b, side)) ids.push('tidy');
       if (lost && mate && moves.length <= 20) ids.push('fools');
       if (last && !genLegal(cur).length && !inCheck(cur)) ids.push('stalemate');
       if (won && m === 'cpu' && ($('level').value === '4' && $('cpuKind').value === 'sf' || window.blBots.now()?.id === 'granny')) ids.push('maxbot');
@@ -259,8 +288,11 @@
   let last = null;
   setInterval(() => {   // signed in, signed out or switched account
     const n = who(); if (n === last) return;
-    last = n; data = null; level = 0; xpNow = online = null; badge('meSub', null);
-    if (n) later(1500);
+    last = n; data = null; level = 0; xpNow = online = null; if ($('meSubRank')?.dataset.of !== n) badge('meSub', null);   // the new player's own line can be there already
+    if (n) setTimeout(() => refresh().then(d => {
+      if (!d || n !== who() || !d.achievements.some(a => a.hidden)) return;
+      if (tidyBefore()) return post('feat', { ids: ['tidy'] }).then(() => later(200));
+    }).catch(() => {}), 1500);
   }, 1000);
 
   let fullUntil = 0;

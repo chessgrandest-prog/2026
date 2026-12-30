@@ -28,6 +28,7 @@ const blReview = (() => {
   const secs = s => s < 10 ? num(Math.round(s * 10) / 10, s % 1 && s < 9.95 ? 1 : 0) + ' s' : s < 60 ? Math.round(s) + ' s' : Math.floor(Math.round(s) / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
   const label = n => n.parent.st.full + (n.parent.st.turn === 'w' ? '. ' : '... ') + n.san;
   const isYou = c => !!AN && AN.hero === c;
+  const nameOf = c => { const n = AN && AN.hero && !isYou(c) ? String(AN.meta[c === 'w' ? 'white' : 'black'] || '').trim() : ''; return /^(|\?+|you)$/i.test(n) ? SIDE[c] : n; };   // in your own games: who you played, not just a color
 
   // ----- the clock -----
   // left[i] = seconds left after move i for the player who made it (null = not known), tc = {min, inc} or nothing
@@ -238,11 +239,11 @@ const blReview = (() => {
       wasted:mine.filter(x => bad(x) && x.n.spent >= Math.max(8, avg * 2.5)) };
   }
   function clockNotes(c, r) {   // what the numbers mean, at most three
-    const out = [], you = isYou(c), who = you ? 'You' : SIDE[c], res = AN.meta.result, lost = res === (c === 'w' ? '0-1' : '1-0');
+    const out = [], you = isYou(c), who = you ? 'You' : nameOf(c), res = AN.meta.result, lost = res === (c === 'w' ? '0-1' : '1-0');
     if (r.rushed.length) out.push([who + ' rushed ' + plural(r.rushed.length, 'bad move') + ' with plenty of time left: ', r.rushed]);
     if (r.wrong.length) out.push([plural(r.wrong.length, 'bad move') + ' came with under ' + secs(r.low) + ' left: ', r.wrong]);
     else if (r.trouble.length >= 3) out.push([who + ' played ' + plural(r.trouble.length, 'move') + ' with under ' + secs(r.low) + ' left, and none of them was a mistake. Nerves of steel.']);
-    if (r.calm - r.panic >= 8) out.push([`Panic mode: ${you ? 'your' : SIDE[c] + '\u2019s'} accuracy fell from ${Math.round(r.calm)}% to ${Math.round(r.panic)}% with under ${secs(r.low)} left.`]);
+    if (r.calm - r.panic >= 8) out.push([`Panic mode: ${you ? 'your' : nameOf(c) + '\u2019s'} accuracy fell from ${Math.round(r.calm)}% to ${Math.round(r.panic)}% with under ${secs(r.low)} left.`]);
     if (r.wasted.length) out.push([who + ' thought long and still got it wrong: ', r.wasted]);
     if (lost && r.left > r.base * 0.4 && r.left > 30) out.push([who + ' lost with ' + secs(r.left) + ' unused. ' + (you ? 'It does not carry over to the next game.' : 'It does not carry over.')]);
     return out.slice(0, 3);
@@ -286,7 +287,7 @@ const blReview = (() => {
   }
   function table(rows) {
     const t = E('table', 'sum'), head = E('tr');
-    head.append(E('th'), ...['w', 'b'].map(c => E('th', '', isYou(c) ? 'You' : SIDE[c]))); t.append(head);
+    head.append(E('th'), ...['w', 'b'].map(c => { const h = E('th', 'rvWho', isYou(c) ? 'You' : nameOf(c)); h.title = SIDE[c]; return h; })); t.append(head);
     for (const r of rows) {
       const tr = E('tr', r.cls || ''), th = E('th'); th.append(...(r.icon ? [mark(r.icon), ' '] : []), r.name); if (r.title) th.title = r.title;
       tr.append(th, ...['w', 'b'].map(c => { const v = r.get(c), td = E('td'); td.append(v == null ? '\u2013' : v); return td; })); t.append(tr);
@@ -306,10 +307,10 @@ const blReview = (() => {
       ])];
       const slips = ['w', 'b'].map(c => [c, comebacks(c)]).filter(x => x[1]).sort((a, b) => isYou(b[0]) - isYou(a[0]))[0];
       if (R.turn) {
-        const n = mainline()[R.turn.i], p = E('p', 'rvNote'); if (n) { p.append('Turning point: ', go(n), `. ${SIDE[R.turn.side]}\u2019s winning chances went from ${R.turn.before}% to ${R.turn.after}% and stayed high.`); out.push(p); }
+        const n = mainline()[R.turn.i], p = E('p', 'rvNote'); if (n) { p.append('Turning point: ', go(n), `. ${isYou(R.turn.side) ? 'Your' : nameOf(R.turn.side) + '\u2019s'} winning chances went from ${R.turn.before}% to ${R.turn.after}% and stayed high.`); out.push(p); }
       }
       if (slips) {
-        const [c, k] = slips, res = AN.meta.result, won = res === (c === 'w' ? '1-0' : '0-1'), who = isYou(c) ? 'You were' : SIDE[c] + ' was';
+        const [c, k] = slips, res = AN.meta.result, won = res === (c === 'w' ? '1-0' : '0-1'), who = isYou(c) ? 'You were' : nameOf(c) + ' was';
         if (won || res === '1/2-1/2') out.push(E('p', 'rvNote', `Escape artist: ${who} losing ${k === 1 ? 'once' : k === 2 ? 'twice' : k + ' times'} and still ${won ? 'won' : 'got a draw'}.`));
       }
       const d = E('details', 'rvHow'), s = E('summary', '', 'How are these worked out?'); d.open = open; d.ontoggle = () => { open = d.open; };

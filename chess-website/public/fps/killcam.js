@@ -1,7 +1,7 @@
 /* FPS Chess killcam: remembers the last moments of a duel and plays them back slowly from the side.
    It only stores numbers. game.js moves the fighters and draws the shots. */
-export const LEAD = .9, TAIL = .35, RATE = .42;   // seconds of the duel shown before and after the end, and how fast. (.9 + .35) / .42 is about three seconds
-const N = 128, F = 12;                             // moments kept, and numbers per moment: time, both fighters' x y z yaw shield, spare
+export const LEAD = .9, TAIL = .6, RATE = .42;   // seconds of the duel shown before and after the end, and how fast. (.9 + .6) / .42 is about three and a half seconds
+const N = 128, F = 12;                             // moments kept, and numbers per moment: time, both fighters' x y z yaw shield (plus how low they are, times 100), spare
 export function makeRecorder(){
   const buf = new Float32Array(N * F); let n = 0, last = -1, shots = [];
   return {
@@ -10,8 +10,8 @@ export function makeRecorder(){
     add(T, a, b){   // at most 60 a second
       if (n && T - last < .0155) return; last = T;
       const o = n++ % N * F;
-      buf[o] = T; buf[o + 1] = a.pos.x; buf[o + 2] = a.pos.y; buf[o + 3] = a.pos.z; buf[o + 4] = a.yaw; buf[o + 5] = a.shieldT > 0 ? 1 : 0;
-      buf[o + 6] = b.pos.x; buf[o + 7] = b.pos.y; buf[o + 8] = b.pos.z; buf[o + 9] = b.yaw; buf[o + 10] = b.shieldT > 0 || (b.net && b.net.sh) ? 1 : 0;
+      buf[o] = T; buf[o + 1] = a.pos.x; buf[o + 2] = a.pos.y; buf[o + 3] = a.pos.z; buf[o + 4] = a.yaw; buf[o + 5] = (a.shieldT > 0 ? 1 : 0) + Math.round((a.low || 0) * 50) * 2;
+      buf[o + 6] = b.pos.x; buf[o + 7] = b.pos.y; buf[o + 8] = b.pos.z; buf[o + 9] = b.yaw; buf[o + 10] = (b.shieldT > 0 || (b.net && b.net.sh) ? 1 : 0) + Math.round((b.low || 0) * 50) * 2;
     },
     shot(s){ shots.push(s); if (shots.length > 160) shots.splice(0, 80); },   // {T, mine, k:which gun, from, ends:[[x, y, z, hit]]}
     shotsFrom(t){ return shots.filter(s => s.T >= t); },

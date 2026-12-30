@@ -6,7 +6,7 @@ const VAR_HELP = {std:'', c960:'Shuffled back rank. Castle with the king and eit
   let last = sel.value; show();
   sel.addEventListener('change', () => {
     show(); try { localStorage.setItem('chessfile.variant', sel.value); } catch (e) {}
-    if (mode === 'cpu' || mode === 'two') guard(() => { pendingStart = customStart; newGame(); last = sel.value; }, () => { sel.value = last; show(); });
+    if (mode === 'cpu' || mode === 'two') guard(() => { pendingStart = customStart; newGame(); last = sel.value; }, () => { sel.value = last; show(); try { localStorage.setItem('chessfile.variant', last); } catch (e) {} syncModeUI(); });
     else last = sel.value;
   });
 })();

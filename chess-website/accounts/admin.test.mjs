@@ -54,7 +54,7 @@ function start(files) {
     return new Response('ok');
   } }) } };
 }
-beforeEach(() => start([...OLD, 'progress.sql', 'admin.sql', 'recovery.sql', 'lookup.sql', 'logins.sql', 'tournaments.sql', 'sturdy.sql', 'weekly.sql', 'puzzle-tournaments.sql', 'slow.sql']));
+beforeEach(() => start([...OLD, 'progress.sql', 'admin.sql', 'recovery.sql', 'lookup.sql', 'logins.sql', 'tournaments.sql', 'sturdy.sql', 'weekly.sql', 'puzzle-tournaments.sql', 'slow.sql', 'fps.sql', 'ranked.sql', 'seasons.sql']));
 
 const ACTIONS = [['GET', 'overview'], ['GET', 'player?name=bob'], ['POST', 'announce', { text: 'hi' }], ['POST', 'haunt', { do: 'add', p: 'Q', sq: 28, where: 'game' }],
   ['POST', 'haunt', { do: 'fx', fx: 'ducks', where: 'watch' }], ['POST', 'test-player', {}], ['POST', 'test-players/delete', {}]];

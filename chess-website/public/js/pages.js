@@ -217,7 +217,7 @@
     enter('drill', 'train', () => { TR.game = 'opn'; trOpnStart(false, trOpnPick()); });
   }
   const clean = x => !!(trSave.opn[x.key] || {}).c;
-  const how = () => segment('How to practise', [['learn', 'Learn, with hints'], ['drill', 'Drill, from memory']], trSave.cfg.opnMode, v => { trSave.cfg.opnMode = v; trStore(); drawOpenings(); });
+  const how = () => segment('How to practice', [['learn', 'Learn, with hints'], ['drill', 'Drill, from memory']], trSave.cfg.opnMode, v => { trSave.cfg.opnMode = v; trStore(); drawOpenings(); });
   function visit(id) {   // one opening. It has its own step in the browser's history, so Back returns to the list
     history.pushState(id ? { opening: id } : null, '', '#openings'); drawOpenings(); O.root.scrollTop = 0;
   }
@@ -303,7 +303,7 @@
     const wrap = el('div', 'pgOne'), left = el('div', 'pgOneBoard'), right = el('div', 'pgOneText'), black = o.side === 'b', acts = el('div', 'pgActs'), lines = el('div', 'pgLines');
     const show = b => left.replaceChildren(board(b, black)), start = () => picture(o, list), ok = list.filter(clean).length; show(start());
     const other = black ? 'w' : 'b', drill = { kind: 'drill', id: o.id }, tac = TACTICS[o.id], game = (side, book) => window.blPlay.against(side, { book });
-    acts.append(button('primary', 'Practise the lines', () => playOpening(o.name, 'random')), button('', 'Test the whole opening', () => enter('drill', 'train', () => blTest.start(o))), button('', 'Play it against the computer', () => game(o.side, drill)), button('', 'Let the computer play it', () => game(other, drill)));
+    acts.append(button('primary', 'Practice the lines', () => playOpening(o.name, 'random')), button('', 'Test the whole opening', () => enter('drill', 'train', () => blTest.start(o))), button('', 'Play it against the computer', () => game(o.side, drill)), button('', 'Let the computer play it', () => game(other, drill)));
     if (tac) acts.append(button('', 'Puzzles from this opening', () => window.blPuzzlePage.byOpening(...tac)));
     if (PLANS.includes(o.id)) acts.append(button('', 'What now? The plan after it', () => { history.pushState({ opening: o.id }, '', '#what-now'); window.blGo('what-now', false); }));
     for (const x of list) {

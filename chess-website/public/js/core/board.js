@@ -401,8 +401,8 @@ function doMove(m, remote, forced, remoteMs){
   animMove = (noAnim || S.anim === 'off' || m.drop) ? null : {from:m.from, to:(m.castle && m.rf !== undefined) ? (m.from >> 3) * 8 + (m.castle === 'K' ? 6 : 2) : m.to, cap:m.cap, ep:m.ep, castle:m.castle, rf:m.rf, drop:dropAt};
   noAnim = false; dropAt = null;
   clearMarks();
-  incomingClose(!remote);
-  if (remote) offerOut = null;
+  if (!remote || (incoming && incoming.type === 'tb')) incomingClose(!remote);   // a draw offer stays on the table until you answer it or move, as over a real board
+  if (remote || offerOut === 'tb') offerOut = null;
   if (mover === human && !premoveRun) premoves = [];
   ckMoved(mover, remote, remoteMs);
   if (mode === 'net' && !remote && net && net.conn && net.conn.open)

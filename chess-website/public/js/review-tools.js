@@ -54,6 +54,7 @@
   }
   $('pfBtn').onclick = ask;
   const backs = [button('Back to the review', back, 'playBtn rtBack'), button('Back to the review', back, 'rtBack')];
+  for (const b of backs) b.hidden = true;
   $('anaBtn').after(backs[0]); goDlg.querySelector('.goBtns').append(backs[1]);
   const drawn = update; update = function () { const r = drawn.apply(this, arguments); const on = playing(); for (const b of backs) b.hidden = !on; if (mode === 'ana' && AN && !verdict.hidden && small.matches) $('drawerStatus').textContent = blReview.sentence(AN.node); return r; };
   const tools = renderAna; renderAna = function () {

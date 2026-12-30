@@ -13,7 +13,9 @@
 .pgPage .psColors button,.psColors input{width:100%;height:auto;min-height:0;aspect-ratio:1;padding:0;border:1px solid var(--line);border-radius:9px;cursor:pointer}
 .pgPage .psColors button[aria-pressed="true"],.psColors input.on{outline:3px solid var(--amber);outline-offset:1px}
 .psColors input{background:conic-gradient(#e33,#ec3,#3c5,#3ce,#35e,#c3d,#e33)}.psColors input::-webkit-color-swatch-wrapper{padding:5px}.psColors input::-webkit-color-swatch{border:0;border-radius:5px}
-.psStickers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.psStickers{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(4,1fr);gap:6px;max-height:max(236px,calc(100vh/var(--z,1) - 430px));overflow:auto;padding:4px;margin:0 -4px;scrollbar-width:thin}
+.psStickers small{grid-column:1/-1;color:var(--muted);font-size:.84rem}.psStickers>small{margin-top:6px}.psYours{display:contents}.pgPage .psStickers .psAdd{background:none;border-style:dashed;font-size:1.5rem;font-weight:400;line-height:1}
+.psSay{margin-top:-8px;color:var(--muted);font-size:.84rem}
 .pgPage .psStickers button{min-height:0;padding:3px;aspect-ratio:1;background:#d9dde3}.psStickers canvas{display:block;width:100%}
 .pgPage .psStickers button[aria-pressed="true"]{background:#fff;outline:3px solid var(--amber)}
 .psMid{display:grid;justify-items:center;gap:12px}
@@ -36,6 +38,7 @@
 .psField{display:flex;align-items:center;gap:10px;font-size:.92rem}.psField span{flex:none}.psField :is(input,select){flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
 .psStrip{display:grid;grid-template-columns:repeat(8,1fr);border-radius:8px;overflow:hidden}.psStrip>span{aspect-ratio:1;background:var(--lightG,none),var(--light)}.psStrip>.dk{background:var(--darkG,none),var(--dark)}.psStrip .pc{display:block;width:100%;height:100%}
 @media (max-width:1100px){.psGrid{grid-template-columns:minmax(0,1fr) 300px}.psMid{grid-column:1;grid-row:1}.psTools{grid-column:1;grid-row:2}.psSide{grid-column:2;grid-row:1/3}.psKinds{grid-template-columns:repeat(3,1fr)}.psColors{grid-template-columns:repeat(9,1fr)}.psStickers{grid-template-columns:repeat(8,1fr)}}
+@media (max-width:960px){#pgDraw{padding-top:18px}}
 @media (max-width:760px){
   .psGrid{display:flex;flex-direction:column;align-items:stretch;gap:14px}.psSide{display:contents}.psPieces{order:0}.psMid{order:1}.psTools{order:2}.psSide>:not(.psPieces){order:3}.psHead{flex-direction:row-reverse;justify-content:space-between;align-items:center;margin-top:-8px}#pgDraw .psHead .pgBack{align-self:center;margin:0}
   .psSquare{width:min(100%,calc(100vh - 330px),420px);min-width:240px}

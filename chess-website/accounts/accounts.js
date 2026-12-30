@@ -6,6 +6,7 @@
 import { handleGames, ratingsFor, historyOf, recordOf, headToHead, cleanupForDelete } from './games.js';
 import { fourForget } from './fourplayer.js';
 import { handleProgress, progressOf, progressForget } from './progress.js';
+import { badges, profileSeasons } from './seasons.js';
 import { handleLookup, lookupForget, statsShown } from './lookup.js';
 import { newCode, hasCode, recover, recoveryForget } from './recovery.js';
 import { handleAccounts, handleLogin, signIn, signOut, heldName, formerNames, loginsForget } from './logins.js';
@@ -21,7 +22,7 @@ const MAX_VALUE = 900 * 1024;         // per synced key
 const KEYS = new Set([
   'chessfile.settings', 'chessfile.bot', 'chessfile.games', 'chessfile.puz',
   'chessfile.puz.kind', 'chessfile.puz.theme', 'chessfile.runs', 'chessfile.run.cfg', 'chessfile.ui', 'chessfile.live',
-  'chessfile.train', 'chessfile.elo', 'chessfile.puz.graves', 'chessfile.puz.daily', 'chessfile.puz.log', 'chessfile.reviews', 'chessfile.streak', 'chessfile.kept', 'chessfile.modes', 'chessfile.themes', 'chessfile.drawn'
+  'chessfile.train', 'chessfile.elo', 'chessfile.puz.graves', 'chessfile.puz.daily', 'chessfile.puz.log', 'chessfile.reviews', 'chessfile.streak', 'chessfile.kept', 'chessfile.modes', 'chessfile.themes', 'chessfile.drawn', 'chessfile.stickers'
 ]);
 const enc = new TextEncoder();
 
@@ -260,6 +261,10 @@ export async function handleApi(req, env) {
     const user = await currentUser(req, env);
     // tournaments made by players. Anybody with the link can look, even without an account
     if (path === '/api/tournaments' || path.startsWith('/api/tournaments/')) return await handleTournaments(req, env, user, path, body, now) || json({ error: 'Not found.' }, 404);
+    // the ranked ladder too: the players on it chose to be seen by everybody
+    if (!user && path === '/api/leaderboard' && req.method === 'GET' && url.searchParams.get('type') === 'duel') return await handleProgress(req, env, { id: 0 }, path, url, body, now);
+    // rank badges in Blunderground: whose code is this? Codes only go to people in the same room (accounts/seasons.js)
+    if (path === '/api/fps/badges' && req.method === 'GET') return json(await badges(env.DB, url.searchParams.get('c'), now));
     if (!user) return json({ error: 'Not signed in.' }, 401);
 
     if (path === '/api/live' && req.method === 'GET') {
@@ -405,6 +410,7 @@ export async function handleApi(req, env) {
         const was = await formerNames(db, u.id, now); if (was.length) out.formerly = was;
         out.ratings = await ratingsFor(db, u.id);
         out.progress = await progressOf(db, u.id);
+        const ranked = await profileSeasons(db, u.id, now); if (ranked) out.ranked = ranked;
         const full = url.searchParams.get('full') === '1';   // the whole profile page: graphs, totals and your score against them
         if (full) {
           [out.history, out.record, out.stats] = await Promise.all([historyOf(db, u.id), recordOf(db, u.id), statsShown(db, u.id)]);

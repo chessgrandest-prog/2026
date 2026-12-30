@@ -1,0 +1,44 @@
+/* Drawing your own pieces (js/piece-studio.js) */
+.psHead{display:flex;gap:8px;flex:none}
+#pgDraw{padding-top:80px}#pgDraw .pgTitle{margin-bottom:14px}#pgDraw .pgTitle h2{font-size:1.8rem}#pgDraw .pgTitle p{margin-top:2px}
+.psGrid{display:grid;grid-template-columns:232px minmax(0,1fr) 316px;gap:22px;align-items:start}
+.psGrid [hidden]{display:none!important}
+.psKinds{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pgPage .psKinds button{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:.86rem;text-align:left;line-height:1.15}
+.psKinds svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pgPage :is(.psKinds,.psPieces,.psStickers) button[aria-pressed="true"]{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 24%,transparent)}
+.psOpts{display:grid;gap:14px;margin-top:14px}
+.psRow{display:flex;align-items:center;gap:10px;font-size:.92rem}.psRow input[type=range]{flex:1;min-width:0;accent-color:var(--amber)}.psCheck{cursor:pointer}.psCheck input{margin:0}
+.psColors{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.pgPage .psColors button,.psColors input{width:100%;height:auto;min-height:0;aspect-ratio:1;padding:0;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+.pgPage .psColors button[aria-pressed="true"],.psColors input.on{outline:3px solid var(--amber);outline-offset:1px}
+.psColors input{background:conic-gradient(#e33,#ec3,#3c5,#3ce,#35e,#c3d,#e33)}.psColors input::-webkit-color-swatch-wrapper{padding:5px}.psColors input::-webkit-color-swatch{border:0;border-radius:5px}
+.psStickers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pgPage .psStickers button{min-height:0;padding:3px;aspect-ratio:1;background:#d9dde3}.psStickers canvas{display:block;width:100%}
+.pgPage .psStickers button[aria-pressed="true"]{background:#fff;outline:3px solid var(--amber)}
+.psMid{display:grid;justify-items:center;gap:12px}
+.psSquare{position:relative;width:min(100%,max(280px,calc(100vh/var(--z,1) - 250px)));aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--lightG,none),var(--light);box-shadow:0 0 0 1px var(--line)}
+.psSquare.dark{background:var(--darkG,none),var(--dark)}
+.psSquare canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.psSquare[data-tool="p"] canvas,.psSquare[data-tool="e"] canvas,.psSquare[data-tool="l"] canvas{cursor:none}
+.psGuide{position:absolute;inset:0;background:center/100% no-repeat;opacity:.16}
+.psMid.mirror .psSquare::after{content:"";position:absolute;inset:0 auto 0 50%;border-left:2px dashed color-mix(in srgb,var(--ink) 45%,transparent);pointer-events:none}
+.psRing{position:absolute;border-radius:50%;transform:translate(-50%,-50%);border:1.5px solid #000;box-shadow:0 0 0 1.5px #fff;pointer-events:none;opacity:0}
+.psSquare:is([data-tool="p"],[data-tool="e"],[data-tool="l"]):hover .psRing{opacity:.75}
+.psWait{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:20px;text-align:center;color:#15181d;pointer-events:none}.psWait:empty{display:none}
+.psActs,.psMore{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pgPage :is(.psActs,.psMore) button{padding:7px 13px;min-height:38px;font-size:.88rem}.pgPage .psGrid button:disabled{opacity:.45;cursor:default}
+.psSide{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.psMore{justify-content:flex-start}
+.psPieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.psPieces.two{grid-template-columns:repeat(6,minmax(0,1fr))}
+.pgPage .psPieces button{position:relative;display:flex;justify-content:center;min-height:0;padding:4px}.psPieces .pc{width:42px;height:42px;font-size:34px;flex:0 1 42px}
+.psPieces .done::after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.psBox .pgSeg button{flex:1;padding:8px 6px;min-height:38px;font-size:.88rem}.psBox small{display:block;margin-top:5px;color:var(--muted);font-size:.84rem}
+.psField{display:flex;align-items:center;gap:10px;font-size:.92rem}.psField span{flex:none}.psField :is(input,select){flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.psStrip{display:grid;grid-template-columns:repeat(8,1fr);border-radius:8px;overflow:hidden}.psStrip>span{aspect-ratio:1;background:var(--lightG,none),var(--light)}.psStrip>.dk{background:var(--darkG,none),var(--dark)}.psStrip .pc{display:block;width:100%;height:100%}
+@media (max-width:1100px){.psGrid{grid-template-columns:minmax(0,1fr) 300px}.psMid{grid-column:1;grid-row:1}.psTools{grid-column:1;grid-row:2}.psSide{grid-column:2;grid-row:1/3}.psKinds{grid-template-columns:repeat(3,1fr)}.psColors{grid-template-columns:repeat(9,1fr)}.psStickers{grid-template-columns:repeat(8,1fr)}}
+@media (max-width:760px){
+  .psGrid{display:flex;flex-direction:column;align-items:stretch;gap:14px}.psSide{display:contents}.psPieces{order:0}.psMid{order:1}.psTools{order:2}.psSide>:not(.psPieces){order:3}.psHead{flex-direction:row-reverse;justify-content:space-between;align-items:center;margin-top:-8px}#pgDraw .psHead .pgBack{align-self:center;margin:0}
+  .psSquare{width:min(100%,calc(100vh - 330px),420px);min-width:240px}
+  .pgPage .psKinds button{flex-direction:column;gap:3px;padding:7px 4px;font-size:.78rem;text-align:center}.psKinds{grid-template-columns:repeat(6,1fr)}
+  .psPieces,.psPieces.two{grid-template-columns:repeat(6,minmax(0,1fr))}.psPieces:not(.two) .pc+.pc{display:none}
+}

@@ -1,13 +1,13 @@
 (() => {
   const $ = id => document.getElementById(id), home = $('home'), app = document.querySelector('.app');
-  const show = on => { home.hidden = !on; document.documentElement.classList.toggle('blhome', on); if (app) app.inert = on; if (on) home.querySelector('.t').focus({preventScroll:true}); };
+  const show = on => { home.hidden = !on; document.documentElement.classList.toggle('blhome', on); if (app) app.inert = on; if (on) home.focus({preventScroll:true}); };
   const click = q => document.querySelector(q)?.click();
   const tab = m => () => { show(false); click('#modeTabs [data-m="' + m + '"]'); };
   [['\u265E','Play','Bots, friends, online', tab('play')],
-   ['\u265B','Puzzles','Rush, Armageddon, Battle', tab('puz')],
-   ['\u265D','Train','Vision, memory, endgames, openings', tab('train')],
+   ['\u265B','Puzzles','Find the best move, alone or racing', tab('puz')],
+   ['\u265D','Train','Learn the rules, openings, endgames', tab('train')],
    ['\u265C','Variants','Chess960, atomic, dice and more', () => { tab('play')(); $('variant').focus(); }],
-   ['\u265A','FPS chess',matchMedia('(any-pointer:fine)').matches ? 'Capture it? Shoot for it.' : 'Without a mouse, dice settle the duels.', () => { location.href = 'fps.html'; }],
+   ['\u265A','Blunderground',matchMedia('(any-pointer:fine)').matches ? 'Capture it? Shoot for it, in 3D.' : 'Without a mouse, dice settle the duels.', () => { location.href = 'fps.html'; }],
    ['\u265F\uFE0E','Analysis','Find out where it went wrong', () => { show(false); const b = document.querySelectorAll('#modeTabs button')[3]; b?.click(); }]
   ].forEach(([g,n,d,fn]) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 't';
@@ -151,7 +151,7 @@
 
   // ----- tap chips instead of dropdowns -----
   const chips = [['opp', ['vs Computer','Same screen','Online']], ['tc', null], ['puzKind', null], ['diff', null]].map(([id, names]) => {
-    const sel = $(id), row = document.createElement('div'); row.className = 'blChips';
+    const sel = $(id), row = document.createElement('div'); row.className = 'blChips'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', { opp: 'Opponent', tc: 'Time control', puzKind: 'Puzzle mode', diff: 'Difficulty' }[id]);
     [...sel.options].forEach((op, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = names ? names[i] : op.text.replace(/ \(.*\)/, '').replace(/ min/g, '').replace(/ s$/, '').replace('Unlimited', '\u221E'); b.title = op.text;
       b.onclick = e => { e.preventDefault(); sel.value = op.value; sel.dispatchEvent(new Event('input', {bubbles:true})); sel.dispatchEvent(new Event('change', {bubbles:true})); paint(); };
       row.appendChild(b); });

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const localStorageGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const KEYS = ['chessfile.settings','chessfile.bot','chessfile.games','chessfile.puz','chessfile.puz.kind','chessfile.puz.theme','chessfile.runs','chessfile.run.cfg','chessfile.ui','chessfile.live','chessfile.train','chessfile.elo','chessfile.puz.graves','chessfile.puz.log','chessfile.puz.daily','chessfile.reviews','chessfile.streak','chessfile.kept','chessfile.modes','chessfile.themes','chessfile.drawn'];
+  const KEYS = ['chessfile.settings','chessfile.bot','chessfile.games','chessfile.puz','chessfile.puz.kind','chessfile.puz.theme','chessfile.runs','chessfile.run.cfg','chessfile.ui','chessfile.live','chessfile.train','chessfile.elo','chessfile.puz.graves','chessfile.puz.log','chessfile.puz.daily','chessfile.reviews','chessfile.streak','chessfile.kept','chessfile.modes','chessfile.themes','chessfile.drawn','chessfile.stickers'];
   const META = 'chessfile.sync.meta', WHO = 'chessfile.sync.user', NAME = 'chessfile.acct';
   // Whose progress this browser holds (the account's number, because names can change), and what the server already has of it.
   // When another account comes in, everything that belongs to a player is swapped. PREFS stay as a start for an account that has none.
@@ -34,6 +34,7 @@
   function paintButton() {
     const b = $('acctBtn'); if (!b) return;
     b.classList.toggle('on', !!user);
+    { const l = $('blAcctLink'); if (l) l.textContent = user ? 'Profile' : 'Sign in'; }
     b.title = user ? 'Account: ' + user : 'Account';
     const f = $('frBtn');
     if (f) {
@@ -126,7 +127,7 @@
       if (!s) { if (local != null) { m[k] = lt || Date.now(); needPush = true; } continue; }
       if (local == null) { wr(k, s.v); m[k] = s0[k] = s.t; changed = true; continue; }
       if (local === s.v) { m[k] = s0[k] = Math.max(lt, s.t); continue; }
-      if ((k === 'chessfile.games' || k === 'chessfile.reviews' || k === 'chessfile.kept' || k === 'chessfile.themes' || k === 'chessfile.drawn') && !lt) {   // first time together: keep games from both sides
+      if ((k === 'chessfile.games' || k === 'chessfile.reviews' || k === 'chessfile.kept' || k === 'chessfile.themes' || k === 'chessfile.drawn' || k === 'chessfile.stickers') && !lt) {   // first time together: keep games from both sides
         const merged = mergeGames(local, s.v);
         if (merged !== local) { wr(k, merged); changed = true; }
         m[k] = Date.now(); needPush = true; continue;
@@ -176,14 +177,18 @@
     $('aTabIn').classList.toggle('on', m === 'in'); $('aTabNew').classList.toggle('on', m === 'new');
     $('aGo').textContent = m === 'in' ? 'Sign in' : 'Create account';
     $('aPass').autocomplete = m === 'in' ? 'current-password' : 'new-password';
+    $('aPass').placeholder = m === 'in' ? 'Password' : 'Password, at least 8 characters';
+    $('aNewNote').hidden = m === 'in'; $('rcForgot').hidden = m !== 'in';
     $('aErr').textContent = '';
   }
+  let picked = false;   // which tab opens first: Create account where nobody has ever signed in, Sign in everywhere else
   function showDialog() {
+    if (!user && !picked) { picked = true; setMode(uid || rd(WHO) ? 'in' : 'new'); }
     if (!user) adding = false;
     const form = !user || adding;
     $('aOut').hidden = !form; $('aIn').hidden = form; $('aPick').hidden = true;
     $('aOut').querySelector('h2').textContent = adding ? 'Add another account' : 'Save your stuff';
-    $('aOut').querySelector('.aSub').textContent = adding ? user + ' stays signed in on this device, and you can switch back with one click.' : 'Make an account to get a photo, a description, ratings, and your progress on every device. You can keep playing without one.';
+    $('aOut').querySelector('.aSub').textContent = adding ? user + ' stays signed in on this device, and you can switch back with one click.' : fromGame() ? 'Sign in or create an account, and you go straight back to Blunderground.' : 'Make an account to get a photo, a description, ratings, and your progress on every device. You can keep playing without one.';
     $('aCancel').textContent = adding ? 'Back' : 'Not now';
     $('gLinkWrap').hidden = !(user && gReady && !gLinked);
     if (!form) { $('aHello').textContent = 'Signed in as ' + user; $('aSync').textContent = 'Your settings and progress are saved to your account.'; }
@@ -206,7 +211,7 @@
     const who = user;
     if (!me || me.who !== who) {   // never show the last player's details
       me = { who, ratings: {}, history: {} };
-      $('prBio').value = ''; $('prCount').textContent = '0'; $('meSub').textContent = ''; mePhoto(0); meSay('');
+      $('prBio').value = ''; $('prCount').textContent = '0'; $('meSub').textContent = ''; mePhoto(0); meSay(''); drawRanked('me', null);
     }
     meRatings();
     const typed = $('prBio').value;
@@ -216,8 +221,15 @@
       me = { who, ratings: h.ratings, history: h.history, puzzle: p.rating };
       if ($('prBio').value === typed) { $('prBio').value = p.bio || ''; $('prCount').textContent = $('prBio').value.length; }
       $('meSub').textContent = p.joined ? 'Joined ' + new Date(p.joined).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : '';
-      mePhoto(p.av); meRatings(); window.blProgress?.badge('meSub', p.progress);
+      mePhoto(p.av); meRatings(); window.blProgress?.badge('meSub', p.progress); drawRanked('me', p.ranked);
     } catch (e) { meSay(e.status === 401 ? 'Your session ended. Sign in again.' : 'Could not load your profile. Try again in a moment.', true); }
+  }
+  // ranked Blunderground: the rank of this month, and the ones they ended other seasons with
+  function drawRanked(pre, r) {
+    const box = $(pre + 'Ranked'); box.hidden = !r; if (!r) return box.replaceChildren();
+    const top = mk('p'), list = mk('ul'); top.append('Ranked Blunderground' + (r.season ? ', ' + r.season : '') + ': ', mk('b', null, r.rank), r.n ? ' \u00B7 ' + r.rating + ' \u00B7 ' + r.w + ' won of ' + r.n : ' \u00B7 not a single match yet this season');
+    for (const s of r.past || []) { const li = mk('li', s.place === 1 ? 'won' : null); li.append(mk('span', null, s.name), mk('b', null, s.rank), mk('span', null, s.rating + (s.place === 1 ? ' \u00B7 won the season' : s.place ? ' \u00B7 place ' + s.place : ''))); list.append(li); }
+    box.replaceChildren(top); if (list.children.length) box.append(list);
   }
   function meRatings() {
     let local = {}; try { local = JSON.parse(rd('chessfile.elo') || '{}') || {}; } catch (e) {}
@@ -296,11 +308,14 @@
 
 
   // ----- sign in with Google -----
+  // Blunderground sent them here to sign in (fps/signin.js), so that is where they go next
+  const fromGame = () => { try { const b = JSON.parse(sessionStorage.getItem('chessfile.back')); return !!b && b.to === 'fps.html' && Date.now() - b.at < 9e5; } catch (e) { return false; } };
   async function afterLogin(r) {
     meAsk = null; user = r.user; wr(NAME, user); gLinked = !!r.google; adding = false; paintButton();
     $('aPass').value = '';
     if (r.recovery) await window.blRecovery.show(user, r.recovery);
     const changed = await sync();
+    if (fromGame()) { sessionStorage.removeItem('chessfile.back'); location.href = 'fps.html'; return; }
     closeDialog(); frLoad();
     if (changed) reloadOnce();
     else if (typeof toast === 'function') toast('Signed in as ' + user + '. Your progress will sync.');
@@ -443,7 +458,7 @@
       $('prBioView').textContent = r.bio || 'No description yet.'; $('prBioView').hidden = false;
       prData = { ratings: r.ratings || {}, history: r.history || {}, puzzle: r.rating };
       const most = Object.entries(prData.ratings).sort((a, b) => b[1].n - a[1].n)[0];
-      prPick = most ? most[0] : 'blitz'; prRatings();
+      prPick = most ? most[0] : 'blitz'; prRatings(); drawRanked('pr', r.ranked);
       const rec = r.record || { n: 0, w: 0, d: 0, l: 0 }, grid = $('prGrid'); grid.replaceChildren();
       for (const [k, v] of [['Online games', rec.n], ['Won', rec.w], ['Drawn', rec.d], ['Lost', rec.l],
         ['Puzzle rating', r.rating], ['Puzzles solved', r.solved], ['Best streak', r.streak], ['Rush best', r.rush]]) {
@@ -753,7 +768,7 @@
     ['odds', 'army', 'slow'].forEach((v, i) => $('chGame').add(new Option(['Odds: a head start for somebody', 'Build your army', 'Take your time: a day or more per move'][i], v), i + 1));   // js/deals.js, js/slow.js
     for (const [k, g] of Object.entries(blDealRules.GIVE)) $('chGive').add(new Option(k === 'none' ? 'Twice as much time' : g.name, k));
     for (const n of blDealRules.POINTS) $('chPts').add(new Option(n, n)); $('chPts').value = '39'; $('chGive').value = 'queen';
-    $('chGame').add(new Option('FPS Chess', 'fps')); $('chGame').add(new Option('Puzzle Battle', 'battle'));
+    $('chGame').add(new Option('Blunderground', 'fps')); $('chGame').add(new Option('Puzzle Battle', 'battle'));
     copy('chTc', 'tc'); copy('chRunMins', 'runMins'); copy('chStrikes', 'runStrikes');
     let last = {}; try { last = JSON.parse(rd(CH_KEY) || '{}') || {}; } catch (e) {}
     $('chTc').value = '10|0'; $('chRunMins').value = '3';
@@ -782,7 +797,7 @@
       g === 'odds' ? ($('chGive').value === 'none' && $('chTc').value === '0|0' ? 'With no clock there is no time to give away. Pick a clock.' : 'The rematch swaps the colors, not the head start. Not rated.') :
       g === 'army' ? 'You both buy pieces with the same points, and nobody sees the other army until both are done. Not rated.' :
       g === 'slow' ? 'Never online together? The game waits on Home until you get around to it. Not rated.' :
-      g === 'fps' ? 'Every capture is a first-person duel. You play White. Changes your FPS Chess rating.' :
+      g === 'fps' ? 'Every capture is a first-person duel. You play the color you last picked there. Changes your Blunderground rating.' :
       g === 'battle' ? 'Race through the same puzzles. Changes your Puzzle Battle rating.' :
       g === 'fourp' ? 'You host as Red. Challenge up to three friends, then press Start game. Bots fill empty seats and do not affect ratings.' :
       (VAR_HELP[g] ? VAR_HELP[g] + ' ' : '') + (g === 'std' && $('chTc').value === '0|0' ? 'Unlimited standard games are not rated.' : 'This game is rated.');
@@ -790,7 +805,7 @@
   function openChallenge(name) {
     chName = name; $('chTitle').textContent = 'Challenge ' + name; chPaint(); $('chDlg').hidden = false; $('chGame').focus();
   }
-  const inviteName = inv => inv.kind === 'battle' ? 'Puzzle Battle' : inv.kind === 'fps' ? 'FPS Chess' :
+  const inviteName = inv => inv.kind === 'battle' ? 'Puzzle Battle' : inv.kind === 'fps' ? 'Blunderground' :
     !inv.variant ? 'Online game' : OL_CASUAL['v_' + inv.variant] ? OL_CASUAL['v_' + inv.variant] + ' \u00B7 ' + tcLabel(inv.tc || { min: 0, inc: 0 }) : (VARS[inv.variant] || ALT[inv.variant] || 'Online game') + (VARS[inv.variant] ? ' \u00B7 ' + tcLabel(inv.tc || { min: 0, inc: 0 }) : '');
 
   function challenge(name, o) {

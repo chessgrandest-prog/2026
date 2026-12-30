@@ -46,7 +46,7 @@ const TR_END_MORE = [
     hint:'Your king belongs in the corner that your bishop does not control. There, a bishop block on the back rank leaves White with stalemate instead of mate.'},
   {id:'rn-hold', grp:'Rook endings', name:'Knight against rook', fen:'4k3/3n3R/4K3/8/8/8/8/8 b - - 0 1', side:'b', goal:'draw', hold:20, lvl:'Hard',
     hint:'Mate is close, so start with a check. After that keep the knight next to your king and stay out of the corners.'},
-  {id:'ocb', grp:'Bishop and knight endings', name:'Bishops of opposite colours', fen:'8/2bk4/8/3PP3/4K3/8/4B3/8 b - - 0 1', side:'b', goal:'draw', hold:20, lvl:'Hard',
+  {id:'ocb', grp:'Bishop and knight endings', name:'Bishops of opposite colors', fen:'8/2bk4/8/3PP3/4K3/8/4B3/8 b - - 0 1', side:'b', goal:'draw', hold:20, lvl:'Hard',
     hint:'Two pawns down and still a draw. Keep the bishop attacking the e5-pawn, so that neither pawn can move without being lost or blocked.'},
   // Nasty
   {id:'reti', grp:'Pawn endings', name:'The R\u00E9ti study', fen:'7K/8/k1P5/7p/8/8/8/8 w - - 0 1', side:'w', goal:'draw', hold:20, lvl:'Nasty',
