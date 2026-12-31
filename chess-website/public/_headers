@@ -1,8 +1,22 @@
 /*.wasm
   Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
 /stockfish-*.js
   Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
 /pieces/*
   Cache-Control: public, max-age=604800
+  Access-Control-Allow-Origin: *
 /img/*
   Cache-Control: public, max-age=604800
+  Access-Control-Allow-Origin: *
+/openings/*
+  Access-Control-Allow-Origin: *
+/puzzles/*
+  Access-Control-Allow-Origin: *
+/engines/*
+  Access-Control-Allow-Origin: *
+/maia/*
+  Access-Control-Allow-Origin: *
+/js/*
+  Access-Control-Allow-Origin: *
