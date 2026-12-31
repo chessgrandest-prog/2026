@@ -1,5 +1,6 @@
 /*.wasm
   Cache-Control: public, max-age=31536000, immutable
+/stockfish-*.wasm
   Access-Control-Allow-Origin: *
 /stockfish-*.js
   Cache-Control: public, max-age=31536000, immutable

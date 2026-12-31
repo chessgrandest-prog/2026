@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="modern">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="https://chess-website.chessgrandest.workers.dev/">
+<script>
+/* Blunderland Mini Launcher — loads assets from live site & CDNs */
+window.__BL_MINI__ = true;
+window.blOops = () => {};
+(() => {
+  'use strict';
+  const LIVE_ORIGIN = 'https://chess-website.chessgrandest.workers.dev';
+  const SF_CDNS = [
+    LIVE_ORIGIN + '/',
+    'https://unpkg.com/stockfish@19.0.1/bin/'
+  ];
+  const SF_FILE = 'stockfish-19-lite-single';
+
+  // Prevent SecurityError if scripts call history.replaceState/pushState with <base> on file://.
+  for (const fn of ['replaceState', 'pushState']) {
+    const orig = history[fn]?.bind(history);
+    if (orig) history[fn] = (...a) => { try { return orig(...a); } catch (e) {} };
+  }
+
+  // Quietly stub /api/* requests (no CORS/cookie auth on file://).
+  const realFetch = window.fetch.bind(window);
+  const jsonRes = (obj, status) => new Response(JSON.stringify(obj), {
+    status, headers: { 'content-type': 'application/json' }
+  });
+  window.fetch = function(input, init) {
+    const raw = typeof input === 'string' ? input : (input && input.url) || '';
+    const isApi = /^\/api(\/|$|\?)/.test(raw) || raw.startsWith(LIVE_ORIGIN + '/api/') || raw === LIVE_ORIGIN + '/api';
+    if (isApi) {
+      if (/\/api\/me(\?|$)/.test(raw)) return Promise.resolve(jsonRes({ user: null, google: false }, 200));
+      if (/\/api\/oops(\?|$)/.test(raw)) return Promise.resolve(jsonRes({ ok: true }, 200));
+      return Promise.resolve(jsonRes({ error: 'Accounts and server features are unavailable in the local HTML file.' }, 503));
+    }
+    return realFetch(input, init);
+  };
+
+  // Load Stockfish 19 lite single from jsDelivr CDN (fallback unpkg) via Blob Worker.
+  let sfBlobUrl = null;
+  async function loadStockfishUrl() {
+    if (sfBlobUrl) return sfBlobUrl;
+    let last;
+    for (const base of SF_CDNS) {
+      const jsUrl = base + SF_FILE + '.js', wasmUrl = base + SF_FILE + '.wasm';
+      try {
+        const res = await realFetch(jsUrl);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        let src = await res.text();
+        const needle = 'location.origin+location.pathname.replace(/\\.js$/i,".wasm")';
+        if (!src.includes(needle)) throw new Error('Unexpected Stockfish bundle format');
+        src = src.replace(needle, JSON.stringify(wasmUrl));
+        sfBlobUrl = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+        return sfBlobUrl;
+      } catch (e) { last = e; }
+    }
+    throw last || new Error('Stockfish CDN unreachable');
+  }
+
+  // Proxy wrapper so callers can attach onmessage/onerror and postMessage before async worker resolves.
+  function asyncWorker(promise) {
+    let real = null, dead = false;
+    const queue = [], listeners = { message: [], error: [] };
+    const proxy = {
+      onmessage: null,
+      onerror: null,
+      addEventListener(type, fn) { if (listeners[type]) listeners[type].push(fn); },
+      removeEventListener(type, fn) { if (listeners[type]) listeners[type] = listeners[type].filter(f => f !== fn); },
+      postMessage(msg, xfer) { if (dead) return; if (real) real.postMessage(msg, xfer); else queue.push([msg, xfer]); },
+      terminate() { dead = true; queue.length = 0; if (real) try { real.terminate(); } catch (e) {} }
+    };
+    const emitError = err => {
+      const ev = err instanceof Event ? err : { message: (err && err.message) || String(err) };
+      if (proxy.onerror) proxy.onerror(ev);
+      for (const fn of listeners.error) fn(ev);
+    };
+    promise.then(url => {
+      if (dead) return;
+      try { real = new RealWorker(url); } catch (e) { return emitError(e); }
+      real.onmessage = ev => {
+        if (proxy.onmessage) proxy.onmessage(ev);
+        for (const fn of listeners.message) fn(ev);
+      };
+      real.onerror = emitError;
+      for (const [m, x] of queue) real.postMessage(m, x);
+      queue.length = 0;
+    }, emitError);
+    return proxy;
+  }
+
+  // Proxy remote CORS-enabled engine workers (Patricia, Maia, Leela) into same-origin Blob Workers.
+  const workerSrcCache = new Map();
+  async function loadProxiedWorkerUrl(absUrl) {
+    const u = new URL(absUrl), basePath = u.origin + u.pathname;
+    if (!workerSrcCache.has(basePath)) {
+      workerSrcCache.set(basePath, realFetch(basePath).then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' loading ' + basePath);
+        return r.text();
+      }).catch(e => { workerSrcCache.delete(basePath); throw e; }));
+    }
+    const raw = await workerSrcCache.get(basePath);
+    const patched = raw.replace(/\bself\.location\.href\b/g, JSON.stringify(absUrl));
+    const preamble =
+      "'use strict';\n" +
+      'const __BL_WURL__=' + JSON.stringify(absUrl) + ';' +
+      'const __blIS=self.importScripts.bind(self);' +
+      'self.importScripts=(...a)=>__blIS(...a.map(x=>new URL(x,__BL_WURL__).href));' +
+      'const __blF=self.fetch.bind(self);' +
+      'self.fetch=(x,o)=>{const v=typeof x==="string"?new URL(x,__BL_WURL__).href:x;const c=o&&o.credentials==="same-origin"?Object.assign({},o,{credentials:"omit"}):o;return __blF(v,c);};\n';
+    return URL.createObjectURL(new Blob([preamble + patched], { type: 'text/javascript' }));
+  }
+
+  // Intercept cross-origin/relative Worker scripts so they work from file://.
+  const RealWorker = window.Worker;
+  window.Worker = function(url, opts) {
+    const s = String(url || '');
+    if (/^(blob|data):/i.test(s)) return new RealWorker(url, opts);
+    if (s === 'stockfish-19-lite-single.js' || s.endsWith('/stockfish-19-lite-single.js')) {
+      return asyncWorker(loadStockfishUrl());
+    }
+    if (s === 'js/bug-rules.js' || s.endsWith('/js/bug-rules.js')) {
+      const abs = LIVE_ORIGIN + '/js/bug-rules.js';
+      return new RealWorker(URL.createObjectURL(new Blob(['importScripts(' + JSON.stringify(abs) + ');'], { type: 'text/javascript' })), opts);
+    }
+    const abs = new URL(s, LIVE_ORIGIN + '/').href;
+    if (abs.startsWith(LIVE_ORIGIN + '/engines/') || abs.startsWith(LIVE_ORIGIN + '/maia/')) {
+      return asyncWorker(loadProxiedWorkerUrl(abs));
+    }
+    return new RealWorker(url, opts);
+  };
+  window.Worker.prototype = RealWorker.prototype;
+})();
+</script>
+<script>try{var s=JSON.parse(localStorage.getItem("chessfile.settings")||"{}");if(s.ui==="classic")document.documentElement.setAttribute("data-ui","classic")}catch(e){}</script>
+<script>
+// The board comes first in this file, and the page you were really on is only opened by the scripts at the end.
+// So a loading screen (#blLoad, first in the body) covers everything until those scripts have run.
+(() => {
+  const html = document.documentElement, KEY = 'blunderland.loading', VARS = ['bg', 'ink', 'brand', 'amber'];
+  try {   // the theme is not read yet, so the loading screen uses the colors from the last visit
+    const c = JSON.parse(localStorage.getItem(KEY) || '{}');
+    for (const v of VARS) if (/^#[0-9a-f]{6}$/i.test(c[v])) html.style.setProperty('--load-' + v, c[v]);
+  } catch (e) {}
+  html.classList.add('blwait');
+  const ready = () => { html.classList.remove('blwait'); setTimeout(() => document.getElementById('blLoad')?.remove(), 400); };
+  addEventListener('DOMContentLoaded', ready);
+  setTimeout(ready, 5000);   // a script that never arrives must not leave the loading screen up
+  addEventListener('pagehide', () => {
+    const css = getComputedStyle(html), c = {};
+    for (const v of VARS) c[v] = css.getPropertyValue('--' + v).trim();
+    try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
+  });
+})();
+</script>
+<style>
+html.blwait{background:var(--load-bg,#0a1324)!important}
+html.blwait body{overflow:hidden}
+#blLoad{position:fixed;inset:0;z-index:2147483646;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--load-bg,#0a1324);color:var(--load-ink,#eaf1fb);font:600 1rem/1.4 system-ui,sans-serif;text-align:center}
+html:not(.blwait) #blLoad{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease-out,visibility 0s .18s}
+#blLoad>*{animation:blLoadIn .15s .1s ease-out backwards}   /* a page that is ready at once never shows the logo */
+#blLoad b{font-size:5.5rem;line-height:1;font-weight:900;letter-spacing:-.04em;color:var(--load-brand,#ff6b6b)}
+#blLoad b span{display:block;animation:blLoadBeat 1s ease-in-out infinite alternate}
+#blLoad strong{font-size:1.5rem;font-weight:800}
+#blLoad i{display:block;width:190px;height:5px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,var(--load-ink,#eaf1fb) 18%,transparent)}
+#blLoad i::after{content:"";display:block;width:40%;height:100%;border-radius:3px;background:var(--load-amber,#5aa9e6);animation:blLoadBar 1s ease-in-out infinite alternate}
+#blLoad p{margin:0;font-weight:500;opacity:.8}
+@keyframes blLoadIn{from{opacity:0}}
+@keyframes blLoadBeat{from{transform:scale(.94);opacity:.75}to{transform:scale(1.05)}}
+@keyframes blLoadBar{to{transform:translateX(150%)}}
+@media (prefers-reduced-motion:reduce){#blLoad *,#blLoad i::after{animation:none!important}#blLoad i::after{width:100%;opacity:.5}}
+</style>
+<title>Blunderland</title>
+<meta name="description" content="Free chess with friends, bots, puzzles and terrible decisions. Play online, against the computer or in 3D, then find out exactly where it all went wrong.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blunderland">
+<meta property="og:title" content="Blunderland: chess, but honest about it">
+<meta property="og:description" content="Free chess with friends, bots, puzzles and terrible decisions.">
+<meta property="og:image" content="https://chess-website.chessgrandest.workers.dev/img/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A chess board after Fool's mate, next to the name Blunderland">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1424'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Arial' font-weight='900' font-size='20' fill='%23ff6b6b'%3E??%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<meta name="theme-color" content="#1b1c19">
+<link rel="stylesheet" href="css/core/base.css">
+<link rel="stylesheet" href="css/core/modern.css">
+<link rel="stylesheet" href="css/core/train.css">
+<style>body:not(:has(#cpuKind option[value=maia]:checked)) #maiaRow, body:has(#cpuKind option[value=maia]:checked) :is(.sfOnly,#eloRow,#adaptRow){display:none !important}</style>
+<link rel="stylesheet" href="css/core/home.css">
+<link rel="stylesheet" href="css/settings-page.css">
+<link rel="stylesheet" href="css/train-extras.css">
+<link rel="stylesheet" href="css/endgame-review.css">
+<link rel="stylesheet" href="css/puzzle-extra.css">
+</head>
+<body class="mode-cpu">
+<div id="blLoad" role="status"><b aria-hidden="true"><span>??</span></b><strong>Blunderland</strong><i aria-hidden="true"></i><p>Loading</p></div>
+<script>
+{ const lines = ['setting up the pieces', 'waking up the engine', 'hiding your last blunder', 'sharpening the pawns', 'lying about your rating'];
+  document.querySelector('#blLoad p').textContent = 'Loading: ' + lines[Math.floor(Math.random() * lines.length)] + '\u2026'; }
+</script>
+<main class="app">
+  <div class="stage">
+    <div class="strip" id="clockTop"><span class="nm"></span><span class="cap"></span><span class="tm"></span></div>
+    <div class="trHud" id="trHud" hidden><div class="trMain"><span id="trPrompt"></span><small id="trNote"></small></div><div class="trSide"><span id="trTime"></span><span id="trScore"></span></div><div class="trBar"><i id="trBarFill"></i></div></div>
+    <div class="strip vpk" id="pkTop" hidden></div>
+    <div class="boardWrap">
+      <div class="evalbar" id="evalbar"><div class="evbW" id="evbW"></div><span class="evbT" id="evbT"></span></div>
+      <div id="board" tabindex="0" role="application" aria-roledescription="chess board" aria-label="Chess board. Arrow keys move between the squares, Enter picks up and puts down a piece. You can also type a move, like Nf3."></div>
+      <svg id="arrows" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg id="marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+    <div id="alt"><div id="altBoard" tabindex="0" role="application" aria-roledescription="board" aria-label="Board. Arrow keys move between the squares, Enter picks up and puts down a piece."></div><div id="altInfo"></div></div>
+    <div class="trPad" id="trPad"></div>
+    <div class="strip vdice" id="diceBar" hidden></div>
+    <div class="strip vpk" id="pkBot" hidden></div>
+    <div class="strip" id="clockBot"><span class="nm"></span><span class="cap"></span><span class="tm"></span></div>
+  </div>
+  <aside class="panel" id="panel">
+    <button id="drawerBtn" class="drawerHandle" aria-expanded="false" aria-controls="panel"><span class="grip"></span><span id="drawerStatus">Blunderland</span></button>
+    <div class="head"><h1><button id="blHome" type="button" title="Home" aria-label="Blunderland home">??</button></h1><div class="headBtns">
+      <button id="flipBtn" class="iconBtn" title="Flip board (F)" aria-label="Flip board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v14M4 14l4 4 4-4"/><path d="M16 20V6M12 10l4-4 4 4"/></svg></button>
+      <button id="focusBtn" class="iconBtn" title="Focus mode: hide everything but the board (Z)" aria-label="Focus mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="acctBtn" class="iconBtn" title="Account" aria-label="Account" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6"/></svg></button>
+      <button id="frBtn" class="iconBtn" title="Friends" aria-label="Friends" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.7-3.4 3-5 6-5s5.3 1.6 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.4-.2 4 1.1 4.5 4"/></svg></button>
+      <button id="luBtn" class="iconBtn" type="button" title="Player lookup" aria-label="Player lookup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>
+      <button id="statsBtn" class="iconBtn" title="Stats and history" aria-label="Stats and history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></button>
+      <button id="setBtn" class="iconBtn" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    </div></div>
+    <div class="modeTabs" id="modeTabs" role="tablist" aria-label="Mode">
+      <button data-m="play" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Play</span></button><button data-m="puz" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/></svg><span>Puzzles</span></button><button data-m="train" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M9.5 3.5h5M12 3.5v3"/></svg><span>Train</span></button><button data-m="ana" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Analysis</span></button><button data-m="edit" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1-4.4L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.9 18.5z"/><path d="M13.5 7.2l3.3 3.3"/></svg><span>Editor</span></button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="specBar" hidden><span class="liveDot" aria-hidden="true"></span><span id="specTxt"></span><button id="specJump" type="button">Jump to live</button><button id="specStop" type="button">Stop watching</button><span id="specThrow"></span></div>
+    <div id="opening" class="opening" hidden></div>
+    <div id="edWrap" class="editOnly">
+      <div id="edPal" class="edPal" role="toolbar" aria-label="Pieces"></div>
+      <div class="edRow edTools">
+        <button id="edMove" class="edTool on" title="Drag pieces around the board">Move</button>
+        <button id="edErase" class="edTool" title="Click or drag over squares to clear them">Erase</button>
+        <button id="edStart">Start position</button>
+        <button id="edClear">Clear board</button>
+      </div>
+      <label class="edSide">Side to move
+        <select id="edTurn"><option value="w">White</option><option value="b">Black</option></select>
+      </label>
+      <div class="edCast" role="group" aria-label="Castling rights">
+        <span class="edCapt">Castling</span>
+        <label class="chk"><input type="checkbox" id="edK">White O-O</label>
+        <label class="chk"><input type="checkbox" id="edQ">White O-O-O</label>
+        <label class="chk"><input type="checkbox" id="edk">Black O-O</label>
+        <label class="chk"><input type="checkbox" id="edq">Black O-O-O</label>
+      </div>
+      <label class="edFenL">FEN <input id="edFen" spellcheck="false" autocomplete="off" aria-label="FEN"></label>
+      <div id="edMsg" class="tip" role="status"></div>
+      <div class="edRow">
+        <button id="edAnalyze" class="primary">Analyze position</button>
+        <button id="edCopy">Copy FEN</button>
+      </div>
+      <div class="edRow edPlayRow">
+        <button id="edPlayCpu">Play vs computer</button>
+        <button id="edPlay2">Play with a friend</button>
+        <button id="edEnd">Practice as endgame</button>
+      </div>
+      <p class="tip edTip">Pick a piece, then click or drag across squares to place it. Click a placed piece again to clear it. Right-click clears a square. With Move, drag a piece off the board to delete it.</p>
+    </div>
+    <div id="anaTop" class="anaBlock">
+      <div class="engBox">
+        <div class="engHead">
+          <button id="engToggle" class="tgl on" aria-label="Toggle engine">Engine</button>
+          <span id="engMeta"></span>
+          <label>Lines <select id="mpv"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+        </div>
+        <div id="engLines"></div>
+      </div>
+    </div>
+    <div id="revBox" class="revBox" hidden></div>
+    <div id="moves" aria-label="Move list"></div>
+    <div id="chatBox" class="chatBox" hidden>
+      <div class="chatHead"><span>Chat</span><span id="chatNote" class="chatNote"></span></div>
+      <div id="chatLog" class="chatLog" role="log" aria-live="polite" aria-label="Chat messages"></div>
+      <div id="chatQuick" class="chatQuick"></div>
+      <div id="chatRow" class="chatRow"><input id="chatIn" maxlength="200" placeholder="Type a message" autocomplete="off" aria-label="Chat message"><button id="chatSend" type="button">Send</button></div>
+    </div>
+    <div id="anaBottom" class="anaBlock">
+      <div class="nav">
+        <button id="nFirst" aria-label="First position">|&lt;</button>
+        <button id="nPrev" aria-label="Previous move">&lt;</button>
+        <button id="nNext" aria-label="Next move">&gt;</button>
+        <button id="nLast" aria-label="Last position">&gt;|</button>
+        <button id="nFlip">Flip</button>
+      </div>
+      <div class="acts">
+        <button id="revBtn" class="primary">Computer analysis</button>
+        <select id="revQ" aria-label="Analysis depth"><option value="fast">Fast</option><option value="normal" selected>Standard</option><option value="deep">Deep</option></select>
+      </div>
+    </div>
+    <div id="anaTools" class="anaBlock">
+      <div class="acts anaDo">
+        <button id="pfBtn">Play from here</button>
+        <button id="edBtn">Board editor</button>
+        <button id="svBtn">Save game</button>
+        <button id="coBtn">Review with a friend</button>
+      </div>
+      <details id="anaMore">
+        <summary>More</summary>
+        <div class="acts">
+          <button id="impBtn">Import / export</button>
+          <button id="svList">Saved games</button>
+          <button id="boardResetBtn">New board</button>
+          <button id="delBtn">Delete from here</button>
+        </div>
+      </details>
+    </div>
+    <select id="mode" hidden aria-hidden="true" tabindex="-1"><option value="cpu">Computer</option><option value="two">Two players, one screen</option><option value="net">Online friend</option><option value="puz">Puzzles</option><option value="train">Train</option><option value="ana">Analysis board</option><option value="edit">Board editor</option><option value="li">Lichess</option></select>
+    <div class="setup setupCard" id="setupCard">
+      <button class="setupHead" id="setupToggle" aria-expanded="true"><span id="setupTitle">Game setup</span><span class="sum" id="setupSum"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="opts" id="setupBody">
+        <label class="oppOpt wide">Opponent
+          <select id="opp"><option value="cpu">Computer</option><option value="two">Two players, one screen</option><option value="net">Online friend</option></select>
+        </label>
+      <label class="tcOpt wide">Time control
+        <select id="tc">
+          <option value="0|0" selected>Unlimited</option>
+          <option value="1|0">1 min</option>
+          <option value="2|1">2 min + 1 s</option>
+          <option value="3|0">3 min</option>
+          <option value="3|2">3 min + 2 s</option>
+          <option value="5|0">5 min</option>
+          <option value="5|3">5 min + 3 s</option>
+          <option value="10|0">10 min</option>
+          <option value="10|5">10 min + 5 s</option>
+          <option value="15|10">15 min + 10 s</option>
+          <option value="30|0">30 min</option>
+          <option value="custom">Custom</option>
+        </select>
+      </label>
+      <div class="tcCustom" id="tcCustom" hidden>
+        <label>Minutes <input type="number" id="tcMin" min="0.1" max="180" step="any" value="10"></label>
+        <label>Increment (seconds) <input type="number" id="tcInc" min="0" max="60" step="1" value="0"></label>
+      </div>
+      <label class="puzOpt wide">Puzzle mode
+        <select id="puzKind" aria-label="Puzzle mode"><option value="classic">Classic (untimed)</option><option value="rush">Puzzle Rush</option><option value="arm">Checkmate Armageddon</option><option value="surv">Borrowed Time</option><option value="daily">Daily Dozen</option><option value="grave">Puzzle Graveyard</option><option value="battle">Puzzle Battle (2 players)</option></select>
+      </label>
+      <label class="puzOpt wide classicOnly">Difficulty
+        <select id="diff"><option value="0">Beginner (under 1000)</option><option value="1" selected>Intermediate (1000 to 1499)</option><option value="2">Advanced (1500 to 1999)</option><option value="3">Expert (2000 and up)</option><option value="4">Match my rating</option></select>
+      </label>
+      <label class="puzOpt wide themeOpt">Theme
+        <select id="theme" aria-label="Puzzle theme"></select>
+      </label>
+      <label class="sideOnly varOpt">Variant
+        <select id="variant" aria-label="Chess variant" title="Pick a variant, then press New game"><option value="std">Standard</option><option value="c960">Chess960</option><option value="koth">King of the Hill</option><option value="three">Three-check</option><option value="anti">Antichess</option><option value="atomic">Atomic</option><option value="horde">Horde</option><option value="race">Racing Kings</option><option value="crazy">Crazyhouse</option><option value="fog">Fog of War</option><option value="dice">Dice Chess</option><option value="checkers">Checkers</option><option value="fourp">4-Player Chess</option></select>
+      </label>
+      <div id="varHelp" class="varHelp"></div>
+      <label class="sideOnly">You play
+        <select id="side"><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select>
+      </label>
+      <label class="cpuOnly">Computer type
+        <select id="cpuKind"><option value="sf">Standard</option><option value="maia">Maia (human-like)</option></select>
+      </label>
+      <label class="cpuOnly" id="maiaRow">Maia rating
+        <select id="maiaElo"><option>600</option><option>800</option><option>1000</option><option>1200</option><option selected>1400</option><option>1600</option><option>1800</option><option>2000</option><option>2200</option><option>2400</option></select>
+      </label>
+      <div class="cpuOnly" id="maiaMsg" role="status"></div>
+      <label class="cpuOnly sfOnly">Strength
+        <select id="level"><option value="0">Casual</option><option value="1" selected>Club</option><option value="2">Strong</option><option value="3">Master</option><option value="4">Maximum</option><option value="5">Custom</option><option value="6">Adaptive</option></select>
+      </label>
+      <label class="botRow" id="eloRow">Strength in Elo <span id="eloVal"></span>
+        <input type="range" id="eloRange" min="400" max="3200" step="50" aria-label="Computer strength in Elo">
+      </label>
+      <div class="botRow" id="adaptRow"><span id="adaptText"></span><button id="adaptReset" type="button">Reset</button></div>
+      </div>
+    </div>
+    <div id="puzWrap" class="puzOnly"></div>
+    <div id="trainWrap" class="trainOnly"></div>
+    <div id="runWrap" class="runOnly runWrap">
+      <p id="runBlurb" class="tip"></p>
+      <div id="runRes" class="runRes" hidden></div>
+      <div id="runCfg" class="runCfg">
+        <label class="armOnly">Mate in <select id="runMate"><option value="1" selected>1 move</option><option value="2">2 moves</option><option value="3">3 moves</option></select></label>
+        <label>Time <select id="runMins"><option value="1">1 min</option><option value="2">2 min</option><option value="3" selected>3 min</option><option value="5">5 min</option><option value="0" data-solo>Endless</option></select></label>
+        <label>Mistakes <select id="runStrikes"><option value="3" selected>3 strikes</option><option value="1">Sudden death</option></select></label>
+      </div>
+      <div id="runHud" class="runHud" hidden>
+        <div class="runTop"><span id="runTime" class="runTime">3:00</span><span id="xNote" class="xNote"></span><span id="runStrikeBox" class="runX" role="img"></span></div>
+        <div class="runBar"><i id="runBarFill"></i></div>
+        <div class="runScores">
+          <div><b id="runScore">0</b><span>Your score</span></div>
+          <div id="runOppBox" hidden><b id="runOpp">0</b><span id="runOppLbl">Opponent</span></div>
+        </div>
+      </div>
+      <div id="battleBox" class="battleBox" hidden>
+        <div class="bRow">
+          <button id="bCreate" class="primary">Create battle</button>
+          <span>or</span>
+          <input id="bCode" maxlength="6" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Battle code">
+          <button id="bJoin">Join</button>
+        </div>
+        <div id="bInfo"></div>
+      </div>
+      <p id="runBest" class="tip"></p>
+    </div>
+    <div class="net netOnly">
+      <div class="netRow">
+        <button id="createBtn" class="primary">Create game</button>
+        <span>or</span>
+        <input id="codeIn" maxlength="6" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Game code">
+        <button id="joinBtn">Join</button>
+      </div>
+      <div id="netInfo"></div>
+    </div>
+    <div class="btns">
+      <button id="newBtn" class="primary">New game</button>
+      <button id="undoBtn" class="iconBtn" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button id="drawBtn" class="netBtn">Draw</button>
+      <button id="tbBtn" class="netBtn">Takeback</button>
+      <button id="resignBtn" class="resignBtn">Resign</button>
+      <button id="hintBtn" class="puzBtn">Hint</button>
+      <button id="solveBtn" class="puzBtn">Solution</button>
+      <button id="skipBtn" class="runBtn">Skip</button>
+      <button id="anaBtn" class="playBtn">Analyze</button>
+    </div>
+    <p class="tip">Click a piece, then a highlighted square. You can also drag.</p>
+  </aside>
+</main>
+<button id="focusExit" aria-label="Exit focus mode">Exit focus</button>
+<div id="toasts"></div>
+
+<div id="frDlg" class="modal" hidden>
+  <div class="box" role="dialog" aria-label="Friends">
+    <div class="fHead"><h2>Friends</h2><button id="frClose" class="primary" type="button">Done</button></div>
+    <div class="fAdd"><input id="frName" type="text" placeholder="Add a friend by username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20"><button id="frAdd" type="button">Add</button></div>
+    <p id="frMsg" class="fMsg" role="status"></p>
+    <div id="frBody"></div>
+    <label class="fPref"><input type="checkbox" id="frAllow"> Let other players send me friend requests</label>
+    <label class="fPref"><input type="checkbox" id="frShow"> Show my friends when I am online</label>
+    <label class="fPref"><input type="checkbox" id="frWatch"> Let friends watch my games live, and everybody my tournament games</label>
+    <p class="fNote">Friends can open your profile and see your photo, description, ratings and rating graphs, win and loss totals, puzzle stats, daily streak, level and title, and the full stats of your online games unless you hide those in Stats. Only people who know your exact username can find you, unless you join the public leaderboards. If they know it, they can also see your photo, join date, ratings and finished games in Player lookup, unless you turn that off here.</p>
+  </div>
+</div>
+<div id="acctDlg" class="modal" hidden>
+  <div class="box" role="dialog" aria-label="Account">
+    <div id="aOut">
+      <h2>Save your stuff</h2>
+      <p class="aSub">Make an account to get a photo, a description, ratings, and your progress on every device. You can keep playing without one.</p>
+      <div id="acBack" class="acList" hidden></div>
+      <div class="aTabs"><button id="aTabIn" class="on" type="button">Sign in</button><button id="aTabNew" type="button">Create account</button></div>
+      <div class="aFields">
+        <input id="aUser" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+        <input id="aPass" type="password" placeholder="Password" autocomplete="current-password" maxlength="200">
+      </div>
+      <p id="aErr" class="aErr" role="alert"></p>
+      <div class="aRow"><button id="aGo" class="primary" type="button">Sign in</button><button id="aCancel" type="button">Not now</button></div>
+      <div id="gWrap" hidden><div class="aOr"><span>or</span></div><div id="gBtn"></div></div>
+      <p id="aNewNote" class="aSub" style="margin:12px 0 0">New accounts get a recovery code. It is the only way back in if you forget your password, because the site never asks for your email.</p>
+      <button id="rcForgot" class="linkBtn" type="button">Forgot your password?</button>
+    </div>
+    <div id="aPick" hidden>
+      <h2>Pick a username</h2>
+      <p class="aSub">This is the name your friends will find you by. You can sign in with Google next time.</p>
+      <div class="aFields"><input id="gUser" type="text" placeholder="Username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20"></div>
+      <p id="gErr" class="aErr" role="alert"></p>
+      <div class="aRow"><button id="gCreate" class="primary" type="button">Create account</button><button id="gBack" type="button">Cancel</button></div>
+    </div>
+    <div id="aIn" hidden>
+      <div class="meHead">
+        <button id="prPick" type="button" title="Change photo" aria-label="Change photo"><span id="meAv"></span><i aria-hidden="true">Edit</i></button>
+        <div><h2 id="aHello">Signed in</h2><div id="meSub" class="meSub"></div><button id="prRemove" type="button" hidden>Remove photo</button></div>
+      </div>
+      <div id="acMine" class="acList"></div>
+      <input id="prFile" type="file" accept="image/*" hidden>
+      <label class="meLabel" for="prBio">About you</label>
+      <textarea id="prBio" maxlength="160" rows="3" placeholder="Favorite opening, biggest blunder, threats to your friends"></textarea>
+      <div class="meBar"><span id="meMsg" role="status"></span><span><span id="prCount">0</span>/160</span><button id="prSave" class="primary" type="button">Save description</button></div>
+      <h3 class="meTitle">Ratings</h3>
+      <div id="meRatings"></div>
+      <div id="meGraph"><svg viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Rating over time"></svg><p></p></div>
+      <div id="meRanked" class="rkPast" hidden></div>
+      <p id="aSync" class="aStatus">Your settings and progress are saved to your account.</p>
+      <div class="aRow"><button id="aNow" type="button">Sync now</button><button id="aOutBtn" type="button">Sign out</button><button id="aClose" class="primary" type="button">Done</button></div>
+      <div id="acLogin"></div>
+      <div id="rcBox" hidden></div>
+      <div id="gLinkWrap" hidden><p class="aSub" style="margin:14px 0 8px">Link your Google account so you can sign in with it too.</p><div id="gLink"></div></div>
+      <div class="aDanger"><button id="aDel" type="button">Delete my account</button></div>
+    </div>
+  </div>
+</div>
+<div id="prDlg" class="modal" hidden>
+  <div class="box" role="dialog" aria-label="Profile">
+    <div class="pHead"><div id="prAv"></div><div class="pTitle"><h2 id="prName"></h2><div id="prStats" class="pSub"></div><div id="prWas" class="pSub" hidden></div></div></div>
+    <div id="prLive" class="pLive" hidden><span id="prDot" class="dot"></span><span id="prLiveTxt"></span><button id="prWatch" type="button" hidden>Watch live</button></div>
+    <p id="prBioView" class="pBio" hidden></p>
+    <p id="prMsg" class="aErr" role="status"></p>
+    <div id="prMore" hidden>
+      <h3 class="meTitle">Ratings</h3>
+      <div id="prRatings"></div>
+      <div id="prGraph"><svg viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Rating over time"></svg><p></p></div>
+      <div id="prRanked" class="rkPast" hidden></div>
+      <h3 class="meTitle">Stats</h3>
+      <div id="prGrid" class="statsGrid"></div>
+      <p id="prH2h"></p>
+      <div id="prFull" hidden></div>
+    </div>
+    <div class="aRow"><button id="prChal" class="primary" type="button">Challenge</button><button id="prClose" type="button">Close</button></div>
+  </div>
+</div>
+<div id="chDlg" class="modal" hidden>
+  <div class="box" role="dialog" aria-labelledby="chTitle">
+    <h2 id="chTitle">Challenge</h2>
+    <label>Game <select id="chGame"></select></label>
+    <div id="chOdds" class="chPair" hidden><label>Head start for <select id="chHelp"><option value="them">Them</option><option value="me">Me</option></select></label><label>Head start <select id="chGive"></select></label></div>
+    <label id="chPtsRow" hidden>Points to spend <select id="chPts"></select></label>
+    <label id="chTcRow">Time control <select id="chTc"></select></label>
+    <div id="chCustom" class="chPair" hidden><label>Minutes <input type="number" id="chMin" min="0.1" max="180" step="any" value="10"></label><label>Increment (seconds) <input type="number" id="chInc" min="0" max="60" step="1" value="0"></label></div>
+    <label id="chSideRow">You play <select id="chSide"><option value="r">Random</option><option value="w">White</option><option value="b">Black</option></select></label>
+    <div id="chBattle" class="chPair" hidden><label>Time <select id="chRunMins"></select></label><label>Mistakes <select id="chStrikes"></select></label></div>
+    <p id="chNote"></p>
+    <div class="aRow"><button id="chGo" class="primary" type="button">Send challenge</button><button id="chCancel" type="button">Cancel</button></div>
+  </div>
+</div>
+<!-- The settings page. Its menu, search and sample board are in js/settings-page.js; its look is in css/settings-page.css. -->
+<div id="settings" role="region" aria-label="Settings" hidden>
+  <div class="setWrap">
+    <div class="setHead"><h1>Settings</h1><input type="search" id="setFind" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false"><button id="setClose" class="primary" type="button">Done</button></div>
+    <div id="setLive" hidden><span></span><button type="button">Back to the game</button></div>
+    <nav class="setTabs" id="setTabs" aria-label="Settings sections"></nav>
+    <div class="setBody">
+      <section class="setPane" data-pane="appearance" data-title="Look">
+        <h2>Look</h2><p class="sSub">Theme, background and text for the whole site.</p>
+        <div class="sGrp"><h3>Theme</h3>
+          <div class="sBlock" data-find="theme color dark light graveyard blood moon neon library terminal newspaper bubblegum frost"><div id="themeCards" role="group" aria-label="Theme"></div><select id="optTheme" hidden aria-label="Theme"></select></div>
+          <div class="sRow"><div class="sTxt"><b>Each theme brings its own everything</b><small id="themeAllNote"></small></div><div class="sCtl"><button id="themeAll" type="button">Use the whole theme</button></div></div>
+          <label class="sRow"><div class="sTxt"><b>Interface style</b></div><div class="sCtl"><select id="optUi"><option value="modern">Modern</option><option value="classic">Classic</option></select></div></label>
+          <div class="sRow"><div class="sTxt"><b>Accent color</b><small>The first one belongs to the theme. Mix your own with the last box.</small></div><div class="sCtl"><div id="accents" class="accRow"></div><input aria-label="Custom accent color" title="Custom accent color" type="color" id="cAccent" value="#e3a83b"></div></div>
+          <label class="sRow"><div class="sTxt"><b>Your own page colors</b><small>For everything around the board. Text, lines and buttons follow along.</small></div><div class="sCtl"><input type="checkbox" class="sSw" id="optPage"></div></label>
+          <div class="sRow sSubRow" data-find="background color"><div class="sTxt"><b>Page and panels</b><small>The page, then the boxes on it.</small></div><div class="sCtl"><input aria-label="Page color" title="Page color" type="color" id="cPage"><input aria-label="Panel color" title="Panel color" type="color" id="cPanel"></div></div>
+          <div class="sRow" id="inkWarn" role="status" hidden><div class="sTxt"><b id="inkWarnT"></b><small>Your eyes will file a complaint.</small></div><div class="sCtl"><button id="inkFix" type="button">Fix it for me</button></div></div>
+        </div>
+        <div class="sGrp" id="setBgHost"></div>
+        <div class="sGrp"><h3>Text</h3>
+          <div class="sBlock" data-find="font"><div class="fontPick" id="fontPick">
+      <div class="fpLabel">Font</div>
+      <select id="optFont" hidden></select>
+      <button type="button" id="fontBtn" class="fontBtn" aria-haspopup="listbox" aria-expanded="false"><span id="fontBtnName"></span><span class="fpCaret" aria-hidden="true">&#9662;</span></button>
+      <div id="fontList" class="fontList" role="listbox" hidden></div>
+    </div></div>
+          <label class="sRow"><div class="sTxt"><b>Text size</b></div><div class="sCtl"><input type="range" id="optFs" min="80" max="130" step="5"><span id="fsV"></span></div></label>
+          <label class="sRow"><div class="sTxt"><b>Line spacing</b></div><div class="sCtl"><input type="range" id="optLh" min="100" max="200" step="5"><span id="lhV"></span></div></label>
+          <label class="sRow"><div class="sTxt"><b>Letter spacing</b></div><div class="sCtl"><input type="range" id="optLs" min="-2" max="12" step="1"><span id="lsV"></span></div></label>
+          <label class="sRow"><div class="sTxt"><b>Bold text</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="optBold"></div></label>
+          <label class="sRow"><div class="sTxt"><b>Italic text</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="optItal"></div></label>
+          <div class="sRow"><div class="sTxt"><b>Text color</b></div><div class="sCtl"><button id="textReset" class="small" type="button">Use theme color</button><input aria-label="Text color" title="Text color" type="color" id="cText" value="#ebe8e0"></div></div>
+          <div class="sBtns"><button id="textResetAll" class="small" type="button">Reset all text settings</button></div>
+          <p class="sNote">Fonts other than the built-in ones are downloaded from Google Fonts, so they need an internet connection. Twentieth Century is a paid font: it uses the copy on your computer if you have one (it comes with Microsoft Office) and Josefin Sans otherwise.</p>
+        </div>
+      </section>
+      <section class="setPane sHasPrev" data-pane="board" data-title="Board and pieces">
+        <h2>Board and pieces</h2><p class="sSub">Changes show on the sample board right away.</p>
+        <div class="sGrp"><h3>Board</h3>
+          <div class="sBlock" data-find="board colors theme"><div id="boardThemes" class="swatches"></div></div>
+          <div class="sRow"><div class="sTxt"><b>Custom square colors</b><small>Light squares, then dark squares.</small></div><div class="sCtl"><input aria-label="Light squares" title="Light squares" type="color" id="cLight" value="#e1e4da"><input aria-label="Dark squares" title="Dark squares" type="color" id="cDark" value="#6d8298"></div></div>
+          <label class="sRow"><div class="sTxt"><b>Square gradient</b><small>Works with your own square colors.</small></div><div class="sCtl"><select id="optBGrad"><option value="off">Off</option><option value="square">In each square</option><option value="board">Across the board</option></select></div></label>
+          <div class="sRow sSubRow" data-find="square gradient"><div class="sTxt"><b>Fades to</b><small>Light squares, then dark squares.</small></div><div class="sCtl gradCtl"><select id="optBDir" aria-label="Gradient direction"><option value="down">Top to bottom</option><option value="side">Left to right</option><option value="diag">Corner to corner</option><option value="round">From the middle</option></select><input aria-label="Light squares fade to" title="Light squares fade to" type="color" id="cLight2"><input aria-label="Dark squares fade to" title="Dark squares fade to" type="color" id="cDark2"></div></div>
+          <label class="sRow"><div class="sTxt"><b>Board texture</b></div><div class="sCtl"><select id="optTex"><option value="none">None (flat colors)</option><option value="wood">Wood grain</option><option value="marble">Marble</option><option value="paper">Paper</option><option value="linen">Linen</option><option value="brushed">Brushed metal</option><option value="granite">Granite</option><option value="leather">Leather</option><option value="slate">Slate</option><option value="cloud">Soft clouds</option></select></div></label>
+          <label class="sRow"><div class="sTxt"><b>Texture strength</b></div><div class="sCtl"><input type="range" id="optTexInt" min="10" max="100" step="5"><span id="texIntV"></span></div></label>
+          <label class="sRow"><div class="sTxt"><b>Show coordinates</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="optCoords"></div></label>
+        </div>
+        <div class="sGrp"><h3>Pieces</h3>
+          <div class="sBlock" data-find="piece set"><div id="pieceSets" class="pieceGrid"></div><p id="pieceCredit" class="sNote"></p></div>
+          <label class="sRow"><div class="sTxt"><b>Custom piece colors</b><small>The color you pick is the color you get, in every piece set. Pieces you made keep their own.</small></div><div class="sCtl"><input type="checkbox" class="sSw" id="optPieceTint"></div></label>
+          <div class="sRow sSubRow"><div class="sTxt"><b>White pieces</b><small>Fill, then outline.</small></div><div class="sCtl"><input aria-label="White pieces" title="White pieces" type="color" id="cPieceW" value="#ffffff"><input aria-label="White piece outline" title="White piece outline" type="color" id="cPieceWL" value="#000000"></div></div>
+          <div class="sRow sSubRow"><div class="sTxt"><b>Black pieces</b><small>Fill, then details. In sets with no light details, the second color is the outline.</small></div><div class="sCtl"><input aria-label="Black pieces" title="Black pieces" type="color" id="cPieceB" value="#000000"><input aria-label="Black piece details" title="Black piece details" type="color" id="cPieceBL" value="#ffffff"></div></div>
+          <label class="sRow sSubRow"><div class="sTxt"><b>Piece gradient</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="optPieceGrad"></div></label>
+          <div class="sRow sSubRow" data-find="piece gradient"><div class="sTxt"><b>Fades to</b><small>White pieces, then black pieces.</small></div><div class="sCtl gradCtl"><select id="optPieceDir" aria-label="Gradient direction"><option value="down">Top to bottom</option><option value="side">Left to right</option><option value="diag">Corner to corner</option><option value="round">From the middle</option></select><input aria-label="White pieces fade to" title="White pieces fade to" type="color" id="cPieceW2"><input aria-label="Black pieces fade to" title="Black pieces fade to" type="color" id="cPieceB2"></div></div>
+          <div class="sBtns"><button id="pieceReset" class="small" type="button">Reset piece colors</button></div>
+          <p class="sNote">The Blunderland pieces were made for this site. Other piece artwork from Lichess: Standard by Colin M.L. Burnett (GPLv2+), Merida by Armando Hernandez Marroquin (GPLv2+), Chessnut by Alexis Luengas (Apache 2.0), Alpha by Eric Bentzen (free for personal, non-commercial use).</p>
+        </div>
+      </section>
+      <section class="setPane sHasPrev" data-pane="effects" data-title="Highlights and effects">
+        <h2>Highlights and effects</h2><p class="sSub">Each effect has its colors next to its switch.</p>
+        <div class="sGrp"><h3>Highlights</h3>
+          <div class="sRow"><div class="sTxt"><b>Last move</b></div><div class="sCtl"><input aria-label="Last move" title="Last move" type="color" id="cHlLast" value="#e3a83b"></div></div>
+          <div class="sRow"><div class="sTxt"><b>Selected piece</b></div><div class="sCtl"><input aria-label="Selected piece" title="Selected piece" type="color" id="cHlSel" value="#e3a83b"></div></div>
+          <div class="sRow"><div class="sTxt"><b>Check</b></div><div class="sCtl"><input aria-label="Check" title="Check" type="color" id="cHlCheck" value="#d9534f"></div></div>
+          <div class="sRow"><div class="sTxt"><b>Premove</b></div><div class="sCtl"><input aria-label="Premove" title="Premove" type="color" id="cHlPre" value="#4a90d9"></div></div>
+          <div class="sRow"><div class="sTxt"><b>Outline the last two moves</b><small>Your color, then your opponent's.</small></div><div class="sCtl"><input aria-label="Your last move outline" title="Your last move outline" type="color" id="cFxMine" value="#3ecf8e"><input aria-label="Opponent's last move outline" title="Opponent's last move outline" type="color" id="cFxOpp" value="#ff9f43"><input type="checkbox" class="sSw" id="optFxOutline" aria-label="Outline the last two moves"></div></div>
+        </div>
+        <div class="sGrp"><h3>Legal move hints</h3>
+          <div class="sRow"><div class="sTxt"><b>Show legal move hints</b></div><div class="sCtl"><input aria-label="Move hints (plain)" title="Move hints (plain)" type="color" id="cHintCol" value="#1d2128"><input type="checkbox" class="sSw" id="optHints" aria-label="Show legal move hints"></div></div>
+          <label class="sRow"><div class="sTxt"><b>Hint style</b></div><div class="sCtl"><select id="optHint"><option value="dots">Dots</option><option value="ring">Rings</option><option value="tint">Tinted squares</option></select></div></label>
+          <div class="sRow"><div class="sTxt"><b>Glowing hints</b><small>Moves, then captures.</small></div><div class="sCtl"><input aria-label="Glowing hints" title="Glowing hints" type="color" id="cFxHint" value="#6fe3ff"><input aria-label="Glowing captures" title="Glowing captures" type="color" id="cFxCap" value="#ff4d4d"><input type="checkbox" class="sSw" id="optFxGlow" aria-label="Glowing hints"></div></div>
+        </div>
+        <div class="sGrp"><h3>Moving a piece</h3>
+          <div class="sRow"><div class="sTxt"><b>Aura while you drag</b></div><div class="sCtl"><input aria-label="Drag aura" title="Drag aura" type="color" id="cFxAura" value="#e3a83b"><input type="checkbox" class="sSw" id="optFxAura" aria-label="Aura while you drag"></div></div>
+          <div class="sRow"><div class="sTxt"><b>Border on the square you are over</b><small>Legal squares, then not legal.</small></div><div class="sCtl"><input aria-label="Hover border (legal)" title="Hover border (legal)" type="color" id="cFxHoverOk" value="#e3a83b"><input aria-label="Hover border (not legal)" title="Hover border (not legal)" type="color" id="cFxHoverNo" value="#8a919b"><input type="checkbox" class="sSw" id="optFxHover" aria-label="Border on the square you are over"></div></div>
+          <div class="sRow"><div class="sTxt"><b>Shockwave and dash line</b><small>When a piece lands: normal move, then capture.</small></div><div class="sCtl"><input aria-label="Release effect" title="Release effect" type="color" id="cFxDropCol" value="#e3a83b"><input aria-label="Release effect (capture)" title="Release effect (capture)" type="color" id="cFxDropCap" value="#ff4d4d"><input type="checkbox" class="sSw" id="optFxDrop" aria-label="Shockwave and dash line"></div></div>
+        </div>
+        <div class="sGrp"><h3>Checkmate</h3>
+          <label class="sRow"><div class="sTxt"><b>Checkmate effect</b><small>You see yours, your opponent sees theirs. A click skips it.</small></div><div class="sCtl"><select id="optFxMate"><option value="off">None</option><option value="random">Surprise me</option></select></div></label>
+          <label class="sRow"><div class="sTxt"><b>Confetti when you win</b><small>Does not play while piece animation is off.</small></div><div class="sCtl"><input type="checkbox" class="sSw" id="optConfetti"></div></label>
+          <div class="sBtns"><button id="fxTryMate" class="small" type="button">Play it</button></div>
+        </div>
+        <div class="sGrp"><h3>Other moments</h3>
+          <div class="sRow"><div class="sTxt"><b>Captures</b><small>The color is for sparks.</small></div><div class="sCtl"><input aria-label="Capture color" title="Capture color" type="color" id="cFxBurstCol" value="#ff7a45"><input type="checkbox" class="sSw" id="optFxBurst" aria-label="Effect on captures"></div></div>
+          <div class="sRow"><div class="sTxt"><b>King shakes in check</b><small>The color is also used for the cracked board.</small></div><div class="sCtl"><input aria-label="Check pulse and board cracks" title="Check pulse and board cracks" type="color" id="cFxKing" value="#ff4d4d"><input type="checkbox" class="sSw" id="optFxCheck" aria-label="King shakes in check"></div></div>
+          <div class="sBtns" id="fxTry"></div>
+        </div>
+          <div class="sBtns"><button id="hlReset" class="small" type="button">Reset highlights and effect colors</button></div>
+      </section>
+      <section class="setPane" data-pane="gameplay" data-title="Gameplay">
+        <h2>Gameplay</h2><p class="sSub">How moving, premoves and chat work.</p>
+        <div class="sGrp"><h3>Moving pieces</h3>
+          <label class="sRow"><div class="sTxt"><b>Move input</b></div><div class="sCtl"><select id="optInput"><option value="both">Click or drag</option><option value="click">Click only</option><option value="drag">Drag only</option></select></div></label>
+          <label class="sRow"><div class="sTxt"><b>Piece animation</b></div><div class="sCtl"><select id="optAnim"><option value="off">Off</option><option value="fast">Fast</option><option value="normal">Normal</option><option value="slow">Slow</option></select></div></label>
+          <label class="sRow"><div class="sTxt"><b>Always promote to a queen</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="optAutoQ"></div></label>
+          <label class="sRow"><div class="sTxt"><b>Premoves</b><small>Queue several moves while it is not your turn. Esc cancels them.</small></div><div class="sCtl"><input type="checkbox" class="sSw" id="optPre"></div></label>
+          <label class="sRow"><div class="sTxt"><b>Right-click drawing</b><small>Right-drag draws an arrow: Shift for red, Ctrl for blue, Alt for yellow.</small></div><div class="sCtl"><input type="checkbox" class="sSw" id="optMarks"></div></label>
+        </div>
+        <div class="sGrp"><h3>Games</h3>
+          <label class="sRow"><div class="sTxt"><b>Pop-up when a game ends</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="optGo"></div></label>
+          <label class="sRow"><div class="sTxt"><b>Online chat</b></div><div class="sCtl"><select id="optChat"><option value="full">Full chat</option><option value="quick">Quick messages only</option><option value="off">Off</option></select></div></label>
+        </div>
+        <p class="sNote">Blunderground has its own settings, such as sensitivity. Open them on its main screen or while paused.</p>
+      </section>
+      <section class="setPane" data-pane="sound" data-title="Sound">
+        <h2>Sound</h2><p class="sSub">Changing the pack or volume plays a sample.</p>
+        <div class="sGrp"><h3>Sound</h3>
+          <label class="sRow"><div class="sTxt"><b>Sound effects</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="optSound"></div></label>
+          <label class="sRow"><div class="sTxt"><b>Sound pack</b></div><div class="sCtl"><select id="optPack"><option value="classic">Classic</option><option value="wooden">Wooden</option><option value="arcade">Arcade</option><option value="crystal">Crystal</option></select></div></label>
+          <label class="sRow"><div class="sTxt"><b>Volume</b></div><div class="sCtl"><input type="range" id="optVol" min="0" max="100" step="5"><span id="volVal"></span></div></label>
+        </div>
+      </section>
+      <section class="setPane" data-pane="layout" data-title="Screen and keys">
+        <h2>Screen and keys</h2><p class="sSub">Board size, focus mode and shortcuts.</p>
+        <div class="sGrp"><h3>Board size</h3>
+          <label class="sRow"><div class="sTxt"><b>Board size</b><small id="sizeHint"></small></div><div class="sCtl"><input type="range" id="optSize" min="50" max="150" step="1"><span id="sizeVal"></span></div></label>
+        </div>
+        <div class="sGrp"><h3>Focus mode</h3>
+          <label class="sRow"><div class="sTxt"><b>Keep clocks visible</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="optClk"></div></label>
+          <label class="sRow"><div class="sTxt"><b>Dim the page</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="optDim"></div></label>
+          <div class="sBtns"><button id="focusBtn2" type="button">Start focus mode</button><button id="fsBtn" type="button">Full screen</button></div>
+        </div>
+        <div class="sGrp"><h3>Phones</h3>
+          <label class="sRow"><div class="sTxt"><b>Slide-up panel on small screens</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="optDrawer"></div></label>
+        </div>
+        <div class="sGrp"><h3>Keys</h3>
+          <div class="sRow"><div class="sTxt"><b>Focus mode</b></div><div class="sCtl"><kbd>Z</kbd></div></div>
+          <div class="sRow"><div class="sTxt"><b>Flip the board</b></div><div class="sCtl"><kbd>F</kbd></div></div>
+          <div class="sRow"><div class="sTxt"><b>Step through an analysis</b></div><div class="sCtl"><kbd>&larr;</kbd><kbd>&rarr;</kbd></div></div>
+          <div class="sRow"><div class="sTxt"><b>Cancel premoves, or leave settings</b></div><div class="sCtl"><kbd>Esc</kbd></div></div>
+        </div>
+      </section>
+      <section class="setPane" data-pane="stealth" data-title="Stealth">
+        <h2>Stealth</h2><p class="sSub">Disguises for the tab and the screen. These stay on this device.</p>
+        <div class="sGrp"><h3>Tab disguise</h3>
+          <div class="sBlock" data-find="tab disguise icon title"><div id="stPresets" class="swatches"></div>
+        <div id="stCustom" class="stBox" hidden>
+          <label class="stF">Tab title <input type="text" id="stTitle" maxlength="80" placeholder="Whatever you want the tab to say" autocomplete="off" spellcheck="false"></label>
+          <label class="stF">Icon web address <input type="url" id="stIconUrl" placeholder="https://example.com/favicon.ico" autocomplete="off" spellcheck="false"></label>
+          <div class="acts"><button id="stIconPick">Upload icon</button><button id="stIconClear">Remove icon</button><input type="file" id="stIconFile" accept="image/*" hidden></div>
+        </div>
+        <div class="stPrev"><span>Tab preview</span><span class="stTab"><span id="stPrevIcon"></span><span id="stPrevTitle"></span></span></div>
+          </div>
+          <label class="sRow"><div class="sTxt"><b>Only while I am on another tab</b></div><div class="sCtl"><input type="checkbox" class="sSw" id="stHidden"></div></label>
+        </div>
+        <div class="sGrp"><h3>Panic key</h3>
+          <label class="sRow"><div class="sTxt"><b>Cover the screen with a hotkey</b><small>Press it again or Esc to come back. On a touch screen, tap the bottom-right corner three times. It works while you type, so pick a key you will not hit by accident.</small></div><div class="sCtl"><input type="checkbox" class="sSw" id="stHkOn"></div></label>
+          <div class="sRow"><div class="sTxt"><b>Hotkey</b></div><div class="sCtl"><span class="stHkWrap"><button id="stHk" type="button"></button><button id="stHkClear" type="button" class="small">Clear</button></span></div></div>
+          <label class="sRow"><div class="sTxt"><b>Cover with</b></div><div class="sCtl"><select id="stOverlay"><option value="doc">Fake Google Doc</option><option value="gmail">Fake Gmail inbox</option><option value="shot">My own screenshot</option></select></div></label>
+        <div id="stShotRow" class="stShot" hidden>
+          <img id="stShotImg" alt="">
+          <div class="acts"><button id="stShotPick">Upload screenshot</button><button id="stShotClear">Remove</button><input type="file" id="stShotFile" accept="image/*" hidden></div>
+        </div>
+          <div class="sBtns"><button id="stPreview" type="button">Preview cover</button></div>
+        </div>
+        <div class="sGrp"><h3>Hide the address bar</h3>
+          <label class="sRow"><div class="sTxt"><b>Then send this tab to</b></div><div class="sCtl"><select id="stRedirect"><option value="none">Leave it alone</option><option value="google">Google</option><option value="classroom">Google Classroom</option><option value="docs">Google Docs</option><option value="gmail">Gmail</option><option value="custom">Custom address</option></select></div></label>
+        <div class="stBox"><label class="stF" id="stRedirWrap" hidden>Address <input type="text" id="stRedirUrl" placeholder="https://classroom.google.com" autocomplete="off" spellcheck="false"></label></div>
+          <div class="sBtns"><button id="stBlank" class="primary" type="button">Open in about:blank</button></div>
+          <p class="sNote">Opens a copy of this page in a new about:blank tab, so the address bar does not show the site. Your browser may ask you to allow pop-ups. If you run this file straight from your computer (file://), the browser can block the embedded copy, so it works best when hosted online.</p>
+        </div>
+          <div class="sBtns"><button id="stReset" class="small" type="button">Reset stealth settings</button></div>
+      </section>
+      <section class="setPane" data-pane="account" data-title="Account">
+        <h2>Account</h2><p class="sSub">Where your settings are saved, and how to start over.</p>
+        <div class="sGrp"><h3>Your account</h3>
+          <div class="sRow"><div class="sTxt"><b><span id="setWho"></span></b><small><span id="setSync"></span></small></div><div class="sCtl"><button id="setAcct" type="button">Open account</button></div></div>
+          <div class="sRow"><div class="sTxt"><b>Username, password and other accounts</b><small>Change how you sign in, or switch between accounts on this device.</small></div><div class="sCtl"><button id="setLogins" type="button">Open</button></div></div>
+        </div>
+        <div class="sGrp"><h3>Start over</h3>
+          <div class="sRow"><div class="sTxt"><b>Reset all settings</b><small>Everything except the background and Stealth goes back to its default. Games and ratings are not touched.</small></div><div class="sCtl"><button id="setReset" type="button" class="danger">Reset</button></div></div>
+        </div>
+      </section>
+      <p id="setNone" class="sNote" hidden>Nothing matches. Even Stockfish has no line here.</p>
+    </div>
+    <aside id="setPrev"><div class="pvBoard" aria-hidden="true"></div><p class="sNote">Sample board. Your real game is not touched.</p></aside>
+  </div>
+</div>
+
+<div id="cfmDlg" class="modal" hidden>
+  <div class="box cfm" role="alertdialog" aria-labelledby="cfmTitle">
+    <h2 id="cfmTitle"></h2><p id="cfmText"></p>
+    <div class="dlgBtns"><button id="cfmCancel">Cancel</button><button id="cfmOk" class="primary">OK</button></div>
+  </div>
+</div>
+
+<div id="goDlg" class="modal" hidden>
+  <div class="box goBox" role="dialog" aria-labelledby="goTitle">
+    <h2 id="goTitle"></h2><p id="goText"></p><p id="goRate" class="goRate" hidden></p>
+    <div id="goSum" hidden></div>
+    <div id="goCrowd" hidden></div>
+    <div class="dlgBtns goBtns"><button id="goRematch" class="primary">Rematch</button><button id="goAnalyze">Analyze</button><button id="goNew">New game</button></div>
+    <button id="goClose" class="linkBtn">View the board</button>
+  </div>
+</div>
+
+<div id="histDlg" class="modal" hidden>
+  <div class="box set" role="dialog" aria-label="Stats and history">
+    <div class="setHead"><h2>Stats and history</h2><button id="histClose" class="primary">Close</button></div>
+    <div id="stView"></div>
+    <div id="stLog">
+    <h3>Online games and ratings</h3>
+    <div id="olNote" class="histEmpty"></div>
+    <div id="olBox" hidden>
+      <div id="olRatings" class="statsGrid"></div>
+      <div class="olBar"><label>Opponent <select id="olWith" aria-label="Show games against"><option value="">Everyone</option></select></label><span id="olH2h" class="meta"></span></div>
+      <div id="olList" class="histList"></div>
+      <div class="dlgBtns"><button id="olMore" hidden>Show more</button></div>
+    </div>
+    <h3>All games</h3>
+    <div id="histList" class="histList"></div>
+    <div class="dlgBtns"><button id="histExport">Copy all PGN</button><button id="histClear">Clear history</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="impDlg" class="modal" hidden>
+  <div class="box set" role="dialog" aria-label="Import or export">
+    <div class="setHead"><h2>Import / export</h2><button id="impClose">Close</button></div>
+    <p class="tip">Paste a PGN or a FEN and press Load. Or copy the game on the board as PGN.</p>
+    <textarea id="pgnText" placeholder="Paste a PGN or FEN here" spellcheck="false" aria-label="PGN or FEN"></textarea>
+    <label class="chk" id="impFullRow"><input type="checkbox" id="impFull" checked> With the review: signs, evaluations, reasons and better moves</label>
+    <p id="impMsg" class="tip"></p>
+    <div class="dlgBtns"><button id="impLoad" class="primary">Load</button><button id="impCopy">Copy PGN</button><button id="impFile">Save as a file</button></div>
+  </div>
+</div>
+
+<div id="promo" class="modal" hidden>
+  <div class="box"><p>Promote pawn to</p><div id="promoBtns"></div></div>
+</div>
+
+<script src="js/lichess-lock.js"></script>
+<script src="js/full.js"></script>
+<script src="js/lazy.js"></script>
+<script>blLazy.here('peer')</script>
+<script>blLazy.here('sample')</script>
+<script src="js/piece-sets.js"></script>
+<script src="js/piece-colors.js"></script>
+<script src="js/themes.js"></script>
+<script>blLazy.here('icons')</script>
+<script src="js/more-settings-keys.js"></script>
+<script src="js/streak-core.js"></script>
+<script src="js/puzzle-modes.js"></script>
+<script src="js/puzzle-extra.js"></script>
+<script src="js/puzzle-log.js"></script>
+<script src="js/endgames.js"></script>
+<script src="js/train-extras.js"></script>
+<script src="js/endgame-review.js"></script>
+<script src="js/ghost.js"></script>
+<script src="js/review-math.js"></script>
+<script src="js/explain.js"></script>
+<script src="js/game-review.js"></script>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script src="js/core/engine.js"></script>
+<script src="js/core/variants-ui.js"></script>
+<script src="js/core/alt-games.js"></script>
+<script src="js/core/checkers.js"></script>
+<script src="js/core/four-player.js"></script>
+
+
+<script src="js/core/board.js"></script>
+<script src="js/core/clocks.js"></script>
+<script>blLazy.here('parts')</script>
+<script src="js/drawn-pieces.js"></script>
+<script src="js/core/settings.js"></script>
+<script src="js/core/site-theme.js"></script>
+<script src="js/core/stealth.js"></script>
+<script src="js/core/input.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/core/analysis.js"></script>
+<script src="js/core/import-export.js"></script>
+<script src="js/core/game-list.js"></script>
+<script src="js/core/online-ratings.js"></script>
+<script src="js/core/game-controls.js"></script>
+<script src="js/core/online.js"></script>
+<script src="js/core/online-return.js"></script>
+<script src="js/deal-rules.js"></script>
+<script src="js/deals.js"></script>
+<script src="js/core/puzzles.js"></script>
+<script src="js/core/puzzle-runs.js"></script>
+<script src="js/core/puzzle-battle.js"></script>
+<script src="js/core/sound.js"></script>
+<script src="js/core/bot-strength.js"></script>
+<script src="js/core/opening-names.js"></script>
+<script src="js/core/chat.js"></script>
+<script src="js/core/interface-style.js"></script>
+<script src="js/core/editor.js"></script>
+<script src="js/core/train.js"></script>
+<script src="js/core/train-endgames.js"></script>
+<script src="js/core/train-openings.js"></script>
+<script src="js/own-lines.js"></script>
+<script src="js/opening-test.js"></script>
+<script src="js/own-endgames.js"></script>
+<script src="js/core/train-board.js"></script>
+<script src="js/core/start.js"></script>
+
+<script src="js/core/account.js"></script>
+<canvas id="blBg" aria-hidden="true"></canvas>
+<div id="home" tabindex="-1"><div id="blMain">
+<header><div class="brand"><b>??</b>Blunderland</div><nav><button data-go="#frBtn">Friends</button><button data-go="#statsBtn">Stats</button><button data-go="#luBtn">Player lookup</button><button data-go="#acctBtn">Account</button><button data-go="#setBtn">Settings</button></nav></header>
+<div class="hTop"><div><h2>Your move.</h2><p>Your queen is probably hanging. Pick a game anyway.</p></div><div id="homeSide"><button id="homeTour" type="button"><i aria-hidden="true">♖︎</i>Tournaments</button></div></div><div class="blGrid"></div></div></div>
+<script src="js/core/home.js"></script>
+<script src="js/settings-page.js"></script>
+<nav id="blTop" aria-label="Main"></nav>
+<div id="blTrain" hidden><h2>Train your brain. Allegedly.</h2><div></div></div>
+<script src="js/core/navigation.js"></script>
+<link rel="stylesheet" href="css/core/lobby.css">
+<div id="blLobby" hidden></div>
+<div id="blVariants" hidden><div class="blWrap"><button id="blVarBack" type="button">Back to the board</button><h2>Variants</h2><p>Normal chess too easy to blunder? Try blundering in new ways.</p><div class="blTiles"></div></div></div>
+<div id="blThemes" hidden><div class="blWrap"><button id="blThBack" type="button">Back to puzzles</button><h2>Puzzle themes</h2><div class="blTiles"></div></div></div>
+<script src="js/core/columns.js"></script>
+<link rel="stylesheet" href="css/core/mini-boards.css">
+<script src="js/core/mini-boards.js"></script>
+<link rel="stylesheet" href="css/core/profile.css">
+<link rel="stylesheet" href="css/progress.css">
+<link rel="stylesheet" href="css/game-review.css">
+<link rel="stylesheet" href="css/review-tools.css">
+<script>blLazy.here('copycat')</script>
+<script src="js/engines.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/names.js"></script>
+<link rel="stylesheet" href="css/lookback.css">
+<script src="js/lookback.js"></script>
+<link rel="stylesheet" href="css/quick-fixes.css">
+<div id="blProfile" hidden><h2>Your profile</h2><div role="tablist"></div><p></p></div>
+<script src="js/core/profile.js"></script>
+<link rel="stylesheet" href="css/last-four.css">
+<link rel="stylesheet" href="css/second-list.css">
+<script src="js/quick-fixes.js"></script>
+<script src="js/game-summary.js"></script>
+<script src="js/recovery.js"></script>
+<link rel="stylesheet" href="css/accounts.css">
+<script src="js/accounts.js"></script>
+<script src="js/variant-extras.js"></script>
+<script src="js/small-screens.js"></script>
+<script src="js/keyboard.js"></script>
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/lessons.css">
+<script src="js/race.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/puzzle-stats.js"></script>
+<script src="js/week-plan.js"></script>
+<script src="js/keys.js"></script>
+<script>blLazy.css('report')</script>
+<link rel="stylesheet" href="css/themes.css">
+<script src="js/core/puzzle-ratings.js"></script>
+<link rel="stylesheet" href="css/profile-stats.css">
+<script>blLazy.here('report')</script>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/match.css">
+<link rel="stylesheet" href="css/bots.css">
+<link rel="stylesheet" href="css/crowd.css">
+<link rel="stylesheet" href="css/deals.css">
+<script>blLazy.css('tour')</script>
+<script>blLazy.css('slow')</script>
+<script>blLazy.css('modes')</script>
+<script>blLazy.css('party')</script>
+<script>blLazy.css('draw')</script>
+<script>blLazy.css('build')</script>
+<script src="js/layout.js"></script>
+<script src="js/more-settings.js"></script>
+<script src="js/home-strip.js"></script>
+<script src="js/bot-book.js"></script>
+<script src="js/bot-cast.js"></script>
+<script src="js/bot-talk.js"></script>
+<script src="js/bots.js"></script>
+<script src="js/lichess.js"></script>
+<script src="js/match.js"></script>
+<script src="js/play-page.js"></script>
+<script src="js/menu-bar.js"></script>
+<script src="js/review-tools.js"></script>
+<script src="js/saved-games.js"></script>
+<script src="js/my-themes.js"></script>
+<script src="js/my-pieces.js"></script>
+<script src="js/co-review.js"></script>
+<link rel="stylesheet" href="css/streak.css">
+<script src="js/streak.js"></script>
+<script src="js/match-score.js"></script>
+<script src="js/crowd.js"></script>
+<script src="js/bot-fights.js"></script>
+<script src="js/move-budget.js"></script>
+<script>blLazy.here('tour')</script>
+<script>blLazy.here('modes')</script>
+<script>blLazy.here('party')</script>
+<script>blLazy.here('draw')</script>
+<script>blLazy.here('build')</script>
+<script>blLazy.here('learn')</script>
+<script>blLazy.here('army')</script>
+<script>blLazy.here('slow')</script>
+<script src="js/transitions.js"></script>
+</body>
+</html>
